@@ -388,15 +388,8 @@ td{color:#536176}
 </style>
 </head>
 
-<!-- Supabase JavaScript 客户端（本地优先，CDN 兜底） -->
-<script src="vendor/supabase.min.js"></script>
+<!-- Supabase SDK 不阻塞首屏：改为按需动态加载（ensureSupabase），本地离线模式可独立使用 -->
 <script src="collect/seed.js"></script>
-<script>
-  // 本地文件缺失时再加载 CDN；两者都不可用时进入纯离线模式，不影响本地使用
-  if(!window.supabase){
-    document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');
-  }
-</script>
 
 <script>
   // Supabase 项目连接配置
@@ -404,15 +397,38 @@ td{color:#536176}
   const SUPABASE_ANON_KEY = 'sb_publishable_j1LfIOiBe_41u8VrF4Y-rA_qMjf-I_w';
 
   let supabaseClient = null;
+  let supabaseAvailable = false;
+  let supabaseLoading = null;
+  let authInitialized = false;
 
-  if(window.supabase && typeof window.supabase.createClient==='function'){
-    supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_ANON_KEY
-    );
-    console.log('Supabase 客户端初始化成功');
-  }else{
-    console.warn('云端组件不可用，进入纯离线模式，不影响本地使用');
+  // 按需加载云端 SDK：本地 vendor 优先，失败再走 CDN；加载完成后创建客户端
+  function ensureSupabase(){
+    if(supabaseClient) return Promise.resolve(supabaseClient);
+    if(supabaseLoading) return supabaseLoading;
+    supabaseLoading = new Promise((resolve)=>{
+      let settled=false;
+      const finish=(client)=>{ if(settled) return; settled=true; supabaseClient=client; supabaseAvailable=!!client; resolve(client); };
+      const boot=()=>{
+        if(window.supabase && typeof window.supabase.createClient==='function'){
+          try{ finish(window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY)); }
+          catch(e){ console.warn('Supabase 初始化失败：',e); finish(null); }
+        }else{ finish(null); }
+      };
+      setTimeout(()=>finish(null), 8000); // 加载超时按离线处理，不阻塞界面
+      if(window.supabase){ boot(); return; }
+      const s=document.createElement('script');
+      s.src='vendor/supabase.min.js';
+      s.onload=boot;
+      s.onerror=()=>{
+        const c=document.createElement('script');
+        c.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+        c.onload=boot;
+        c.onerror=()=>{ console.warn('云端组件不可用，进入纯离线模式，不影响本地使用'); finish(null); };
+        document.head.appendChild(c);
+      };
+      document.head.appendChild(s);
+    });
+    return supabaseLoading;
   }
 </script>
 
@@ -1106,8 +1122,6 @@ let db=loadData();
 
 // ==================== 云端自动同步 ====================
 
-const supabaseAvailable = !!supabaseClient;
-
 let cloudSyncTimer = null;
 let cloudSyncInProgress = false;
 let cloudSyncPending = false;
@@ -1422,6 +1436,7 @@ function uid(){
 ============================== */
 
 async function registerAccount() {
+  await ensureSupabase();
   if(!supabaseAvailable){
     alert('当前环境缺少云端组件，无法注册。');
     return;
@@ -1458,6 +1473,7 @@ async function registerAccount() {
 }
 
 async function loginAccount() {
+  await ensureSupabase();
   if(!supabaseAvailable){
     alert('当前环境缺少云端组件，无法登录。');
     return;
@@ -1531,12 +1547,17 @@ function updateAuthStatus(user) {
   }
 }
 
-function toggleAuthPanel(){
+async function toggleAuthPanel(){
   const panel=document.getElementById('authPanel');
   const drop=document.getElementById('userMenuDrop');
   if(drop) drop.style.display='none';
   if(!panel) return;
-  panel.style.display=panel.style.display==='none'?'flex':'none';
+  const willOpen=panel.style.display!=='flex';
+  panel.style.display=willOpen?'flex':'none';
+  if(willOpen){
+    // 面板先展开，云端 SDK 与会话恢复在后台按需加载，不阻塞界面
+    ensureSupabase().then(()=>initAuth());
+  }
 }
 
 function closeAuthPanel(){
@@ -1809,11 +1830,14 @@ async function subscribeCloudRealtime(user){
 }
 
 async function initAuth(){
+  if(authInitialized) return;
+  await ensureSupabase();
   if(!supabaseAvailable){
     updateSyncStatus('离线模式：云端不可用','#999');
     updateAuthStatus(null);
     return;
   }
+  authInitialized=true;
 
   let sessionUser=null;
   try{
@@ -4112,7 +4136,7 @@ applyLocalSeed();
 renderAll();
 renderCalendar();
 updateTimerDisplay();
-initAuth();
+// 云端 SDK 与登录态恢复延迟到用户打开登录面板 / 备份页时按需加载，保证首屏本地模式快速打开
 
 window.addEventListener('online',()=>{
   if(cloudSyncUserId && !cloudSyncPaused && cloudLocalDirty){
