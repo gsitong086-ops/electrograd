@@ -181,6 +181,14 @@ td{color:#536176}
 .tag.gray{background:#f0f1f5;color:#697386}
 .group-title{margin:14px 0 8px;font-size:13px;font-weight:600;color:var(--text);border-left:3px solid var(--primary);padding-left:8px}
 .empty{text-align:center;padding:9px 10px;color:#a1a7b2;font-size:12px}
+.school-links{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.school-links a{white-space:nowrap}
+.glossary-item{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--panel)}
+.glossary-item summary{cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none}
+.glossary-item summary::-webkit-details-marker{display:none}
+.glossary-item summary::before{content:'▸';color:var(--primary);font-size:12px}
+.glossary-item[open] summary::before{content:'▾'}
+.glossary-item p{margin:8px 0 2px;font-size:12.5px;line-height:1.7;color:var(--text);opacity:.88}
 .course-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .course-card{
   background:var(--panel);border:1px solid var(--line);
@@ -480,6 +488,7 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
 
     <div class="nav-label">信息中心</div>
     <button data-page="information"><span class="ico">⌕</span>考研信息</button>
+    <button data-page="glossary"><span class="ico">❓</span>百科问答</button>
 
     <div class="nav-label">择校中心</div>
     <button data-page="schools"><span class="ico">⌂</span>院校库</button>
@@ -854,6 +863,19 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
     <button class="btn gray small" onclick="refreshCloudCollection()">⟳ 刷新云端资讯</button>
   </div>
   <div class="card info-list compact-list" id="infoList"></div>
+</section>
+
+<!-- 考研百科·名词解释 -->
+<section class="page" id="page-glossary">
+  <div class="section-head"><h3>考研百科 · 名词解释</h3></div>
+  <div class="info-box compact">
+    备考高频术语速查。在下方输入关键词或直接提问（如「408 是什么」「自命题和统考区别」「国家线」），卡片会给出对应解释；点词条可展开看细则。
+  </div>
+  <div class="filter-bar">
+    <input id="glossarySearch" placeholder="搜术语 / 提问：408、自命题、国家线、学硕专硕..." oninput="renderGlossary()">
+  </div>
+  <div id="glossaryAnswer" class="card" style="margin-bottom:12px"></div>
+  <div class="card" id="glossaryList"></div>
 </section>
 
 <!-- 院校数据库 -->
@@ -1997,11 +2019,18 @@ function safeUrl(url){
 
 // 研招网旧版 PC 院校页在手机端会被 302 跳回院校库首页（丢失 schId），
 // 统一规整为移动/桌面均可用的分校入口 tablelist?schId=
+function schoolIdOf(u){
+  const m=String(u||'').match(/schId-(\d+)/);
+  return m?m[1]:'';
+}
 function normalizeSchoolUrl(u){
-  if(!u) return '';
-  const m=String(u).match(/schId-(\d+)/);
-  if(m) return 'https://yz.chsi.com.cn/wap/sch/tablelist?schId='+m[1];
-  return u;
+  const id=schoolIdOf(u);
+  if(id) return 'https://yz.chsi.com.cn/sch/schoolInfo--schId-'+id+'.dhtml';
+  return u||'';
+}
+function schoolMajorUrl(u){
+  // 研招网硕士专业目录（按院校/科目查询考试科目与专业），通用稳定入口
+  return 'https://yz.chsi.com.cn/zsml/';
 }
 
 // 来源网站域名 → 可读名称
@@ -2066,6 +2095,7 @@ const pageNames={
   focus:'专注计时',
   stats:'学习统计',
   information:'考研信息搜集',
+  glossary:'考研百科·名词解释',
   schools:'院校数据库',
   profile:'择校画像',
   backup:'数据备份与恢复'
@@ -2084,6 +2114,9 @@ function go(name){
 
   document.getElementById('pageTitle').textContent=pageNames[name]||'';
   try{ if(typeof history!=='undefined') history.replaceState(null,'','#'+name); }catch(e){}
+  if(name==='information')renderInfos();
+  if(name==='glossary')renderGlossary();
+  if(name==='schools')renderSchools();
   if(name==='calendar')renderCalendar();
   if(name==='focus')renderFocusStats();
   if(name==='stats')renderStats();
@@ -3703,6 +3736,79 @@ function toggleSchoolCompare(id){
   save();
 }
 
+/* =========================
+   考研百科 · 名词解释
+========================= */
+const GLOSSARY=[
+  {t:'101 思想政治理论（政治）',c:'统考科目',a:'政治 考研政治',d:'全国统考公共课，满分 100，含马克思主义基本原理、毛中特、史纲、思修法基、形势与政策；全国统一命题、统一阅卷。'},
+  {t:'英语一（201）',c:'统考科目',a:'英一 考研英语',d:'多数学硕及部分专硕考，难度高于英语二；题型含完形、阅读、新题型、翻译、大小作文。'},
+  {t:'数学一（301）',c:'统考科目',a:'数一 高数 线代 概率论',d:'工学多数学硕考，范围最广：高等数学、线性代数、概率论与数理统计三部分，难度较高。'},
+  {t:'数学二（302）',c:'统考科目',a:'数二',d:'高等数学 + 线性代数，不考概率论；部分工学专硕考。'},
+  {t:'数学三（303）',c:'统考科目',a:'数三',d:'经管类考，微积分、线性代数、概率论与数理统计，侧重经济应用。'},
+  {t:'408 计算机学科专业基础',c:'统考科目',a:'计算机统考 408 数据结构 计组 操作系统 计网',d:'全国统考的计算机综合卷，覆盖数据结构、计算机组成原理、操作系统、计算机网络；电子信息/计算机方向是否考 408 以目标院校当年招生目录为准。'},
+  {t:'统考科目',c:'统考科目',a:'全国统一命题',d:'由教育部考试中心命题、全国同一张卷，如政治、英语、数学；考试大纲与真题公开统一。'},
+  {t:'自命题（专业课）',c:'统考科目',a:'自主命题 院校命题 专业课',d:'由招生院校自主命题，科目代码、考试大纲、参考书目见该校当年招生目录；不同院校试卷与范围不同，不能用统考卷替代。'},
+
+  {t:'国家线',c:'分数线规则',a:'复试线 最低分数线 A区 B区',d:'教育部划定的进入复试基本要求，分总分线和单科线；按一区（A 类）、二区（B 类）分别划线，二区一般略低。'},
+  {t:'一区 / 二区',c:'分数线规则',a:'A区 B区 地区',d:'一区为多数经济较发达省份，二区为照顾性省份；报考一区单位执行 A 类线，报考二区执行 B 类线。'},
+  {t:'34 所自划线高校',c:'分数线规则',a:'自主划线 自划线',d:'部分重点高校可在国家线之外自行划定复试线，复试安排通常早于国家线公布。'},
+  {t:'院校复试线',c:'分数线规则',a:'院线 复试分数线',d:'院校在国家线之上按生源与名额自划的进复试分数线，通常高于国家线。'},
+  {t:'单科线',c:'分数线规则',a:'英语线 政治线 业务课线',d:'对政治、英语、业务课等单科目设最低分；总分过线但任一单科不过线，仍不能进复试。'},
+  {t:'报录比',c:'分数线规则',a:'录取比例 竞争',d:'报考人数与最终录取人数之比，数值越大竞争越激烈；需结合推免名额一起看。'},
+  {t:'推免',c:'分数线规则',a:'保研 推荐免试',d:'推荐免试攻读硕士，无需参加统考；院校按本科绩点、科研、竞赛等选拔，名额单列。'},
+  {t:'差额复试',c:'分数线规则',a:'等额复试 复试比例',d:'进复试人数多于录取名额，复试后按综合成绩择优淘汰；等额复试则进复试人数≈录取名额。'},
+
+  {t:'学硕',c:'报考类型',a:'学术型 学术硕士',d:'学术型硕士，偏科研与理论，一般学制 3 年，多数考英语一，可读博衔接。'},
+  {t:'专硕',c:'报考类型',a:'专业型 专业硕士',d:'专业型硕士，偏工程应用，学制 2–3 年，部分考英语二，注重实践与就业。'},
+  {t:'全日制 / 非全日制',c:'报考类型',a:'非全 在职研究生',d:'全日制脱产在校学习；非全日制在职兼读，招生、上课与证书标注不同，报考前看清院校政策。'},
+  {t:'同等学力',c:'报考类型',a:'专科考研 加试',d:'未取得本科毕业证（如专科毕业满 2 年）按同等学力报考；部分院校要求加试本科主干课程或提供论文，需查简章。'},
+  {t:'调剂',c:'报考类型',a:'调剂志愿 缺额',d:'初试过国家线但未达一志愿院校线，可申请转到仍有缺额的院校；调剂在研招网调剂系统进行。'},
+
+  {t:'985 工程',c:'院校层次',a:'985',d:'原国家重点建设的约 39 所高水平大学，综合实力与资源位居前列。'},
+  {t:'211 工程',c:'院校层次',a:'211',d:'面向 21 世纪重点建设的约百余所高校，覆盖各省重点院校。'},
+  {t:'双一流',c:'院校层次',a:'一流大学 一流学科',d:'统筹推进世界一流大学和一流学科建设的最新名单，取代原 985/211 身份标签，分一流大学建设高校与一流学科建设高校。'},
+  {t:'研招办 / 研究生院',c:'院校层次',a:'招生办 学院',d:'院校负责研究生招生、目录、简章、复试与录取的部门；科目、名额、参考书以其官方公布为准。'},
+
+  {t:'预报名 / 正式报名',c:'流程时间',a:'网上报名 研招网报名',d:'研招网网上报名阶段，预报名填写的信息有效；正式报名后核对报考单位、专业与考试方式。'},
+  {t:'网上确认',c:'流程时间',a:'确认 缴费 上传材料',d:'报名后按报考点要求完成身份与材料确认、缴费，逾期不再补报。'},
+  {t:'初试',c:'流程时间',a:'笔试 统考初试',d:'全国统一笔试，一般在 12 月下旬；成绩次年 2 月左右公布。'},
+  {t:'复试',c:'流程时间',a:'面试 复试考核',d:'初试后次年 3–4 月进行，含专业课笔试、综合面试、外语听说等，按初试 + 复试综合成绩录取。'},
+  {t:'研招网',c:'流程时间',a:'yz.chsi.com.cn 官网',d:'官方唯一报名、查分、复试调剂、硕士目录查询入口；一切招生政策以研招网与目标院校公布为准。'}
+];
+const GLOSSARY_CATS=['统考科目','分数线规则','报考类型','院校层次','流程时间'];
+
+function renderGlossary(){
+  const list=document.getElementById('glossaryList');
+  const ans=document.getElementById('glossaryAnswer');
+  if(!list||!ans) return;
+  const q=(document.getElementById('glossarySearch')?.value||'').trim().toLowerCase();
+  const keys=q.split(/[\s,，、？?的和与及或]|是什么|什么意思|区别|怎么样|如何|怎么|为啥|为什么/).map(s=>s.trim()).filter(s=>s.length>=2);
+  const hit=x=>{
+    if(!q) return true;
+    const hay=(x.t+' '+x.a+' '+x.d).toLowerCase();
+    if(keys.length) return keys.some(k=>hay.includes(k));
+    return hay.includes(q);
+  };
+  const items=GLOSSARY.filter(hit);
+  const card=x=>`<details class="glossary-item">
+    <summary><b>${esc(x.t)}</b><span class="tag gray">${esc(x.c)}</span></summary>
+    <p>${esc(x.d)}</p>
+  </details>`;
+
+  if(q){
+    ans.innerHTML=items.length
+      ? `<div class="group-title">匹配 ${items.length} 条</div>`+items.map(card).join('')
+      : `<div class="empty">未收录「${esc(q)}」。可到研招网硕士目录或目标院校招生简章核对；常见相关词：408、自命题、国家线、学硕、专硕。</div>`;
+    list.innerHTML='';
+  } else {
+    ans.innerHTML='<div class="info-box compact">输入上方关键词，这里会先显示最匹配的问答结果；下方为全部分类词条，点词条可展开细则。</div>';
+    list.innerHTML=GLOSSARY_CATS.map(cat=>{
+      const arr=GLOSSARY.filter(x=>x.c===cat);
+      return `<div class="group-title">${esc(cat)}（${arr.length}）</div>`+arr.map(card).join('');
+    }).join('');
+  }
+}
+
 function renderSchools(){
   const q=(document.getElementById('schoolSearch')?.value||'').toLowerCase();
   const f=document.getElementById('schoolFilter')?.value||'';
@@ -3744,7 +3850,7 @@ function renderSchools(){
       <td>${cell(x.research)}</td>
       <td>${cell(x.quota)}</td>
       <td>${cell(x.scoreLine)}</td>
-      <td>${x.url?`<a href="${esc(safeUrl(normalizeSchoolUrl(x.url)))}" target="_blank" rel="noopener">链接 ↗</a>`:'—'}</td>
+      <td><div class="school-links">${x.url?`<a href="${esc(safeUrl(normalizeSchoolUrl(x.url)))}" target="_blank" rel="noopener">院校页 ↗</a>`:''}<a href="${esc(safeUrl(schoolMajorUrl(x.url)))}" target="_blank" rel="noopener">专业目录 ↗</a></div></td>
       <td><input type="checkbox" ${x.compare?'checked':''} onchange="toggleSchoolCompare('${x.id}')"></td>
       <td>
         <button class="btn gray icon" title="编辑" onclick="openSchool('${x.id}')">✎</button>
@@ -3800,7 +3906,9 @@ function renderSchoolCompare(){
           <tr>
             <td><b>官方链接</b></td>
             ${chosen.map(x=>{
-              const link=x.url?`<a href="${esc(safeUrl(normalizeSchoolUrl(x.url)))}" target="_blank" rel="noopener">链接 ↗</a>`:'—';
+              const detail=x.url?normalizeSchoolUrl(x.url):'';
+              const major=schoolMajorUrl(x.url);
+              const link=`<div class="school-links">${detail?`<a href="${esc(safeUrl(detail))}" target="_blank" rel="noopener">院校页 ↗</a>`:''}<a href="${esc(safeUrl(major))}" target="_blank" rel="noopener">专业目录 ↗</a></div>`;
               return `<td>${link}</td>`;
             }).join('')}
           </tr>
