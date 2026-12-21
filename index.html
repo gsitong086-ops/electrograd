@@ -846,6 +846,7 @@ td{color:#536176}
     </select>
     <select id="infoSourceFilter" onchange="renderInfo()"><option value="">全部来源</option></select>
     <button class="btn gray small" id="infoFavOnly" onclick="toggleInfoFavOnly()">只看收藏</button>
+    <button class="btn gray small" onclick="refreshCloudCollection()">⟳ 刷新云端资讯</button>
   </div>
   <div class="card info-list compact-list" id="infoList"></div>
 </section>
@@ -1685,6 +1686,16 @@ async function loadCloudCollection(){
   }catch(e){
     console.warn('云端院校候选读取失败，回退本地数据',e);
   }
+}
+
+async function refreshCloudCollection(){
+  if(!supabaseAvailable){ updateSyncStatus('离线模式：云端不可用','#999'); return; }
+  if(!cloudSyncUserId){ updateSyncStatus('请先登录后再刷新云端资讯','#d97706'); return; }
+  updateSyncStatus('正在拉取云端资讯…','#2563eb');
+  await loadCloudCollection();
+  renderInfo();
+  const n=db.infos.filter(x=>x.origin==='collected').length;
+  updateSyncStatus(n>0?`已刷新云端资讯（${n} 条采集条目）`:'云端暂无采集条目，当前为本地数据', n>0?'#16a34a':'#999');
 }
 
 async function loadCloudData(user, options={}){
@@ -4117,30 +4128,41 @@ function ensureDefaultCourses(){
   }catch(_){}
 }
 
-const MOOC='https://www.icourse163.org/search.htm?search=';
 const BILI='https://search.bilibili.com/all?keyword=';
 const YZ='https://yz.chsi.com.cn/';
 const DEFAULT_RESOURCES=[
-  {name:'同济《高等数学》（第七版）上下册',type:'教材',subject:'数学',url:MOOC+'%E9%AB%98%E7%AD%89%E6%95%B0%E5%AD%A6',note:'纸质教材，可在 MOOC 搜同名大学课旁听；配合课后习题与强化讲义',tags:['高数','基础']},
-  {name:'同济《线性代数》第六版',type:'教材',subject:'数学',url:MOOC+'%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0',note:'纸质教材，MOOC 可搜同名课；重点行列式、矩阵、向量、方程组',tags:['线代']},
-  {name:'浙大四版《概率论与数理统计》',type:'教材',subject:'数学',url:MOOC+'%E6%A6%82%E7%8E%87%E8%AE%BA%E4%B8%8E%E6%95%B0%E7%90%86%E7%BB%9F%E8%AE%A1',note:'纸质教材，MOOC 可搜同名课',tags:['概率论']},
-  {name:'考研数学一基础网课（高数·线代·概率论）',type:'网课',subject:'数学',url:BILI+'%E8%80%83%E7%A0%94%E6%95%B0%E5%AD%A6%E4%B8%80',note:'B站搜索考研数学一全程课，按基础/强化/刷题阶段挑选',tags:['网课','数学一']},
+  {name:'高等数学（国防科大·国家精品 MOOC）',type:'网课',subject:'数学',url:'https://www.icourse163.org/course/NUDT-9004',note:'名校 MOOC 直达课；纸质教材同济《高数》另购，配合课后习题与强化讲义',tags:['高数','基础']},
+  {name:'线性代数（东南大学 MOOC）',type:'网课',subject:'数学',url:'https://www.icourse163.org/course/SEU-1001752361',note:'MOOC 直达课；重点行列式、矩阵、向量、方程组',tags:['线代']},
+  {name:'概率论与数理统计（国防科大 MOOC）',type:'网课',subject:'数学',url:'https://www.icourse163.org/course/NUDT-438002',note:'MOOC 直达课；随机事件、随机变量、参数估计',tags:['概率论']},
+  {name:'考研数学一全程（MOOC 考研板块·张天德）',type:'网课',subject:'数学',url:'https://kaoyan.icourse163.org/course/terms/1467949448.htm',note:'考研数学一基础系统课，按基础/强化/刷题阶段推进',tags:['网课','数学一']},
   {name:'考研数学一历年真题（2010–2026）',type:'真题',subject:'数学',url:YZ,note:'研招网官方公告入口；真题按套卷限时训练，错题归档到笔记',tags:['真题','套卷']},
   {name:'考研英语一词汇大纲（词汇书）',type:'教材',subject:'英语',url:'',note:'纸质词汇书，贯穿全程滚动背诵，重点高频词与熟词僻义',tags:['词汇']},
   {name:'考研英语一基础网课（阅读·长难句·写作）',type:'网课',subject:'英语',url:BILI+'%E8%80%83%E7%A0%94%E8%8B%B1%E8%AF%AD%E4%B8%80',note:'B站搜索考研英语一全程课，配合真题精读使用',tags:['网课','英语一']},
   {name:'考研英语一历年真题（2010–2026）',type:'真题',subject:'英语',url:YZ,note:'研招网官方公告入口；阅读精读 + 长难句拆解，写作范文积累',tags:['真题','阅读']},
   {name:'考研政治大纲解析 + 一千题',type:'教材',subject:'政治',url:'',note:'纸质资料，马原/毛中特/史纲/思修法基，配套选择题刷题',tags:['政治基础']},
   {name:'考研政治历年真题',type:'真题',subject:'政治',url:YZ,note:'研招网官方公告入口；选择题与分析题按年份归类练习',tags:['真题']},
-  {name:'《模拟电子技术基础》童诗白',type:'教材',subject:'专业课',url:MOOC+'%E6%A8%A1%E6%8B%9F%E7%94%B5%E5%AD%90%E6%8A%80%E6%9C%AF%E5%9F%BA%E7%A1%80',note:'MOOC 搜模电同名课；以目标院校初试参考书为准，重点放大电路、运放',tags:['模电']},
-  {name:'《数字电子技术基础》阎石',type:'教材',subject:'专业课',url:MOOC+'%E6%95%B0%E5%AD%97%E7%94%B5%E5%AD%90%E6%8A%80%E6%9C%AF%E5%9F%BA%E7%A1%80',note:'MOOC 搜数电同名课；逻辑代数、组合逻辑、时序逻辑、触发器',tags:['数电']},
-  {name:'《信号与系统》郑君里',type:'教材',subject:'专业课',url:MOOC+'%E4%BF%A1%E5%8F%B7%E4%B8%8E%E7%B3%BB%E7%BB%9F',note:'MOOC 搜信号与系统同名课；傅里叶/拉氏/Z 变换',tags:['信号']},
-  {name:'《半导体物理》刘恩科',type:'教材',subject:'专业课',url:MOOC+'%E5%8D%8A%E5%AF%BC%E4%BD%93%E7%89%A9%E7%90%86',note:'MOOC 搜半导体物理同名课；电子科学与技术方向，以目标院校大纲为准',tags:['半导体']},
+  {name:'模拟电路基础（电子科大 MOOC）',type:'网课',subject:'专业课',url:'https://www.icourse163.org/course/UESTC-234013',note:'电子科大名校 MOOC 直达课；以目标院校参考书为准，重点放大电路、运放',tags:['模电']},
+  {name:'数字电子技术基础（西安工业 MOOC）',type:'网课',subject:'专业课',url:'https://www.icourse163.org/course/XATU-1003138002',note:'MOOC 直达课；逻辑代数、组合逻辑、时序逻辑、触发器',tags:['数电']},
+  {name:'信号与系统（西安电子科大 MOOC）',type:'网课',subject:'专业课',url:'https://www.icourse163.org/course/xidian-483006',note:'西电名校 MOOC 直达课；傅里叶/拉氏/Z 变换',tags:['信号']},
+  {name:'半导体物理（电子科大 MOOC）',type:'网课',subject:'专业课',url:'https://www.icourse163.org/course/0803uestc075-1002327010',note:'电子科大 MOOC 直达课；电子科学与技术方向，以目标院校大纲为准',tags:['半导体']},
   {name:'目标院校专业课历年真题',type:'真题',subject:'专业课',url:'',note:'向目标院校研究生院/学长学姐索取，以官方公布版本为准',tags:['真题','目标院校']}
 ];
 function ensureDefaultResources(){
   let flag='';
-  try{ flag=localStorage.getItem('electrograd_default_resources_v2')||''; }catch(_){}
+  try{ flag=localStorage.getItem('electrograd_default_resources_v3')||''; }catch(_){}
   if(flag==='1') return;
+
+  // 旧版内置资料名（搜索入口/无直达链接），迁移时清除，避免残留空链接条目
+  const oldBuiltin=[
+    '同济《高等数学》（第七版）上下册','同济《线性代数》第六版','浙大四版《概率论与数理统计》',
+    '考研数学一历年真题（2010–2026）','考研英语一词汇大纲（词汇书）','考研英语一历年真题（2010–2026）',
+    '考研政治大纲解析 + 一千题','考研政治历年真题','《模拟电子技术基础》童诗白','《数字电子技术基础》阎石',
+    '《信号与系统》郑君里','《半导体物理》刘恩科','目标院校专业课历年真题',
+    '考研数学一基础网课（高数·线代·概率论）','考研英语一基础网课（阅读·长难句·写作）'
+  ];
+  const oldSet=new Set(oldBuiltin);
+  db.resources=db.resources.filter(r=>!oldSet.has(r.name));
+
   const byName={};
   db.resources.forEach(r=>{ byName[r.name]=r; });
   DEFAULT_RESOURCES.forEach(d=>{
@@ -4153,7 +4175,7 @@ function ensureDefaultResources(){
     }
   });
   try{
-    localStorage.setItem('electrograd_default_resources_v2','1');
+    localStorage.setItem('electrograd_default_resources_v3','1');
     localStorage.setItem(KEY,JSON.stringify(db));
   }catch(_){}
 }
