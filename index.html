@@ -2069,6 +2069,7 @@ function go(name){
   });
 
   document.getElementById('pageTitle').textContent=pageNames[name]||'';
+  try{ if(typeof history!=='undefined') history.replaceState(null,'','#'+name); }catch(e){}
   if(name==='calendar')renderCalendar();
   if(name==='focus')renderFocusStats();
   if(name==='stats')renderStats();
@@ -4111,19 +4112,27 @@ function mergeCollected(infoArr, schoolArr){
 // 本地种子自动合并：页面打开即把真实采集条目并入本地库，去重且不覆盖用户录入
 // 预置考研课程（首次启动、课程为空时写入一次；用户可自行增删改）
 const DEFAULT_COURSES=[
-  {name:'数学一（高数·线代·概率论）',subject:'数学',total:0,done:0,status:'未开始',note:'高等数学 · 线性代数 · 概率论与数理统计，按目标院校大纲拆分章节',links:[]},
+  {name:'高等数学（数学一）',subject:'数学',total:0,done:0,status:'未开始',note:'极限 · 一元/多元微积分 · 微分方程 · 级数，按目标院校大纲拆分章节',links:[]},
+  {name:'线性代数（数学一）',subject:'数学',total:0,done:0,status:'未开始',note:'行列式 · 矩阵 · 向量 · 线性方程组 · 特征值 · 二次型',links:[]},
+  {name:'概率论与数理统计（数学一）',subject:'数学',total:0,done:0,status:'未开始',note:'随机事件与概率 · 随机变量 · 数字特征 · 参数估计 · 假设检验',links:[]},
   {name:'英语一',subject:'英语',total:0,done:0,status:'未开始',note:'词汇 · 阅读理解 · 写作 · 翻译 · 完形填空',links:[]},
   {name:'政治',subject:'政治',total:0,done:0,status:'未开始',note:'马原 · 毛中特 · 史纲 · 思修法基 · 形势与政策',links:[]},
   {name:'专业课 · 电子科学与技术综合',subject:'专业课',total:0,done:0,status:'未开始',note:'模电 · 数电 · 信号与系统 · 半导体物理等，以目标院校公布的初试科目为准',links:[]}
 ];
 function ensureDefaultCourses(){
-  if(db.courses.length) return;
   let flag='';
-  try{ flag=localStorage.getItem('electrograd_default_courses_v1')||''; }catch(_){}
+  try{ flag=localStorage.getItem('electrograd_default_courses_v2')||''; }catch(_){}
   if(flag==='1') return;
-  db.courses=DEFAULT_COURSES.map(c=>({id:uid(),...c}));
+
+  // 旧版合并课程（高数·线代·概率论合一）迁移：移除后按三门分别补齐，保留用户自定义课程
+  const oldMerged='数学一（高数·线代·概率论）';
+  db.courses=db.courses.filter(c=>c.name!==oldMerged);
+  const exist=new Set(db.courses.map(c=>c.name));
+  DEFAULT_COURSES.forEach(d=>{
+    if(!exist.has(d.name)) db.courses.push({id:uid(),...d});
+  });
   try{
-    localStorage.setItem('electrograd_default_courses_v1','1');
+    localStorage.setItem('electrograd_default_courses_v2','1');
     localStorage.setItem(KEY,JSON.stringify(db));
   }catch(_){}
 }
@@ -4338,6 +4347,12 @@ ensureDefaultResources();
 renderAll();
 renderCalendar();
 updateTimerDisplay();
+
+// 按 URL hash 恢复上次所在页面（外链跳转返回 / 页面重载后不再落回总览）
+(function restoreHash(){
+  const h=(typeof location!=='undefined'?(location.hash||''):'').replace(/^#/,'');
+  if(h && document.getElementById('page-'+h)) go(h);
+})();
 // 云端 SDK 与登录态恢复延迟到用户打开登录面板 / 备份页时按需加载，保证首屏本地模式快速打开
 
 window.addEventListener('online',()=>{
