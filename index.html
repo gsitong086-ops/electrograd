@@ -183,6 +183,27 @@ td{color:#536176}
 .empty{text-align:center;padding:9px 10px;color:#a1a7b2;font-size:12px}
 .school-links{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .school-links a{white-space:nowrap}
+.school-card{border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin:10px 0;background:var(--panel);box-shadow:var(--shadow)}
+.sc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sc-name{border:0;background:none;padding:0;cursor:pointer;font-size:13.5px;color:var(--text);text-align:left}
+.sc-name b{font-weight:700}
+.sc-name:hover b{color:var(--primary)}
+.sc-tags{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.sc-ops{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.sc-compare{font-size:11px;color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+.sc-sub{margin-top:7px;font-size:12.5px;font-weight:600;color:var(--text)}
+.sc-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.sc-meta b{color:var(--text);font-weight:600}
+.seg-table{margin:10px 0 4px}
+.seg-table th,.seg-table td{padding:6px 8px;font-size:11.5px}
+.seg-row{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr auto;gap:6px;margin:6px 0;align-items:center}
+.seg-row input{padding:6px 8px;font-size:11.5px}
+.sd-head{margin-bottom:10px}
+.sd-title{font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sd-sub{margin-top:6px;font-size:12.5px;color:var(--muted)}
+.sd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.sd-field label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+.sd-field div{font-size:12.5px;color:var(--text)}
 .glossary-item{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--panel)}
 .glossary-item summary{cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none}
 .glossary-item summary::-webkit-details-marker{display:none}
@@ -1118,10 +1139,14 @@ function normalizeData(raw){
     id:s.id||uid(),
     name:s.name||'',
     region:s.region||'',
+    college:s.college||'',
+    code:s.code||'',
+    degree:s.degree||'',
     major:s.major||'',
     research:s.research||'',
     quota:s.quota||'',
     scoreLine:s.scoreLine||'',
+    segments:Array.isArray(s.segments)?s.segments:[],
     url:s.url||'',
     note:s.note||'',
     source_site:s.source_site||'',
@@ -2063,10 +2088,13 @@ function schoolTier(name){
   else if(C211.some(k=>n.includes(k))) t.push('211');
   return t;
 }
-function tierTags(name){
+function tierTags(x){
+  const name=typeof x==='string'?x:(x&&x.name||'');
+  const note=typeof x==='string'?'':((x&&x.note)||'');
   const t=schoolTier(name);
-  if(!t.length)return '';
-  return t.map(k=>`<span class="tag ${k==='985'?'orange':'blue'}" style="margin-left:6px">${k}</span>`).join('');
+  let html=t.map(k=>`<span class="tag ${k==='985'?'orange':'blue'}" style="margin-left:6px">${k}</span>`).join('');
+  if(/双一流/.test(note)) html+='<span class="tag green" style="margin-left:6px">双一流</span>';
+  return html;
 }
 
 function formatDuration(seconds){
@@ -3740,40 +3768,40 @@ function toggleSchoolCompare(id){
    考研百科 · 名词解释
 ========================= */
 const GLOSSARY=[
-  {t:'101 思想政治理论（政治）',c:'统考科目',a:'政治 考研政治',d:'全国统考公共课，满分 100，含马克思主义基本原理、毛中特、史纲、思修法基、形势与政策；全国统一命题、统一阅卷。'},
-  {t:'英语一（201）',c:'统考科目',a:'英一 考研英语',d:'多数学硕及部分专硕考，难度高于英语二；题型含完形、阅读、新题型、翻译、大小作文。'},
-  {t:'数学一（301）',c:'统考科目',a:'数一 高数 线代 概率论',d:'工学多数学硕考，范围最广：高等数学、线性代数、概率论与数理统计三部分，难度较高。'},
-  {t:'数学二（302）',c:'统考科目',a:'数二',d:'高等数学 + 线性代数，不考概率论；部分工学专硕考。'},
-  {t:'数学三（303）',c:'统考科目',a:'数三',d:'经管类考，微积分、线性代数、概率论与数理统计，侧重经济应用。'},
-  {t:'408 计算机学科专业基础',c:'统考科目',a:'计算机统考 408 数据结构 计组 操作系统 计网',d:'全国统考的计算机综合卷，覆盖数据结构、计算机组成原理、操作系统、计算机网络；电子信息/计算机方向是否考 408 以目标院校当年招生目录为准。'},
-  {t:'统考科目',c:'统考科目',a:'全国统一命题',d:'由教育部考试中心命题、全国同一张卷，如政治、英语、数学；考试大纲与真题公开统一。'},
-  {t:'自命题（专业课）',c:'统考科目',a:'自主命题 院校命题 专业课',d:'由招生院校自主命题，科目代码、考试大纲、参考书目见该校当年招生目录；不同院校试卷与范围不同，不能用统考卷替代。'},
+  {t:'101 思想政治理论（政治）',c:'统考科目',a:'政治 考研政治',d:'全国统考公共课，满分 100。内容分五块：马克思主义基本原理、毛中特、中国近现代史纲要、思想道德与法治、形势与政策及当代世界经济与政治；全国统一命题、统一阅卷。题型为单选、多选和材料分析题，单科线通常不高但不能放弃。后期突击性价比高，但多选和分析题需要提前搭好框架、积累表述。'},
+  {t:'英语一（201）',c:'统考科目',a:'英一 考研英语',d:'多数学硕、工学学硕考，难度高于英语二。题型含完形填空、阅读理解 A、新题型、翻译、小作文与大作文；得阅读者得英语，重点是真题精读、词汇与长难句。英一翻译为长难句英译汉，写作需积累模板和话题。电子科学类学硕一般考英一，最终以目标院校目录为准。'},
+  {t:'数学一（301）',c:'统考科目',a:'数一 高数 线代 概率论',d:'工学多数学硕（含电子科学与技术）考，是三类数学中范围最广、难度最高的。内容为高等数学（占比最高）、线性代数、概率论与数理统计。复习按高数→线代→概率推进，重视真题套卷限时训练和错题归档；数一考点细、综合度高，要留足二轮和刷题时间。'},
+  {t:'数学二（302）',c:'统考科目',a:'数二',d:'部分工学专硕考。只考高等数学和线性代数，不考概率论与数理统计；范围比一小，但高数部分挖得更深。是否考数二由目标院校专业目录规定，不能默认工学都考数一。'},
+  {t:'数学三（303）',c:'统考科目',a:'数三',d:'经管类专业考。内容为微积分、线性代数、概率论与数理统计，题目侧重经济与应用场景，命题风格和难度与数一不同；电子信息类一般不考数三。'},
+  {t:'408 计算机学科专业基础',c:'统考科目',a:'计算机统考 408 数据结构 计组 操作系统 计网',d:'全国统考的计算机综合卷，满分 150，覆盖数据结构、计算机组成原理、操作系统、计算机网络四门。优点是大纲统一、真题公开、口径可比；缺点是范围大、记忆点多。电子信息/集成电路/计算机方向是考 408 还是院校自命题，必须查目标院校当年招生目录的专业课代码，不要想当然。'},
+  {t:'统考科目',c:'统考科目',a:'全国统一命题',d:'由教育部考试中心统一命题、全国用同一张试卷并统一阅卷，如政治、英语一/二、数学一/二/三。大纲、真题、评分标准公开统一，复习资料好找；与院校自命题相对，统考科目在调剂时认可度也更通用。'},
+  {t:'自命题（专业课）',c:'统考科目',a:'自主命题 院校命题 专业课',d:'由招生院校自主命题，科目代码（如 8xx、9xx）、考试大纲、参考书目、题型和范围都以该校当年招生目录为准。不同院校试卷不通用、难度差异大；复习前必须拿到目标院校大纲和指定参考书，优先找真题和学长经验。电子科学类常见自命题为模电、数电、信号与系统、半导体/微电子等综合。'},
 
-  {t:'国家线',c:'分数线规则',a:'复试线 最低分数线 A区 B区',d:'教育部划定的进入复试基本要求，分总分线和单科线；按一区（A 类）、二区（B 类）分别划线，二区一般略低。'},
-  {t:'一区 / 二区',c:'分数线规则',a:'A区 B区 地区',d:'一区为多数经济较发达省份，二区为照顾性省份；报考一区单位执行 A 类线，报考二区执行 B 类线。'},
-  {t:'34 所自划线高校',c:'分数线规则',a:'自主划线 自划线',d:'部分重点高校可在国家线之外自行划定复试线，复试安排通常早于国家线公布。'},
-  {t:'院校复试线',c:'分数线规则',a:'院线 复试分数线',d:'院校在国家线之上按生源与名额自划的进复试分数线，通常高于国家线。'},
-  {t:'单科线',c:'分数线规则',a:'英语线 政治线 业务课线',d:'对政治、英语、业务课等单科目设最低分；总分过线但任一单科不过线，仍不能进复试。'},
-  {t:'报录比',c:'分数线规则',a:'录取比例 竞争',d:'报考人数与最终录取人数之比，数值越大竞争越激烈；需结合推免名额一起看。'},
-  {t:'推免',c:'分数线规则',a:'保研 推荐免试',d:'推荐免试攻读硕士，无需参加统考；院校按本科绩点、科研、竞赛等选拔，名额单列。'},
-  {t:'差额复试',c:'分数线规则',a:'等额复试 复试比例',d:'进复试人数多于录取名额，复试后按综合成绩择优淘汰；等额复试则进复试人数≈录取名额。'},
+  {t:'国家线',c:'分数线规则',a:'复试线 最低分数线 A区 B区',d:'教育部划定的进入复试最低基本要求，包含总分线和单科线两类，按一区（A 类）、二区（B 类）分别划线，二区通常略低。国家线只是入场门槛，名校实际复试线往往明显高于它；过线不等于能进复试。'},
+  {t:'一区 / 二区',c:'分数线规则',a:'A区 B区 地区',d:'按省份划分。一区为多数经济较发达、教育资源集中的省份；二区为内蒙古、广西、海南、贵州、云南、西藏、甘肃、青海、宁夏、新疆等照顾性地区。报考一区单位执行 A 类线，报考二区执行 B 类线，二区线一般低于一区几分到十几分。'},
+  {t:'34 所自划线高校',c:'分数线规则',a:'自主划线 自划线',d:'教育部批准的 34 所重点高校，可在国家线之外自行划定本校复试线，复试时间通常早于国家线公布。这些学校的院线不参照国家线，热门专业线可能较高；报考时要按院线准备，而不是只盯国家线。'},
+  {t:'院校复试线',c:'分数线规则',a:'院线 复试分数线',d:'各院校在国家线之上，按当年生源、招生名额和差额复试比例自划的进复试分数线，通常高于国家线。同一学校不同专业的院线也不同；院线才是能否进入该校复试的直接依据。'},
+  {t:'单科线',c:'分数线规则',a:'英语线 政治线 业务课线',d:'对政治、外语、业务课一、业务课二等单个科目分别划定的最低分。总分达到总分线，但只要有任一科目没过对应单科线，仍不能进复试。热门院校对英语、数学单科往往有更高要求，复习不能偏科。'},
+  {t:'报录比',c:'分数线规则',a:'录取比例 竞争',d:'报考人数与最终录取人数之比，反映某专业竞争强度，数值越大竞争越激烈。看报录比要结合推免名额：若名额多被推免占去，统考实际名额很少，报录比低也不代表好考。'},
+  {t:'推免',c:'分数线规则',a:'保研 推荐免试',d:'推荐优秀应届本科毕业生免试攻读硕士，不需参加全国统考。院校依据本科绩点、科研、竞赛以及夏令营、预推免表现选拔，推免名额单列。对统考生而言，推免占比高的专业，统考可抢的名额相应减少，查名额时要分清推免名额与统考名额。'},
+  {t:'差额复试',c:'分数线规则',a:'等额复试 复试比例',d:'进入复试的人数多于最终录取名额（常见 1:1.2 至 1:1.5），复试后按初试+复试综合成绩择优淘汰；等额复试则进复试人数≈录取名额、基本不刷人。差额复试下初试高分不等于稳妥，复试表现同样关键。'},
 
-  {t:'学硕',c:'报考类型',a:'学术型 学术硕士',d:'学术型硕士，偏科研与理论，一般学制 3 年，多数考英语一，可读博衔接。'},
-  {t:'专硕',c:'报考类型',a:'专业型 专业硕士',d:'专业型硕士，偏工程应用，学制 2–3 年，部分考英语二，注重实践与就业。'},
-  {t:'全日制 / 非全日制',c:'报考类型',a:'非全 在职研究生',d:'全日制脱产在校学习；非全日制在职兼读，招生、上课与证书标注不同，报考前看清院校政策。'},
-  {t:'同等学力',c:'报考类型',a:'专科考研 加试',d:'未取得本科毕业证（如专科毕业满 2 年）按同等学力报考；部分院校要求加试本科主干课程或提供论文，需查简章。'},
-  {t:'调剂',c:'报考类型',a:'调剂志愿 缺额',d:'初试过国家线但未达一志愿院校线，可申请转到仍有缺额的院校；调剂在研招网调剂系统进行。'},
+  {t:'学硕',c:'报考类型',a:'学术型 学术硕士',d:'学术型硕士，偏理论研究与科研训练，一般学制 3 年，多数考英语一，毕业可衔接读博。培养侧重论文与科研方法，适合有志深造、进研究所或研发岗的学生；电子科学与技术一级学科下多为学硕。'},
+  {t:'专硕',c:'报考类型',a:'专业型 专业硕士',d:'专业型硕士，偏工程实践与应用就业，学制一般 2–3 年，部分考英语二，课程含实践项目和实习。近年扩招规模较大、就业导向强；报考时注意专硕方向、导师和毕业要求与学硕可能不同。'},
+  {t:'全日制 / 非全日制',c:'报考类型',a:'非全 在职研究生',d:'全日制为脱产在校学习，档案可转入、参加校招；非全日制为在职兼读，一般周末或集中上课，毕业证书标注学习方式。两者统考报名与划线政策近年趋同，但上课方式、奖学金、住宿和校招资源不同，在职考生需看清目标院校非全政策。'},
+  {t:'同等学力',c:'报考类型',a:'专科考研 加试',d:'未取得本科毕业证书（如专科毕业满 2 年）按本科同等学力身份报考。部分院校要求加试 2 门本科主干课程、提供进修成绩或论文，部分专业不招同等学力。以专科身份报考务必先查目标院校简章的同等学力条款，避免报名被拒。'},
+  {t:'调剂',c:'报考类型',a:'调剂志愿 缺额',d:'初试成绩过国家线、但未达一志愿院校复试线（或复试被刷）时，可申请转到仍有缺额的其他院校或专业。调剂在研招网调剂系统进行，按志愿填报、院校发复试通知。调剂看重初试科目匹配、本科背景和分数，越早关注缺额信息越主动。'},
 
-  {t:'985 工程',c:'院校层次',a:'985',d:'原国家重点建设的约 39 所高水平大学，综合实力与资源位居前列。'},
-  {t:'211 工程',c:'院校层次',a:'211',d:'面向 21 世纪重点建设的约百余所高校，覆盖各省重点院校。'},
-  {t:'双一流',c:'院校层次',a:'一流大学 一流学科',d:'统筹推进世界一流大学和一流学科建设的最新名单，取代原 985/211 身份标签，分一流大学建设高校与一流学科建设高校。'},
-  {t:'研招办 / 研究生院',c:'院校层次',a:'招生办 学院',d:'院校负责研究生招生、目录、简章、复试与录取的部门；科目、名额、参考书以其官方公布为准。'},
+  {t:'985 工程',c:'院校层次',a:'985',d:'原国家重点建设的约 39 所高水平大学，综合实力、师资与经费位居前列，竞争激烈。其身份现已纳入双一流建设，但日常仍用 985 指代这批顶尖院校。'},
+  {t:'211 工程',c:'院校层次',a:'211',d:'面向 21 世纪重点建设的约百余所高校，覆盖各省重点院校，整体实力强于普通本科。与 985 有重叠（985 同时也是 211），现同样纳入双一流统筹。'},
+  {t:'双一流',c:'院校层次',a:'一流大学 一流学科',d:'统筹推进世界一流大学和一流学科建设的最新名单，取代原 985/211 身份标签，分一流大学建设高校和一流学科建设高校。判断学校实力可同时看其双一流学科、学科评估等级与行业认可度，不必只认老标签。'},
+  {t:'研招办 / 研究生院',c:'院校层次',a:'招生办 学院',d:'院校负责研究生招生、目录、简章、复试与录取的职能部门。招生专业、名额、考试科目、参考书、复试规则等一手信息以其官网公示为准；报考前应直接查阅目标院校研招网或学院通知，不要只依赖第三方汇总。'},
 
-  {t:'预报名 / 正式报名',c:'流程时间',a:'网上报名 研招网报名',d:'研招网网上报名阶段，预报名填写的信息有效；正式报名后核对报考单位、专业与考试方式。'},
-  {t:'网上确认',c:'流程时间',a:'确认 缴费 上传材料',d:'报名后按报考点要求完成身份与材料确认、缴费，逾期不再补报。'},
-  {t:'初试',c:'流程时间',a:'笔试 统考初试',d:'全国统一笔试，一般在 12 月下旬；成绩次年 2 月左右公布。'},
-  {t:'复试',c:'流程时间',a:'面试 复试考核',d:'初试后次年 3–4 月进行，含专业课笔试、综合面试、外语听说等，按初试 + 复试综合成绩录取。'},
-  {t:'研招网',c:'流程时间',a:'yz.chsi.com.cn 官网',d:'官方唯一报名、查分、复试调剂、硕士目录查询入口；一切招生政策以研招网与目标院校公布为准。'}
+  {t:'预报名 / 正式报名',c:'流程时间',a:'网上报名 研招网报名',d:'研招网网上报名分预报名（通常 9 月下旬，以应届为主）和正式报名（10 月）。预报名信息在正式报名阶段有效，可提前填好报考单位、专业、学习方式与报考点；正式报名期间务必核对无误，逾期不能补报。'},
+  {t:'网上确认',c:'流程时间',a:'确认 缴费 上传材料',d:'报名后在规定时间内，按报考点要求完成身份核验、学历学籍材料上传、照片上传与缴费确认。未完成网上确认或缴费的报名无效；材料要求以报考点公告为准，逾期不补。'},
+  {t:'初试',c:'流程时间',a:'笔试 统考初试',d:'全国统一笔试，一般在 12 月下旬进行，考政治、外语、业务课一、业务课二四门。成绩次年 2 月左右陆续公布，3 月公布国家线与复试安排。初试是进入复试的门槛，分数越高选择空间越大。'},
+  {t:'复试',c:'流程时间',a:'面试 复试考核',d:'初试上线后次年 3–4 月进行，通常含专业课笔试、综合面试、外语听说（部分含听力）与材料审核。最终按初试与复试成绩加权合成总成绩录取；复试占比各校不同，面试表达、专业基础和临场反应都要提前准备。'},
+  {t:'研招网',c:'流程时间',a:'yz.chsi.com.cn 官网',d:'教育部官方研究生招生平台，报名、缴费、网上确认、成绩查询、国家线、复试调剂、硕士专业目录查询都在这里完成。一切招生政策、时间节点与目录信息以研招网和目标院校官方公布为准，第三方数据仅作参考。'}
 ];
 const GLOSSARY_CATS=['统考科目','分数线规则','报考类型','院校层次','流程时间'];
 
@@ -3830,7 +3858,7 @@ function renderSchools(){
     return '普通';
   };
   const matches=x=>{
-    const hay=((x.name||'')+' '+(x.region||'')+' '+(x.major||'')+' '+(x.research||'')+' '+(x.note||'')).toLowerCase();
+    const hay=((x.name||'')+' '+(x.region||'')+' '+(x.college||'')+' '+(x.code||'')+' '+(x.degree||'')+' '+(x.major||'')+' '+(x.research||'')+' '+(x.note||'')).toLowerCase();
     return hay.includes(q)&&
       (!f||x.region===f)&&
       (!tf||tierOf(x)===tf)&&
@@ -3840,37 +3868,44 @@ function renderSchools(){
   const manual=db.schools.filter(x=>x.origin!=='collected'&&matches(x));
   const collected=db.schools.filter(x=>x.origin==='collected'&&isRelevantSchool(x.name)&&matches(x));
 
-  const cell=v=>v?esc(v):'<span class="task-meta">待核验</span>';
-  const row=x=>`
-    <tr>
-      <td><button class="star ${x.favorite?'on':''}" onclick="toggleSchoolFav('${x.id}')">${x.favorite?'★':'☆'}</button></td>
-      <td><b>${esc(x.name)}</b>${tierTags(x.name)}${x.origin==='collected'?'<span class="tag gray" style="margin-left:6px">采集</span>':''}</td>
-      <td>${cell(x.region)}</td>
-      <td>${cell(x.major)}</td>
-      <td>${cell(x.research)}</td>
-      <td>${cell(x.quota)}</td>
-      <td>${cell(x.scoreLine)}</td>
-      <td><div class="school-links">${x.url?`<a href="${esc(safeUrl(normalizeSchoolUrl(x.url)))}" target="_blank" rel="noopener">院校页 ↗</a>`:''}<a href="${esc(safeUrl(schoolMajorUrl(x.url)))}" target="_blank" rel="noopener">专业目录 ↗</a></div></td>
-      <td><input type="checkbox" ${x.compare?'checked':''} onchange="toggleSchoolCompare('${x.id}')"></td>
-      <td>
-        <button class="btn gray icon" title="编辑" onclick="openSchool('${x.id}')">✎</button>
-        <button class="btn red icon" title="删除" onclick="delItem('schools','${x.id}')">✕</button>
-      </td>
-    </tr>`;
-
-  const table=list=>`<table>
-      <thead>
-        <tr><th>收藏</th><th>院校</th><th>地区</th><th>专业方向</th><th>研究方向</th><th>招生人数</th><th>分数线</th><th>官方链接</th><th>对比</th><th>操作</th></tr>
-      </thead>
-      <tbody>${list.map(row).join('')}</tbody>
+  const meta=(label,val)=>val?`<span><b>${esc(label)}</b> ${esc(val)}</span>`:`<span><b>${esc(label)}</b> <span class="task-meta">待核验</span></span>`;
+  const segTable=x=>{
+    if(!x.segments||!x.segments.length) return '';
+    return `<table class="seg-table">
+      <thead><tr><th>分数段</th><th>进复试</th><th>录取</th><th>录取率</th></tr></thead>
+      <tbody>${x.segments.map(s=>`<tr><td>${esc(s.range||'')}</td><td>${esc(s.retest??'')}</td><td>${esc(s.admit??'')}</td><td>${esc(s.rate||'')}</td></tr>`).join('')}</tbody>
     </table>`;
+  };
+  const card=x=>`
+    <div class="school-card">
+      <div class="sc-head">
+        <button class="star ${x.favorite?'on':''}" onclick="toggleSchoolFav('${x.id}')">${x.favorite?'★':'☆'}</button>
+        <button class="sc-name" onclick="openSchoolDetail('${x.id}')"><b>${esc(x.name)}</b></button>
+        <span class="sc-tags">${tierTags(x)}${x.origin==='collected'?'<span class="tag gray">采集</span>':''}</span>
+        <span class="sc-ops">
+          <label class="sc-compare"><input type="checkbox" ${x.compare?'checked':''} onchange="toggleSchoolCompare('${x.id}')">对比</label>
+          <button class="btn gray icon" title="编辑" onclick="openSchool('${x.id}')">✎</button>
+          <button class="btn red icon" title="删除" onclick="delItem('schools','${x.id}')">✕</button>
+        </span>
+      </div>
+      <div class="sc-sub">
+        ${x.college?esc(x.college)+' · ':''}${x.code?esc(x.code)+' / ':''}${esc(x.major||'专业方向待核验')}${x.degree?' · '+esc(x.degree):''}
+      </div>
+      <div class="sc-meta">
+        ${meta('地区',x.region)}${meta('研究方向',x.research)}${meta('统考名额',x.quota)}${meta('复试线',x.scoreLine)}
+      </div>
+      ${segTable(x)}
+      <div class="school-links">${x.url?`<a href="${esc(safeUrl(normalizeSchoolUrl(x.url)))}" target="_blank" rel="noopener">院校页 ↗</a>`:''}<a href="${esc(safeUrl(schoolMajorUrl(x.url)))}" target="_blank" rel="noopener">专业目录 ↗</a></div>
+    </div>`;
+
+  const list=arr=>arr.map(card).join('');
 
   let html='';
   if(manual.length){
-    html+=`<div class="group-title">我的录入（${manual.length}）</div>`+table(manual);
+    html+=`<div class="group-title">我的录入（${manual.length}）</div>`+list(manual);
   }
   if(collected.length){
-    html+=`<div class="group-title">采集候选（${collected.length}）</div>`+table(collected);
+    html+=`<div class="group-title">采集候选（${collected.length}）</div>`+list(collected);
   }
   if(!manual.length&&!collected.length){
     html='<div class="empty">还没有添加院校信息。请以学校官方招生目录为准。</div>';
@@ -3917,9 +3952,35 @@ function renderSchoolCompare(){
     </div>`;
 }
 
+function openSchoolDetail(id){
+  const x=db.schools.find(a=>a.id===id);
+  if(!x)return;
+  const segRows=(x.segments||[]).map(s=>`<tr><td>${esc(s.range||'')}</td><td>${esc(s.retest??'')}</td><td>${esc(s.admit??'')}</td><td>${esc(s.rate||'')}</td></tr>`).join('');
+  const segHtml=(x.segments&&x.segments.length)
+    ? `<table class="seg-table"><thead><tr><th>分数段</th><th>进复试</th><th>录取</th><th>录取率</th></tr></thead><tbody>${segRows}</tbody></table>`
+    : '<div class="empty">暂无分段录取数据。可点「编辑」手动录入；历年分段以研招网及目标院校官方公示为准。</div>';
+  const info=[['地区',x.region],['研究方向',x.research],['统考名额',x.quota],['近年复试线',x.scoreLine],['备注',x.note]];
+  modal('院校详情',`
+    <div class="sd-head">
+      <div class="sd-title"><b>${esc(x.name)}</b>${tierTags(x)}</div>
+      <div class="sd-sub">${x.college?esc(x.college)+' · ':''}${x.code?esc(x.code)+' / ':''}${esc(x.major||'专业方向待核验')}${x.degree?' · '+esc(x.degree):''}</div>
+    </div>
+    <div class="sd-grid">
+      ${info.map(([k,v])=>`<div class="sd-field"><label>${esc(k)}</label><div>${v?esc(v):'<span class="task-meta">待核验</span>'}</div></div>`).join('')}
+    </div>
+    <div class="group-title">复试录取分数段</div>
+    ${segHtml}
+    <div class="school-links" style="margin-top:10px">${x.url?`<a href="${esc(safeUrl(normalizeSchoolUrl(x.url)))}" target="_blank" rel="noopener">院校页 ↗</a>`:''}<a href="${esc(safeUrl(schoolMajorUrl(x.url)))}" target="_blank" rel="noopener">专业目录 ↗</a></div>
+    <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px">
+      <button class="btn gray" onclick="closeModal();openSchool('${x.id}')">✎ 编辑院校信息</button>
+    </div>
+  `,null);
+  document.getElementById('modalSave').style.display='none';
+}
+
 function openSchool(id){
   const x=db.schools.find(a=>a.id===id)||{
-    name:'',region:'',major:'',research:'',quota:'',scoreLine:'',note:'',url:'',
+    name:'',region:'',college:'',code:'',degree:'',major:'',research:'',quota:'',scoreLine:'',segments:[],note:'',url:'',
     favorite:false,compare:false
   };
 
@@ -3934,13 +3995,36 @@ function openSchool(id){
         <input id="sRegion" value="${esc(x.region)}">
       </div>
       <div class="form-field">
-        <label>专业方向</label>
-        <input id="sMajor" value="${esc(x.major)}">
+        <label>学习方式</label>
+        <select id="sDegree">
+          <option value="">请选择</option>
+          <option ${x.degree==='全日制'?'selected':''}>全日制</option>
+          <option ${x.degree==='非全日制'?'selected':''}>非全日制</option>
+        </select>
       </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-field">
+        <label>所在学院</label>
+        <input id="sCollege" value="${esc(x.college)}" placeholder="如：集成电路科学与工程学院">
+      </div>
+      <div class="form-field">
+        <label>专业代码</label>
+        <input id="sCode" value="${esc(x.code)}" placeholder="如：085403">
+      </div>
+    </div>
+    <div class="form-field">
+      <label>专业名称 / 方向</label>
+      <input id="sMajor" value="${esc(x.major)}" placeholder="如：集成电路工程">
     </div>
     <div class="form-field">
       <label>研究方向</label>
       <input id="sResearch" value="${esc(x.research)}" placeholder="例如：数字集成电路设计、嵌入式系统">
+    </div>
+    <div class="form-field">
+      <label>复试录取分数段（可选，按官方公示录入）</label>
+      <div id="sSegRows"></div>
+      <button type="button" class="btn gray small" onclick="addSegRow()">＋ 添加分数段</button>
     </div>
     <div class="form-grid">
       <div class="form-field">
@@ -3975,10 +4059,14 @@ function openSchool(id){
       id:x.id||uid(),
       name:val('sName'),
       region:val('sRegion'),
+      college:val('sCollege'),
+      code:val('sCode'),
+      degree:val('sDegree'),
       major:val('sMajor'),
       research:val('sResearch'),
       quota:val('sQuota'),
       scoreLine:val('sScoreLine'),
+      segments:collectSegRows(),
       url:val('sUrl'),
       note:val('sNote'),
       favorite:document.getElementById('sFav').checked,
@@ -3992,6 +4080,37 @@ function openSchool(id){
     closeModal();
     save();
   });
+  initSegRows(x.segments||[]);
+}
+
+function segRowHtml(s){
+  return `<div class="seg-row">
+    <input class="seg-range" placeholder="分数段 如 342-351" value="${esc(s.range||'')}">
+    <input class="seg-retest" placeholder="进复试" value="${esc(s.retest??'')}">
+    <input class="seg-admit" placeholder="录取" value="${esc(s.admit??'')}">
+    <input class="seg-rate" placeholder="录取率" value="${esc(s.rate||'')}">
+    <button type="button" class="btn red icon" onclick="this.parentElement.remove()">✕</button>
+  </div>`;
+}
+function initSegRows(segs){
+  const box=document.getElementById('sSegRows');
+  if(!box)return;
+  box.innerHTML=(segs&&segs.length?segs:[]).map(segRowHtml).join('');
+}
+function addSegRow(){
+  const box=document.getElementById('sSegRows');
+  if(!box)return;
+  box.insertAdjacentHTML('beforeend',segRowHtml({}));
+}
+function collectSegRows(){
+  const box=document.getElementById('sSegRows');
+  if(!box)return [];
+  return Array.from(box.querySelectorAll('.seg-row')).map(r=>({
+    range:r.querySelector('.seg-range').value.trim(),
+    retest:r.querySelector('.seg-retest').value.trim(),
+    admit:r.querySelector('.seg-admit').value.trim(),
+    rate:r.querySelector('.seg-rate').value.trim()
+  })).filter(s=>s.range||s.retest||s.admit||s.rate);
 }
 
 /* =========================
@@ -4180,10 +4299,14 @@ function normalizeSchoolEntry(raw){
     id:raw.id||uid(),
     name:String(raw.name||''),
     region:raw.region||'',
+    college:raw.college||'',
+    code:raw.code||'',
+    degree:raw.degree||'',
     major:raw.major||'',
     research:raw.research||'',
     quota:raw.quota||'',
     scoreLine:raw.scoreLine||'',
+    segments:Array.isArray(raw.segments)?raw.segments:[],
     url:raw.url||'',
     note:raw.note||'',
     source_site:raw.source_site||'',
