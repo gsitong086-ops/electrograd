@@ -71,9 +71,9 @@ a:hover{text-decoration:underline}
 @keyframes fade{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}
 .welcome{
   background:linear-gradient(115deg,#5147cb,#8278f3);
-  color:#fff;border-radius:14px;padding:10px 16px;
+  color:#fff;border-radius:14px;padding:8px 14px;
   display:flex;align-items:center;justify-content:space-between;
-  gap:16px;margin-bottom:9px;position:relative;overflow:hidden;
+  gap:12px;margin-bottom:8px;position:relative;overflow:hidden;
 }
 .welcome:after{
   content:"";position:absolute;width:150px;height:150px;
@@ -84,17 +84,17 @@ a:hover{text-decoration:underline}
 .welcome p{font-size:11px;color:#e5e2ff;margin:0;position:relative;z-index:1}
 .welcome-text{position:relative;z-index:1;min-width:0}
 .daily-tag{display:inline-block;font-size:10px;letter-spacing:1px;background:rgba(255,255,255,.18);color:#fff;border-radius:6px;padding:2px 8px;margin-bottom:5px}
-.welcome-right{display:flex;align-items:center;gap:14px;position:relative;z-index:1;flex:none}
+.welcome-right{display:flex;align-items:stretch;gap:12px;position:relative;z-index:1;flex:none}
 .countdown{
-  min-width:180px;text-align:center;padding:20px 18px;
+  min-width:168px;text-align:center;padding:14px 16px;
   border-radius:14px;background:var(--panel);border:1px solid var(--line);
-  display:flex;flex-direction:column;justify-content:center;gap:8px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;
   box-shadow:0 2px 10px rgba(80,70,180,.12);
 }
-.countdown strong{display:block;font-size:38px;color:var(--text);line-height:1}
+.countdown strong{display:block;font-size:36px;color:var(--text);line-height:1}
 .countdown span{font-size:11px;color:var(--muted)}
 .mini-cal{
-  width:218px;padding:10px 12px;
+  width:200px;padding:8px 10px;
   background:var(--panel);border:1px solid var(--line);border-radius:14px;
   box-shadow:0 2px 10px rgba(80,70,180,.12);
 }
@@ -102,7 +102,7 @@ a:hover{text-decoration:underline}
 .mini-cal-link{background:none;border:0;color:var(--primary);font-size:10px;cursor:pointer;padding:0}
 .mini-cal-link:hover{color:var(--primary)}
 .mini-cal .home-cal .calendar-cell{
-  min-height:26px;background:var(--panel2);border-color:transparent;color:var(--text);
+  min-height:19px;background:var(--panel2);border-color:transparent;color:var(--text);
   font-size:10px;cursor:default;
 }
 .mini-cal .home-cal .calendar-cell.muted{opacity:.4;color:var(--muted)}
@@ -114,17 +114,17 @@ a:hover{text-decoration:underline}
   border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer;
 }
 .countdown-edit:hover{background:#e6e3ff}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}
 .card{
   background:var(--panel);border:1px solid var(--line);
-  border-radius:13px;padding:10px 12px;box-shadow:var(--shadow);min-width:0;
+  border-radius:13px;padding:9px 12px;box-shadow:var(--shadow);min-width:0;
 }
 .stat-title{font-size:11px;color:var(--muted)}
-.stat-value{font-size:17px;font-weight:780;margin:2px 0 1px;letter-spacing:-.5px}
+.stat-value{font-size:16px;font-weight:780;margin:2px 0 1px;letter-spacing:-.5px}
 .stat-note{font-size:10px;color:var(--muted)}
 .section-head{
   display:flex;align-items:center;justify-content:space-between;
-  margin:10px 0 7px;gap:12px;
+  margin:8px 0 6px;gap:12px;
 }
 .section-head h3{font-size:15px;margin:0;font-weight:750}
 .btn{
@@ -242,7 +242,7 @@ td{color:#536176}
   font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 .month-title{font-weight:750;font-size:15px}
-.home-cal{gap:3px}
+.home-cal{gap:2px}
 .home-cal .calendar-cell{min-height:28px;padding:2px 3px;font-size:11px;cursor:default}
 .home-cal .calendar-cell .event{font-size:0;line-height:6px;margin-top:2px;border-radius:3px}
 .home-cal .calendar-cell.today{cursor:pointer}
@@ -563,16 +563,6 @@ td{color:#536176}
       <div class="stat-note">等待完成的学习计划</div>
     </div>
     <div class="card">
-      <div class="stat-title">已完成任务</div>
-      <div class="stat-value" id="statDone">0</div>
-      <div class="stat-note">累计完成的任务</div>
-    </div>
-    <div class="card">
-      <div class="stat-title">任务完成率</div>
-      <div class="stat-value" id="statDoneRate">0%</div>
-      <div class="stat-note">已完成 / 全部任务</div>
-    </div>
-    <div class="card">
       <div class="stat-title">今日专注</div>
       <div class="stat-value" id="statFocus">0</div>
       <div class="stat-note">今日累计专注分钟</div>
@@ -603,20 +593,6 @@ td{color:#536176}
         <button class="btn light small" onclick="go('courses')">管理课程</button>
       </div>
       <div id="homeCourses"></div>
-    </div>
-  </div>
-
-  <div class="split">
-    <div class="card">
-      <div class="section-head"><h3>重要提醒</h3></div>
-      <div id="homeReminders"></div>
-    </div>
-    <div class="card">
-      <div class="section-head">
-        <h3>近 7 天学习趋势</h3>
-        <span class="task-meta">单位：分钟</span>
-      </div>
-      <div id="homeTrend"></div>
     </div>
   </div>
 
@@ -2126,9 +2102,6 @@ function renderOverview(){
   const activeTasks=totalTasks-doneTasks;
 
   document.getElementById('statTasks').textContent=activeTasks;
-  document.getElementById('statDone').textContent=doneTasks;
-  document.getElementById('statDoneRate').textContent=
-    totalTasks?Math.round(doneTasks/totalTasks*100)+'%':'0%';
   document.getElementById('statCourses').textContent=db.courses.length;
   document.getElementById('statResources').textContent=db.resources.length;
 
@@ -2170,60 +2143,11 @@ function renderOverview(){
     }).join(''):
     '<div class="empty">还没有课程，点击课程管理添加</div>';
 
-  renderOverviewReminders();
-  renderOverviewTrend();
-
   const now=new Date();
   const homeCal=document.getElementById('homeCalendar');
   if(homeCal) renderMonth(now.getFullYear(), now.getMonth(), homeCal);
   const miniTitle=document.getElementById('miniCalTitle');
   if(miniTitle) miniTitle.textContent=now.getFullYear()+'年 '+(now.getMonth()+1)+'月';
-}
-
-// 重要提醒：逾期未完成任务 + 近 7 天内日程
-function renderOverviewReminders(){
-  const t=today();
-  const overdue=db.tasks.filter(x=>x.status!=='done'&&x.date&&x.date<t);
-  const upcoming=db.events
-    .filter(e=>e.date&&e.date>=t)
-    .sort((a,b)=>a.date.localeCompare(b.date))
-    .slice(0,5);
-
-  let html='';
-  if(overdue.length){
-    html+=overdue.map(x=>`
-      <div class="task-item">
-        <div class="task-title overdue">⚠ ${esc(x.title)}</div>
-        <div class="task-meta overdue">已逾期：${fmtCN(x.date)} · ${esc(x.subject)} · 优先级 ${esc(x.priority||'中')}</div>
-      </div>`).join('');
-  }
-  if(upcoming.length){
-    html+=upcoming.map(e=>`
-      <div class="task-item">
-        <div class="task-title">${esc(e.title)}</div>
-        <div class="task-meta">${fmtCN(e.date)} · ${esc(e.type)}</div>
-      </div>`).join('');
-  }
-  document.getElementById('homeReminders').innerHTML=
-    html||'<div class="empty">暂无逾期任务和临近日程</div>';
-}
-
-// 近 7 天学习趋势（真实记录聚合）
-function renderOverviewTrend(){
-  const days=lastNDays(7);
-  const max=Math.max(1,...days.map(d=>dayMinutes(d)));
-  document.getElementById('homeTrend').innerHTML=
-    `<div class="trend">`+
-    days.map(d=>{
-      const m=dayMinutes(d);
-      const dd=String(Number(d.slice(8,10))).padStart(2,'0');
-      return `<div class="bar-col">
-        <span class="task-meta">${m||''}</span>
-        <div class="bar" style="height:${Math.round(m/max*100)}%"></div>
-        <span class="bar-lab">${dd}</span>
-      </div>`;
-    }).join('')+
-    `</div>`;
 }
 
 /* =========================
@@ -4193,29 +4117,43 @@ function ensureDefaultCourses(){
   }catch(_){}
 }
 
+const MOOC='https://www.icourse163.org/search.htm?search=';
+const BILI='https://search.bilibili.com/all?keyword=';
+const YZ='https://yz.chsi.com.cn/';
 const DEFAULT_RESOURCES=[
-  {name:'同济《高等数学》（第七版）上下册',type:'教材',subject:'数学',url:'',note:'数学一高数基础教材，配合课后习题与强化讲义使用',tags:['高数','基础']},
-  {name:'同济《线性代数》第六版',type:'教材',subject:'数学',url:'',note:'线性代数基础，重点行列式、矩阵、向量、方程组',tags:['线代']},
-  {name:'浙大四版《概率论与数理统计》',type:'教材',subject:'数学',url:'',note:'概率论与数理统计基础教材',tags:['概率论']},
-  {name:'考研数学一历年真题（2010–2026）',type:'真题',subject:'数学',url:'',note:'按套卷限时训练，错题归档到笔记',tags:['真题','套卷']},
-  {name:'考研英语一词汇大纲（词汇书）',type:'教材',subject:'英语',url:'',note:'贯穿全程滚动背诵，重点高频词与熟词僻义',tags:['词汇']},
-  {name:'考研英语一历年真题（2010–2026）',type:'真题',subject:'英语',url:'',note:'阅读精读 + 长难句拆解，写作范文积累',tags:['真题','阅读']},
-  {name:'考研政治大纲解析 + 一千题',type:'教材',subject:'政治',url:'',note:'马原/毛中特/史纲/思修法基，配套选择题刷题',tags:['政治基础']},
-  {name:'考研政治历年真题',type:'真题',subject:'政治',url:'',note:'选择题与分析题按年份归类练习',tags:['真题']},
-  {name:'《模拟电子技术基础》童诗白',type:'教材',subject:'专业课',url:'',note:'以目标院校初试参考书目为准，重点放大电路、运放',tags:['模电']},
-  {name:'《数字电子技术基础》阎石',type:'教材',subject:'专业课',url:'',note:'逻辑代数、组合逻辑、时序逻辑、触发器',tags:['数电']},
-  {name:'《信号与系统》郑君里',type:'教材',subject:'专业课',url:'',note:'信号与系统基础，傅里叶/拉氏/Z 变换',tags:['信号']},
-  {name:'《半导体物理》刘恩科',type:'教材',subject:'专业课',url:'',note:'电子科学与技术方向常见专业课，以目标院校大纲为准',tags:['半导体']},
-  {name:'目标院校专业课历年真题',type:'真题',subject:'专业课',url:'',note:'向目标院校研究生院/学长学姐索取，以公布版本为准',tags:['真题','目标院校']}
+  {name:'同济《高等数学》（第七版）上下册',type:'教材',subject:'数学',url:MOOC+'%E9%AB%98%E7%AD%89%E6%95%B0%E5%AD%A6',note:'纸质教材，可在 MOOC 搜同名大学课旁听；配合课后习题与强化讲义',tags:['高数','基础']},
+  {name:'同济《线性代数》第六版',type:'教材',subject:'数学',url:MOOC+'%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0',note:'纸质教材，MOOC 可搜同名课；重点行列式、矩阵、向量、方程组',tags:['线代']},
+  {name:'浙大四版《概率论与数理统计》',type:'教材',subject:'数学',url:MOOC+'%E6%A6%82%E7%8E%87%E8%AE%BA%E4%B8%8E%E6%95%B0%E7%90%86%E7%BB%9F%E8%AE%A1',note:'纸质教材，MOOC 可搜同名课',tags:['概率论']},
+  {name:'考研数学一基础网课（高数·线代·概率论）',type:'网课',subject:'数学',url:BILI+'%E8%80%83%E7%A0%94%E6%95%B0%E5%AD%A6%E4%B8%80',note:'B站搜索考研数学一全程课，按基础/强化/刷题阶段挑选',tags:['网课','数学一']},
+  {name:'考研数学一历年真题（2010–2026）',type:'真题',subject:'数学',url:YZ,note:'研招网官方公告入口；真题按套卷限时训练，错题归档到笔记',tags:['真题','套卷']},
+  {name:'考研英语一词汇大纲（词汇书）',type:'教材',subject:'英语',url:'',note:'纸质词汇书，贯穿全程滚动背诵，重点高频词与熟词僻义',tags:['词汇']},
+  {name:'考研英语一基础网课（阅读·长难句·写作）',type:'网课',subject:'英语',url:BILI+'%E8%80%83%E7%A0%94%E8%8B%B1%E8%AF%AD%E4%B8%80',note:'B站搜索考研英语一全程课，配合真题精读使用',tags:['网课','英语一']},
+  {name:'考研英语一历年真题（2010–2026）',type:'真题',subject:'英语',url:YZ,note:'研招网官方公告入口；阅读精读 + 长难句拆解，写作范文积累',tags:['真题','阅读']},
+  {name:'考研政治大纲解析 + 一千题',type:'教材',subject:'政治',url:'',note:'纸质资料，马原/毛中特/史纲/思修法基，配套选择题刷题',tags:['政治基础']},
+  {name:'考研政治历年真题',type:'真题',subject:'政治',url:YZ,note:'研招网官方公告入口；选择题与分析题按年份归类练习',tags:['真题']},
+  {name:'《模拟电子技术基础》童诗白',type:'教材',subject:'专业课',url:MOOC+'%E6%A8%A1%E6%8B%9F%E7%94%B5%E5%AD%90%E6%8A%80%E6%9C%AF%E5%9F%BA%E7%A1%80',note:'MOOC 搜模电同名课；以目标院校初试参考书为准，重点放大电路、运放',tags:['模电']},
+  {name:'《数字电子技术基础》阎石',type:'教材',subject:'专业课',url:MOOC+'%E6%95%B0%E5%AD%97%E7%94%B5%E5%AD%90%E6%8A%80%E6%9C%AF%E5%9F%BA%E7%A1%80',note:'MOOC 搜数电同名课；逻辑代数、组合逻辑、时序逻辑、触发器',tags:['数电']},
+  {name:'《信号与系统》郑君里',type:'教材',subject:'专业课',url:MOOC+'%E4%BF%A1%E5%8F%B7%E4%B8%8E%E7%B3%BB%E7%BB%9F',note:'MOOC 搜信号与系统同名课；傅里叶/拉氏/Z 变换',tags:['信号']},
+  {name:'《半导体物理》刘恩科',type:'教材',subject:'专业课',url:MOOC+'%E5%8D%8A%E5%AF%BC%E4%BD%93%E7%89%A9%E7%90%86',note:'MOOC 搜半导体物理同名课；电子科学与技术方向，以目标院校大纲为准',tags:['半导体']},
+  {name:'目标院校专业课历年真题',type:'真题',subject:'专业课',url:'',note:'向目标院校研究生院/学长学姐索取，以官方公布版本为准',tags:['真题','目标院校']}
 ];
 function ensureDefaultResources(){
-  if(db.resources.length) return;
   let flag='';
-  try{ flag=localStorage.getItem('electrograd_default_resources_v1')||''; }catch(_){}
+  try{ flag=localStorage.getItem('electrograd_default_resources_v2')||''; }catch(_){}
   if(flag==='1') return;
-  db.resources=DEFAULT_RESOURCES.map(r=>({id:uid(),url:'',favorite:false,courseId:'',...r}));
+  const byName={};
+  db.resources.forEach(r=>{ byName[r.name]=r; });
+  DEFAULT_RESOURCES.forEach(d=>{
+    const exist=byName[d.name];
+    if(exist){
+      if(!exist.url && d.url) exist.url=d.url;
+      if(!exist.note && d.note) exist.note=d.note;
+    }else{
+      db.resources.push({id:uid(),favorite:false,courseId:'',...d});
+    }
+  });
   try{
-    localStorage.setItem('electrograd_default_resources_v1','1');
+    localStorage.setItem('electrograd_default_resources_v2','1');
     localStorage.setItem(KEY,JSON.stringify(db));
   }catch(_){}
 }
