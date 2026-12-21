@@ -71,29 +71,30 @@ a:hover{text-decoration:underline}
 @keyframes fade{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}
 .welcome{
   background:linear-gradient(115deg,#5147cb,#8278f3);
-  color:#fff;border-radius:15px;padding:13px 20px;
+  color:#fff;border-radius:14px;padding:10px 16px;
   display:flex;align-items:center;justify-content:space-between;
-  gap:20px;margin-bottom:10px;position:relative;overflow:hidden;
+  gap:16px;margin-bottom:9px;position:relative;overflow:hidden;
 }
 .welcome:after{
-  content:"";position:absolute;width:180px;height:180px;
+  content:"";position:absolute;width:150px;height:150px;
   border:1px solid #ffffff25;border-radius:50%;
-  right:140px;top:-110px;box-shadow:0 0 0 24px #ffffff09,0 0 0 48px #ffffff06;
+  right:120px;top:-95px;box-shadow:0 0 0 24px #ffffff09,0 0 0 48px #ffffff06;
 }
-.welcome h2{font-size:18px;margin:0 0 5px;position:relative;z-index:1}
-.welcome p{font-size:12px;color:#e5e2ff;margin:0;position:relative;z-index:1}
+.welcome h2{font-size:16px;margin:0 0 4px;position:relative;z-index:1}
+.welcome p{font-size:11px;color:#e5e2ff;margin:0;position:relative;z-index:1}
 .welcome-text{position:relative;z-index:1;min-width:0}
-.welcome-right{display:flex;align-items:center;gap:16px;position:relative;z-index:1;flex:none}
+.daily-tag{display:inline-block;font-size:10px;letter-spacing:1px;background:rgba(255,255,255,.18);color:#fff;border-radius:6px;padding:2px 8px;margin-bottom:5px}
+.welcome-right{display:flex;align-items:center;gap:14px;position:relative;z-index:1;flex:none}
 .countdown{
-  min-width:160px;text-align:center;padding:18px 16px;
+  min-width:180px;text-align:center;padding:20px 18px;
   border-radius:14px;background:var(--panel);border:1px solid var(--line);
-  display:flex;flex-direction:column;justify-content:center;gap:6px;
+  display:flex;flex-direction:column;justify-content:center;gap:8px;
   box-shadow:0 2px 10px rgba(80,70,180,.12);
 }
-.countdown strong{display:block;font-size:32px;color:var(--text);line-height:1}
+.countdown strong{display:block;font-size:38px;color:var(--text);line-height:1}
 .countdown span{font-size:11px;color:var(--muted)}
 .mini-cal{
-  width:228px;padding:12px 13px;
+  width:218px;padding:10px 12px;
   background:var(--panel);border:1px solid var(--line);border-radius:14px;
   box-shadow:0 2px 10px rgba(80,70,180,.12);
 }
@@ -113,13 +114,13 @@ a:hover{text-decoration:underline}
   border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer;
 }
 .countdown-edit:hover{background:#e6e3ff}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:9px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:8px}
 .card{
   background:var(--panel);border:1px solid var(--line);
-  border-radius:14px;padding:12px;box-shadow:var(--shadow);min-width:0;
+  border-radius:13px;padding:10px 12px;box-shadow:var(--shadow);min-width:0;
 }
 .stat-title{font-size:11px;color:var(--muted)}
-.stat-value{font-size:19px;font-weight:780;margin:2px 0 1px;letter-spacing:-1px}
+.stat-value{font-size:17px;font-weight:780;margin:2px 0 1px;letter-spacing:-.5px}
 .stat-note{font-size:10px;color:var(--muted)}
 .section-head{
   display:flex;align-items:center;justify-content:space-between;
@@ -143,9 +144,9 @@ a:hover{text-decoration:underline}
 .progress{height:7px;background:#eff0f5;border-radius:20px;overflow:hidden}
 .progress i{display:block;height:100%;background:var(--primary);border-radius:20px}
 .task-item,.list-item{
-  padding:11px 13px;margin:8px 0;background:var(--panel);
+  padding:9px 12px;margin:6px 0;background:var(--panel);
   border:1px solid var(--line);border-left:3px solid var(--primary);
-  border-radius:12px;box-shadow:0 2px 10px rgba(35,39,60,.04);
+  border-radius:11px;box-shadow:0 2px 10px rgba(35,39,60,.04);
 }
 .task-item:last-child,.list-item:last-child{margin-bottom:0}
 .task-item.task-done{border-left-color:#c9cdd6}
@@ -154,6 +155,8 @@ a:hover{text-decoration:underline}
 .task-meta{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.6}
 .task-done .task-title{text-decoration:line-through;color:#a0a5b0}
 .tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:0;background:#f1f2f6;border-radius:8px;padding:7px 14px;color:#687184;font-size:12px;cursor:pointer}
+.tabs button.active{background:var(--primary);color:#fff;font-weight:700}
 .tab{
   border:1px solid var(--line);background:var(--panel);
   color:#7c8494;padding:7px 12px;border-radius:8px;font-size:12px;
@@ -168,7 +171,7 @@ input,select,textarea{
 input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px #6258e815}
 .toolbar input{flex:1;min-width:160px}
 table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line)}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line)}
 th{color:var(--muted);font-weight:600;background:#fafbfc}
 td{color:#536176}
 .tag{display:inline-block;background:#f0f1f5;color:#697386;border-radius:6px;padding:3px 7px;font-size:10px}
@@ -202,21 +205,23 @@ td{color:#536176}
   border-radius:11px;padding:12px 14px;color:#77739c;
   font-size:12px;line-height:1.7;
 }
-.timer-card{max-width:640px;margin:14px auto;text-align:center;padding:22px}
+.timer-card{max-width:600px;margin:14px auto;text-align:center;padding:24px 22px;background:linear-gradient(160deg,#fbfaff,#f3f1ff);border:1px solid #e9e7ff;border-radius:18px}
 .timer-dial{
-  width:220px;height:220px;margin:18px auto;border-radius:50%;
-  background:radial-gradient(circle at 50% 32%,#f7f6ff,#ece9ff);
-  border:1px solid #e6e3ff;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
+  width:190px;height:190px;margin:4px auto 16px;border-radius:50%;
+  background:radial-gradient(circle at 50% 30%,#ffffff,#f1efff);
+  border:3px solid #e6e1ff;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:5px;
 }
-.timer-number{font-size:50px;font-weight:800;letter-spacing:2px;color:var(--text);font-variant-numeric:tabular-nums}
-.timer-modes{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.timer-number{font-size:44px;font-weight:800;letter-spacing:1px;color:var(--text);font-variant-numeric:tabular-nums}
+.timer-label{font-size:12px;color:var(--muted);letter-spacing:1px}
+.timer-modes{display:inline-flex;gap:4px;background:#ece9fb;border-radius:12px;padding:4px;margin-bottom:18px;flex-wrap:wrap}
 .timer-modes button{
-  border:0;background:#f1f2f6;border-radius:8px;
-  padding:8px 13px;color:#687184;font-size:12px;
+  border:0;background:transparent;border-radius:9px;
+  padding:8px 15px;color:#687184;font-size:12px;
 }
-.timer-modes button.active{background:var(--primary-light);color:var(--primary);font-weight:700}
-.timer-actions{display:flex;justify-content:center;gap:10px}
+.timer-modes button.active{background:var(--primary);color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(98,88,232,.3)}
+.timer-actions{display:flex;justify-content:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.timer-actions .btn{padding:10px 22px;border-radius:11px;font-size:13px}
 .timer-form{
   display:grid;grid-template-columns:1fr 1fr;gap:10px;
   max-width:500px;margin:16px auto 12px;text-align:left;
@@ -371,6 +376,21 @@ td{color:#536176}
 .btn.icon{padding:4px 8px;font-size:12px;line-height:1}
 .info-box.compact{padding:9px 12px;font-size:11.5px;line-height:1.55}
 .resource-link.sm{padding:5px 8px;font-size:11px}
+/* 资料卡片：醒目直观 */
+.resource-item{padding:11px 13px;display:flex;gap:10px;align-items:flex-start}
+.resource-item .res-title{font-size:14px;font-weight:750;display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.4}
+.resource-item .res-meta{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+.resource-item .res-note{font-size:11.5px;color:#6b7280;margin-top:3px;line-height:1.5}
+.resource-item .res-link{display:inline-flex;align-items:center;margin-top:8px;background:var(--primary);color:#fff;padding:6px 12px;border-radius:8px;font-size:11.5px;font-weight:600}
+.resource-item .res-link:hover{filter:brightness(.95);text-decoration:none}
+.res-type-教材{background:#efeeff;color:var(--primary)}
+.res-type-网课{background:#e9f7f1;color:var(--green)}
+.res-type-讲义{background:#fff5e8;color:var(--orange)}
+.res-type-真题{background:#fff0f1;color:var(--red)}
+.res-type-答案{background:#eef4ff;color:var(--blue,#3b82f6)}
+.res-type-笔记{background:#f0f1f5;color:#697386}
+.res-type-网页链接{background:#efeeff;color:var(--primary)}
+.res-type-其他{background:#f0f1f5;color:#697386}
 .table-wrap{overflow-x:auto}
 .table-wrap table{min-width:640px}
 .table-wrap th,.table-wrap td{padding:7px 8px}
@@ -380,6 +400,10 @@ td{color:#536176}
 .subject-bar{height:10px;background:#f0f1f5;border-radius:6px;overflow:hidden}
 .subject-bar div{height:100%;background:var(--primary);border-radius:6px}
 .subject-min{font-size:12px;color:var(--muted);text-align:right}
+.pie-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:4px 0}
+.pie-svg{width:120px;height:120px;flex:none}
+.pie-legend-box{flex:1;min-width:140px;display:flex;flex-direction:column;gap:7px}
+.pie-legend{font-size:11.5px;color:#536176;display:flex;align-items:center;gap:6px}
 .stat-row{font-size:14px;margin-bottom:6px}
 .filter-bar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
 .filter-bar input,.filter-bar select{flex:1;min-width:150px}
@@ -512,8 +536,9 @@ td{color:#536176}
 <section class="page active" id="page-overview">
   <div class="welcome">
     <div class="welcome-text">
-      <h2>把每一天，都变成进步。</h2>
-      <p>课程、任务、资料与时间管理，让备考过程更加清晰。</p>
+      <small class="daily-tag" id="dailyTag">今日关注</small>
+      <h2 id="dailyHead">把每一天，都变成进步。</h2>
+      <p id="dailySub">课程、任务、资料与时间管理，让备考过程更加清晰。</p>
     </div>
     <div class="welcome-right">
       <div class="countdown">
@@ -714,10 +739,9 @@ td{color:#536176}
       <button data-mode="stopwatch" onclick="setMode('stopwatch')">正计时</button>
     </div>
 
-    <div class="timer-dial"><div class="timer-number" id="timerDisplay">25:00</div></div>
-
-    <div class="row" style="justify-content:center;margin-bottom:10px">
-      <span class="tag blue" id="timerLabel">专注时间</span>
+    <div class="timer-dial">
+      <div class="timer-number" id="timerDisplay">25:00</div>
+      <span class="timer-label" id="timerLabel">专注时间</span>
     </div>
 
     <div class="timer-form">
@@ -786,7 +810,15 @@ td{color:#536176}
 
 <!-- 学习统计 -->
 <section class="page" id="page-stats">
-  <div class="section-head"><h3>学习统计</h3><span class="task-meta">数据来自已保存的专注记录与任务，无记录时显示空状态</span></div>
+  <div class="section-head">
+    <h3>学习统计</h3>
+    <div class="tabs" id="statsRangeTabs">
+      <button data-range="day" onclick="setStatsRange('day')">天</button>
+      <button data-range="week" class="active" onclick="setStatsRange('week')">周</button>
+      <button data-range="month" onclick="setStatsRange('month')">月</button>
+      <button data-range="year" onclick="setStatsRange('year')">年</button>
+    </div>
+  </div>
   <div class="grid">
     <div class="card"><div class="stat-title">今日专注</div><div class="stat-value" id="statTodayMin">0</div><div class="stat-note">分钟</div></div>
     <div class="card"><div class="stat-title">本周专注</div><div class="stat-value" id="statWeekMin">0</div><div class="stat-note">分钟</div></div>
@@ -795,11 +827,12 @@ td{color:#536176}
   </div>
   <div class="split">
     <div class="card">
-      <div class="section-head"><h3>近 7 天时长（分钟）</h3></div>
+      <div class="section-head"><h3 id="statsTrendTitle">近 7 天时长（分钟）</h3></div>
       <div id="statsTrend"></div>
     </div>
     <div class="card">
-      <div class="section-head"><h3>各科目累计时长</h3></div>
+      <div class="section-head"><h3>科目时长占比</h3></div>
+      <div id="statsPie"></div>
       <div id="statsSubjects"></div>
     </div>
   </div>
@@ -835,6 +868,7 @@ td{color:#536176}
       <option value="">全部状态</option>
       <option>待核验</option><option>已核验</option><option>第三方信息</option><option>待更新</option>
     </select>
+    <select id="infoSourceFilter" onchange="renderInfo()"><option value="">全部来源</option></select>
     <button class="btn gray small" id="infoFavOnly" onclick="toggleInfoFavOnly()">只看收藏</button>
   </div>
   <div class="card info-list compact-list" id="infoList"></div>
@@ -852,6 +886,10 @@ td{color:#536176}
   <div class="filter-bar">
     <input id="schoolSearch" placeholder="搜索院校 / 专业 / 研究方向..." oninput="renderSchools()">
     <select id="schoolFilter" onchange="renderSchools()"><option value="">全部地区</option></select>
+    <select id="schoolTierFilter" onchange="renderSchools()">
+      <option value="">全部层次</option>
+      <option value="985">985</option><option value="211">211</option><option value="普通">普通院校</option>
+    </select>
     <button class="btn gray small" id="schoolFavOnly" onclick="toggleSchoolFavOnly()">只看收藏</button>
   </div>
   <div class="card table-wrap" id="schoolList"></div>
@@ -863,13 +901,16 @@ td{color:#536176}
   <div class="section-head"><h3>我的择校画像</h3></div>
   <div class="card">
     <div class="form-grid">
-      <div class="form-field"><label>初试年份</label><input id="profileYear" value="2027"></div>
+      <div class="form-field"><label>初试年份</label><input id="profileYear" value="2028"></div>
       <div class="form-field"><label>本科专业</label><input id="profileMajor" value="电子科学与技术"></div>
       <div class="form-field"><label>本科背景</label><input id="profileSchool" value="双非本科"></div>
       <div class="form-field"><label>目标专业</label><input id="profileTarget" placeholder="例如：电子科学与技术"></div>
       <div class="form-field full"><label>择校考虑因素</label><textarea id="profileNotes" rows="4" placeholder="地区、学校层次、专业实力、就业、考试难度等"></textarea></div>
     </div>
-    <button class="btn" onclick="saveProfile()">保存择校画像</button>
+    <div class="row" style="gap:10px">
+      <button class="btn" onclick="saveProfile()">保存择校画像</button>
+      <button class="btn gray" onclick="resetProfile()">重置画像</button>
+    </div>
   </div>
 </section>
 
@@ -975,7 +1016,7 @@ const defaults={
   trashed:[],
   examDate:'',
   profile:{
-    year:'2027',
+    year:'2028',
     major:'电子科学与技术',
     school:'双非本科',
     target:'',
@@ -1962,6 +2003,42 @@ function safeUrl(url){
   return '';
 }
 
+// 来源网站域名 → 可读名称
+const SOURCE_SITES={
+  'yz.chsi.com.cn':'研招网',
+  'chsi.com.cn':'学信网',
+  'www.chsi.com.cn':'学信网',
+  'www.moe.gov.cn':'教育部',
+  'moe.gov.cn':'教育部'
+};
+function sourceHost(x){
+  return (x.source_site||'').toLowerCase().replace(/^https?:\/\//,'').split('/')[0];
+}
+function sourceName(x){
+  if(x.source&&x.source.trim())return x.source.trim();
+  return SOURCE_SITES[sourceHost(x)]||sourceHost(x)||'来源未填写';
+}
+function sourceKey(x){
+  return sourceHost(x)||(x.source||'').trim()||'未填写';
+}
+
+// 公开 985 / 211 名单（按校名包含匹配；遗漏院校可在编辑中补充）
+const C985=['北京大学','中国人民大学','清华大学','北京航空航天大学','北京理工大学','北京师范大学','中国农业大学','南开大学','天津大学','大连理工大学','东北大学','吉林大学','哈尔滨工业大学','复旦大学','同济大学','上海交通大学','华东师范大学','南京大学','东南大学','浙江大学','中国科学技术大学','厦门大学','山东大学','中国海洋大学','武汉大学','华中科技大学','湖南大学','中南大学','国防科技大学','中山大学','华南理工大学','四川大学','电子科技大学','重庆大学','西安交通大学','西北工业大学','兰州大学','西北农林科技大学','中央民族大学'];
+const C211=['北京交通大学','北京工业大学','北京科技大学','北京化工大学','北京邮电大学','北京林业大学','北京中医药大学','北京外国语大学','中国传媒大学','中央财经大学','对外经济贸易大学','北京体育大学','中央音乐学院','中国政法大学','华北电力大学','中国矿业大学','中国石油大学','中国地质大学','天津医科大学','河北工业大学','太原理工大学','内蒙古大学','辽宁大学','大连海事大学','延边大学','东北师范大学','东北农业大学','东北林业大学','哈尔滨工程大学','上海外国语大学','华东理工大学','东华大学','上海财经大学','上海大学','海军军医大学','苏州大学','南京航空航天大学','南京理工大学','河海大学','江南大学','南京农业大学','中国药科大学','南京师范大学','宁波大学','安徽大学','合肥工业大学','福州大学','南昌大学','郑州大学','武汉理工大学','华中农业大学','华中师范大学','中南财经政法大学','湖南师范大学','暨南大学','华南师范大学','广西大学','海南大学','西南交通大学','西南财经大学','四川农业大学','贵州大学','云南大学','西北大学','西安电子科技大学','长安大学','陕西师范大学','空军军医大学','新疆大学','石河子大学'];
+function schoolTier(name){
+  const n=(name||'').trim();
+  if(!n)return [];
+  const t=[];
+  if(C985.some(k=>n.includes(k))) t.push('985');
+  else if(C211.some(k=>n.includes(k))) t.push('211');
+  return t;
+}
+function tierTags(name){
+  const t=schoolTier(name);
+  if(!t.length)return '';
+  return t.map(k=>`<span class="tag ${k==='985'?'orange':'blue'}" style="margin-left:6px">${k}</span>`).join('');
+}
+
 function formatDuration(seconds){
   const s=Math.max(0,Math.floor(seconds||0));
   const h=Math.floor(s/3600);
@@ -2019,7 +2096,31 @@ document.querySelectorAll('.nav button').forEach(b=>{
    3. 总览
 ========================= */
 
+const DAILY_POOL=[
+  {head:'关注研招网招生简章与专业目录',sub:'及时核对目标院校招生专业、考试科目与推免名额，一切以官方公布为准。'},
+  {head:'数学一：保持刷题手感',sub:'高数、线代、概率论按章节推进，错题归档定期复盘，优先吃透真题。'},
+  {head:'英语一：词汇与真题并行',sub:'高频词滚动背诵，阅读精读长难句，写作范文提前积累素材与框架。'},
+  {head:'专业课：对照目标院校大纲',sub:'模电、数电、信号与系统、半导体物理按大纲划分，参考书以院校公布为准。'},
+  {head:'政治：前期打牢基础',sub:'马原理解为先，选择题逐步刷题，形势与政策留到后期集中跟进。'},
+  {head:'定期复盘专注记录',sub:'在统计页按天/周/月/年查看时长与科目占比，及时调整各科投入。'},
+  {head:'留意复试与调剂节点',sub:'初试成绩、复试线、调剂系统开放时间以研招网公告为准，提前收藏目标院校信息。'},
+  {head:'电子科学与技术方向',sub:'关注半导体、集成电路、光电等方向院校的研究方向与专业课要求，结合兴趣择校。'},
+  {head:'备考节奏张弛有度',sub:'用专注计时拆分学习块，保证睡眠与复盘，避免长期疲劳战。'},
+  {head:'核对个人画像与目标院校',sub:'在画像页确认初试年份、目标专业与院校层次，定期更新择校优先级。'}
+];
+function dailyPick(){
+  const d=new Date();
+  const key=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+  return DAILY_POOL[key%DAILY_POOL.length];
+}
+
 function renderOverview(){
+  const daily=dailyPick();
+  const dh=document.getElementById('dailyHead');
+  const ds=document.getElementById('dailySub');
+  if(dh)dh.textContent=daily.head;
+  if(ds)ds.textContent=daily.sub;
+
   const totalTasks=db.tasks.length;
   const doneTasks=db.tasks.filter(x=>x.status==='done').length;
   const activeTasks=totalTasks-doneTasks;
@@ -2491,26 +2592,23 @@ function renderResources(){
       const course=db.courses.find(c=>c.id===r.courseId);
       const tags=(r.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join('');
       return `
-      <div class="list-item">
-        <div class="row" style="justify-content:space-between">
-          <div style="flex:1;min-width:160px">
-            <div class="task-title">
-              <button class="star ${r.favorite?'on':''}" onclick="toggleResourceFav('${r.id}')">${r.favorite?'★':'☆'}</button>
-              ${esc(r.name)}
-              <span class="tag blue">${esc(r.type)}</span>
-            </div>
-            <div class="task-meta">${esc(r.subject)}${course?' · 课程：'+esc(course.name):''} · ${esc(r.note||'')}</div>
-            ${tags?`<div>${tags}</div>`:''}
-            ${r.url?
-              `<div class="task-meta">
-                <a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">打开资料链接 ↗</a>
-              </div>`:''
-            }
+      <div class="list-item resource-item">
+        <div class="li-main">
+          <div class="res-title">
+            <button class="star ${r.favorite?'on':''}" onclick="toggleResourceFav('${r.id}')">${r.favorite?'★':'☆'}</button>
+            <span class="li-title-text">${esc(r.name)}</span>
+            <span class="tag res-type-${esc(r.type)}">${esc(r.type)}</span>
           </div>
-          <div class="row">
-            <button class="btn gray small" onclick="openResource('${r.id}')">编辑</button>
-            <button class="btn red small" onclick="delItem('resources','${r.id}')">删除</button>
-          </div>
+          <div class="res-meta">${esc(r.subject)}${course?' · 课程：'+esc(course.name):''}</div>
+          ${r.note?`<div class="res-note">${esc(r.note)}</div>`:''}
+          ${tags?`<div style="margin-top:4px">${tags}</div>`:''}
+          ${r.url?
+            `<a class="res-link" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">打开资料 ↗</a>`:''
+          }
+        </div>
+        <div class="li-ops">
+          <button class="btn gray small" onclick="openResource('${r.id}')">编辑</button>
+          <button class="btn red small" onclick="delItem('resources','${r.id}')">删除</button>
         </div>
       </div>
     `;
@@ -3246,6 +3344,68 @@ function dayMinutes(dateStr){
   return minutes;
 }
 
+function monthMinutes(ym){
+  const sessions=db.focusSessions||[];
+  const seconds=sessions.filter(s=>(s.date||'').startsWith(ym))
+    .reduce((sum,s)=>sum+(s.durationSeconds||0),0);
+  return Math.floor(seconds/60);
+}
+
+function last12Months(){
+  const out=[]; const now=new Date();
+  for(let i=11;i>=0;i--){
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    out.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`);
+  }
+  return out;
+}
+
+let statsRange='week';
+const PALETTE=['#6258e8','#239c78','#d99442','#df626d','#3b82f6','#9299a7'];
+
+function setStatsRange(r){
+  statsRange=r;
+  document.querySelectorAll('#statsRangeTabs button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.range===r);
+  });
+  renderStats();
+}
+
+function rangeSessions(range){
+  const now=new Date();
+  const todayStr=toDateStr(now);
+  const weekStart=new Date(now); weekStart.setDate(now.getDate()-now.getDay());
+  const weekStartStr=toDateStr(weekStart);
+  const monthStr=todayStr.slice(0,7);
+  const yearStr=todayStr.slice(0,4);
+  return (db.focusSessions||[]).filter(s=>{
+    const d=s.date||'';
+    if(range==='day') return d===todayStr;
+    if(range==='week') return d>=weekStartStr;
+    if(range==='month') return d.startsWith(monthStr);
+    if(range==='year') return d.startsWith(yearStr);
+    return true;
+  });
+}
+
+function renderPie(box, subjectArr){
+  if(!box) return;
+  const total=subjectArr.reduce((a,x)=>a+x.seconds,0);
+  if(!total){ box.innerHTML='<div class="empty">当前范围暂无科目时长记录</div>'; return; }
+  const R=52, C=2*Math.PI*R;
+  let offset=0;
+  const arcs=subjectArr.map((x,i)=>{
+    const frac=x.seconds/total;
+    const dash=(frac*C);
+    const color=PALETTE[i%PALETTE.length];
+    const arc=`<circle r="${R}" cx="70" cy="70" fill="none" stroke="${color}" stroke-width="22" stroke-dasharray="${dash.toFixed(2)} ${(C-dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 70 70)"/>`;
+    offset+=dash;
+    return {arc,color,subject:x.subject,frac,min:Math.floor(x.seconds/60)};
+  });
+  const legend=arcs.map(a=>`<div class="pie-legend"><span class="dot" style="background:${a.color}"></span>${esc(a.subject)} · ${a.min} 分钟（${Math.round(a.frac*100)}%）</div>`).join('');
+  box.innerHTML=`<div class="pie-wrap"><svg viewBox="0 0 140 140" class="pie-svg">${arcs.map(a=>a.arc).join('')}</svg><div class="pie-legend-box">${legend}</div></div>`;
+}
+
 function renderStats(){
   const now=new Date();
   const todayStr=toDateStr(now);
@@ -3281,28 +3441,33 @@ function renderStats(){
   set('statMonthMin',monthMin);
   set('statTotalHour',(totalMin/60).toFixed(1));
 
-  // 近 7 天时长趋势（真实记录聚合）
-  const days=lastNDays(7);
-  const maxMin=Math.max(1,...days.map(dayMinutes));
+  // 按所选范围聚合趋势与科目
+  const rngSessions=rangeSessions(statsRange);
   const trend=document.getElementById('statsTrend');
+  const trendTitle=document.getElementById('statsTrendTitle');
 
-  if(trend){
-    trend.innerHTML=`<div class="trend">`+
-      days.map(d=>{
-        const m=dayMinutes(d);
-        const dd=String(Number(d.slice(8,10))).padStart(2,'0');
-        return `<div class="bar-col">
-          <span class="task-meta">${m||''}</span>
-          <div class="bar" style="height:${Math.round(m/maxMin*100)}%"></div>
-          <span class="bar-lab">${dd}</span>
-        </div>`;
-      }).join('')+
-      `</div>`;
+  if(statsRange==='year'){
+    const months=last12Months();
+    const maxM=Math.max(1,...months.map(monthMinutes));
+    if(trendTitle)trendTitle.textContent='近 12 个月时长（分钟）';
+    if(trend) trend.innerHTML=`<div class="trend">`+months.map(ym=>{
+      const m=monthMinutes(ym);
+      return `<div class="bar-col"><span class="task-meta">${m||''}</span><div class="bar" style="height:${Math.round(m/maxM*100)}%"></div><span class="bar-lab">${ym.slice(5)}</span></div>`;
+    }).join('')+`</div>`;
+  }else{
+    const days=statsRange==='day'?[todayStr]:(statsRange==='month'?lastNDays(30):lastNDays(7));
+    if(trendTitle)trendTitle.textContent=statsRange==='day'?'今日时长（分钟）':(statsRange==='month'?'近 30 天时长（分钟）':'近 7 天时长（分钟）');
+    const maxMin=Math.max(1,...days.map(dayMinutes));
+    if(trend) trend.innerHTML=`<div class="trend">`+days.map(d=>{
+      const m=dayMinutes(d);
+      const lab=statsRange==='day'?'今天':String(Number(d.slice(8,10))).padStart(2,'0');
+      return `<div class="bar-col"><span class="task-meta">${m||''}</span><div class="bar" style="height:${Math.round(m/maxMin*100)}%"></div><span class="bar-lab">${lab}</span></div>`;
+    }).join('')+`</div>`;
   }
 
-  // 各科目累计时长
+  // 各科目占比（按所选范围）
   const subjectMap={};
-  sessions.forEach(s=>{
+  rngSessions.forEach(s=>{
     const key=s.subject||'未分类';
     subjectMap[key]=(subjectMap[key]||0)+(s.durationSeconds||0);
   });
@@ -3311,11 +3476,12 @@ function renderStats(){
     .map(([k,v])=>({subject:k,seconds:v}))
     .sort((a,b)=>b.seconds-a.seconds);
 
-  const subjectBox=document.getElementById('statsSubjects');
+  renderPie(document.getElementById('statsPie'), subjectArr);
 
+  const subjectBox=document.getElementById('statsSubjects');
   if(subjectBox){
     if(!subjectArr.length){
-      subjectBox.innerHTML='<div class="empty">暂无各科目时长记录</div>';
+      subjectBox.innerHTML='<div class="empty">当前范围暂无科目时长记录</div>';
     }else{
       const maxSec=subjectArr[0].seconds||1;
       subjectBox.innerHTML=subjectArr.map(x=>{
@@ -3420,10 +3586,20 @@ function renderInfo(){
   const q=(document.getElementById('infoSearch')?.value||'').toLowerCase();
   const f=document.getElementById('infoFilter')?.value||'';
   const sf=document.getElementById('infoStatusFilter')?.value||'';
+  const src=document.getElementById('infoSourceFilter')?.value||'';
+
+  // 动态填充来源网站选项（保留当前选择）
+  const srcSel=document.getElementById('infoSourceFilter');
+  if(srcSel){
+    const keys=[...new Set(db.infos.map(sourceKey))].sort();
+    const cur=srcSel.value;
+    srcSel.innerHTML='<option value="">全部来源</option>'+keys.map(k=>`<option value="${esc(k)}">${esc(SOURCE_SITES[k]||k)}</option>`).join('');
+    srcSel.value=cur;
+  }
 
   const matches=x=>{
     const hay=((x.title||'')+' '+(x.note||'')+' '+(x.source||'')+' '+(x.source_site||'')).toLowerCase();
-    if(!hay.includes(q)||(f&&x.type!==f)||(sf&&x.status!==sf)||(infoFavOnly&&!x.favorite)) return false;
+    if(!hay.includes(q)||(f&&x.type!==f)||(sf&&x.status!==sf)||(src&&sourceKey(x)!==src)||(infoFavOnly&&!x.favorite)) return false;
     if(x.origin==='collected'&&!isRelevantInfo(x)) return false; // 旧库残留的无关采集条目不显示
     return true;
   };
@@ -3442,7 +3618,7 @@ function renderInfo(){
           ${x.origin==='collected'?'<span class="tag gray">采集</span>':''}
         </div>
         <div class="li-meta">
-          ${fmtCN(x.date)} · ${esc(x.source||x.source_site||'来源未填写')} · ${esc(x.status)}
+          ${fmtCN(x.date)} · ${esc(sourceName(x))} · ${esc(x.status)}
           ${x.url?` · <a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">原文 ↗</a>`:''}
         </div>
         ${x.note?`<div class="li-note">${esc(x.note)}</div>`:''}
@@ -3580,6 +3756,7 @@ function toggleSchoolCompare(id){
 function renderSchools(){
   const q=(document.getElementById('schoolSearch')?.value||'').toLowerCase();
   const f=document.getElementById('schoolFilter')?.value||'';
+  const tf=document.getElementById('schoolTierFilter')?.value||'';
 
   const regions=[...new Set(db.schools.map(x=>x.region).filter(Boolean))];
   const sel=document.getElementById('schoolFilter');
@@ -3590,10 +3767,17 @@ function renderSchools(){
 
   sel.value=regions.includes(old)?old:'';
 
+  const tierOf=x=>{
+    const t=schoolTier(x.name);
+    if(t.includes('985'))return '985';
+    if(t.includes('211'))return '211';
+    return '普通';
+  };
   const matches=x=>{
     const hay=((x.name||'')+' '+(x.region||'')+' '+(x.major||'')+' '+(x.research||'')+' '+(x.note||'')).toLowerCase();
     return hay.includes(q)&&
       (!f||x.region===f)&&
+      (!tf||tierOf(x)===tf)&&
       (!schoolFavOnly||x.favorite);
   };
 
@@ -3604,7 +3788,7 @@ function renderSchools(){
   const row=x=>`
     <tr>
       <td><button class="star ${x.favorite?'on':''}" onclick="toggleSchoolFav('${x.id}')">${x.favorite?'★':'☆'}</button></td>
-      <td><b>${esc(x.name)}</b>${x.origin==='collected'?'<span class="tag gray" style="margin-left:6px">采集</span>':''}</td>
+      <td><b>${esc(x.name)}</b>${tierTags(x.name)}${x.origin==='collected'?'<span class="tag gray" style="margin-left:6px">采集</span>':''}</td>
       <td>${cell(x.region)}</td>
       <td>${cell(x.major)}</td>
       <td>${cell(x.research)}</td>
@@ -3779,6 +3963,14 @@ function saveProfile(){
 
   save();
   alert('择校画像已保存');
+}
+
+function resetProfile(){
+  if(!confirm('确定重置为默认画像？当前填写将被清空。'))return;
+  db.profile={...defaults.profile};
+  save();
+  renderProfile();
+  alert('已重置为默认画像');
 }
 
 /* =========================
@@ -3982,6 +4174,52 @@ function mergeCollected(infoArr, schoolArr){
 }
 
 // 本地种子自动合并：页面打开即把真实采集条目并入本地库，去重且不覆盖用户录入
+// 预置考研课程（首次启动、课程为空时写入一次；用户可自行增删改）
+const DEFAULT_COURSES=[
+  {name:'数学一（高数·线代·概率论）',subject:'数学',total:0,done:0,status:'未开始',note:'高等数学 · 线性代数 · 概率论与数理统计，按目标院校大纲拆分章节',links:[]},
+  {name:'英语一',subject:'英语',total:0,done:0,status:'未开始',note:'词汇 · 阅读理解 · 写作 · 翻译 · 完形填空',links:[]},
+  {name:'政治',subject:'政治',total:0,done:0,status:'未开始',note:'马原 · 毛中特 · 史纲 · 思修法基 · 形势与政策',links:[]},
+  {name:'专业课 · 电子科学与技术综合',subject:'专业课',total:0,done:0,status:'未开始',note:'模电 · 数电 · 信号与系统 · 半导体物理等，以目标院校公布的初试科目为准',links:[]}
+];
+function ensureDefaultCourses(){
+  if(db.courses.length) return;
+  let flag='';
+  try{ flag=localStorage.getItem('electrograd_default_courses_v1')||''; }catch(_){}
+  if(flag==='1') return;
+  db.courses=DEFAULT_COURSES.map(c=>({id:uid(),...c}));
+  try{
+    localStorage.setItem('electrograd_default_courses_v1','1');
+    localStorage.setItem(KEY,JSON.stringify(db));
+  }catch(_){}
+}
+
+const DEFAULT_RESOURCES=[
+  {name:'同济《高等数学》（第七版）上下册',type:'教材',subject:'数学',url:'',note:'数学一高数基础教材，配合课后习题与强化讲义使用',tags:['高数','基础']},
+  {name:'同济《线性代数》第六版',type:'教材',subject:'数学',url:'',note:'线性代数基础，重点行列式、矩阵、向量、方程组',tags:['线代']},
+  {name:'浙大四版《概率论与数理统计》',type:'教材',subject:'数学',url:'',note:'概率论与数理统计基础教材',tags:['概率论']},
+  {name:'考研数学一历年真题（2010–2026）',type:'真题',subject:'数学',url:'',note:'按套卷限时训练，错题归档到笔记',tags:['真题','套卷']},
+  {name:'考研英语一词汇大纲（词汇书）',type:'教材',subject:'英语',url:'',note:'贯穿全程滚动背诵，重点高频词与熟词僻义',tags:['词汇']},
+  {name:'考研英语一历年真题（2010–2026）',type:'真题',subject:'英语',url:'',note:'阅读精读 + 长难句拆解，写作范文积累',tags:['真题','阅读']},
+  {name:'考研政治大纲解析 + 一千题',type:'教材',subject:'政治',url:'',note:'马原/毛中特/史纲/思修法基，配套选择题刷题',tags:['政治基础']},
+  {name:'考研政治历年真题',type:'真题',subject:'政治',url:'',note:'选择题与分析题按年份归类练习',tags:['真题']},
+  {name:'《模拟电子技术基础》童诗白',type:'教材',subject:'专业课',url:'',note:'以目标院校初试参考书目为准，重点放大电路、运放',tags:['模电']},
+  {name:'《数字电子技术基础》阎石',type:'教材',subject:'专业课',url:'',note:'逻辑代数、组合逻辑、时序逻辑、触发器',tags:['数电']},
+  {name:'《信号与系统》郑君里',type:'教材',subject:'专业课',url:'',note:'信号与系统基础，傅里叶/拉氏/Z 变换',tags:['信号']},
+  {name:'《半导体物理》刘恩科',type:'教材',subject:'专业课',url:'',note:'电子科学与技术方向常见专业课，以目标院校大纲为准',tags:['半导体']},
+  {name:'目标院校专业课历年真题',type:'真题',subject:'专业课',url:'',note:'向目标院校研究生院/学长学姐索取，以公布版本为准',tags:['真题','目标院校']}
+];
+function ensureDefaultResources(){
+  if(db.resources.length) return;
+  let flag='';
+  try{ flag=localStorage.getItem('electrograd_default_resources_v1')||''; }catch(_){}
+  if(flag==='1') return;
+  db.resources=DEFAULT_RESOURCES.map(r=>({id:uid(),url:'',favorite:false,courseId:'',...r}));
+  try{
+    localStorage.setItem('electrograd_default_resources_v1','1');
+    localStorage.setItem(KEY,JSON.stringify(db));
+  }catch(_){}
+}
+
 function applyLocalSeed(){
   const seed=window.__EG_SEED__;
   if(!seed) return;
@@ -4135,6 +4373,8 @@ document.getElementById('todayLabel').textContent=
   });
 
 applyLocalSeed();
+ensureDefaultCourses();
+ensureDefaultResources();
 renderAll();
 renderCalendar();
 updateTimerDisplay();
