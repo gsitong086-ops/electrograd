@@ -828,6 +828,7 @@ td{color:#536176}
     简章、目录、大纲、分数线、复试、调剂、政策资讯；采集条目标注来源、日期与核验状态，未核实字段留空，不生成推测数据。
     <span class="row" style="gap:10px;margin-top:6px">
       <a class="resource-link sm" href="https://yz.chsi.com.cn/" target="_blank" rel="noopener">研招网</a>
+      <a class="resource-link sm" href="https://yz.chsi.com.cn/kyzx/zt/lnfsx.shtml" target="_blank" rel="noopener">近五年分数线趋势图</a>
       <a class="resource-link sm" href="https://www.chsi.com.cn/" target="_blank" rel="noopener">学信网</a>
       <a class="resource-link sm" href="https://www.moe.gov.cn/" target="_blank" rel="noopener">教育部</a>
     </span>
@@ -1988,6 +1989,15 @@ function safeUrl(url){
     if(u.protocol==='http:'||u.protocol==='https:')return u.href;
   }catch(e){}
   return '';
+}
+
+// 研招网旧版 PC 院校页在手机端会被 302 跳回院校库首页（丢失 schId），
+// 统一规整为移动/桌面均可用的分校入口 tablelist?schId=
+function normalizeSchoolUrl(u){
+  if(!u) return '';
+  const m=String(u).match(/schId-(\d+)/);
+  if(m) return 'https://yz.chsi.com.cn/wap/sch/tablelist?schId='+m[1];
+  return u;
 }
 
 // 来源网站域名 → 可读名称
@@ -3730,7 +3740,7 @@ function renderSchools(){
       <td>${cell(x.research)}</td>
       <td>${cell(x.quota)}</td>
       <td>${cell(x.scoreLine)}</td>
-      <td>${x.url?`<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">链接 ↗</a>`:'—'}</td>
+      <td>${x.url?`<a href="${esc(safeUrl(normalizeSchoolUrl(x.url)))}" target="_blank" rel="noopener">链接 ↗</a>`:'—'}</td>
       <td><input type="checkbox" ${x.compare?'checked':''} onchange="toggleSchoolCompare('${x.id}')"></td>
       <td>
         <button class="btn gray icon" title="编辑" onclick="openSchool('${x.id}')">✎</button>
@@ -3786,7 +3796,7 @@ function renderSchoolCompare(){
           <tr>
             <td><b>官方链接</b></td>
             ${chosen.map(x=>{
-              const link=x.url?`<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">链接 ↗</a>`:'—';
+              const link=x.url?`<a href="${esc(safeUrl(normalizeSchoolUrl(x.url)))}" target="_blank" rel="noopener">链接 ↗</a>`:'—';
               return `<td>${link}</td>`;
             }).join('')}
           </tr>
