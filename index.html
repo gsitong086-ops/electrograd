@@ -181,6 +181,8 @@ td{color:#536176}
 .tag.gray{background:#f0f1f5;color:#697386}
 .group-title{margin:14px 0 8px;font-size:13px;font-weight:600;color:var(--text);border-left:3px solid var(--primary);padding-left:8px}
 .empty{text-align:center;padding:9px 10px;color:#a1a7b2;font-size:12px}
+.event-tip{font-size:11px;color:var(--muted);line-height:1.7;padding:8px 12px;margin-bottom:8px;background:#f5f4ff;border-radius:8px}
+.event-tip a{color:#6258e8;text-decoration:none}
 .school-links{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .school-links a{white-space:nowrap}
 .school-card{border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin:10px 0;background:var(--panel);box-shadow:var(--shadow)}
@@ -1154,7 +1156,8 @@ function normalizeData(raw){
     title:e.title||'',
     date:e.date||'',
     type:e.type||'复习计划',
-    note:e.note||''
+    note:e.note||'',
+    built:!!e.built
   }));
 
   data.infos=data.infos.map(x=>({
@@ -2933,11 +2936,13 @@ function renderEvents(){
     (a.date||'').localeCompare(b.date||'')
   );
 
-  document.getElementById('eventList').innerHTML=sorted.length?
+  const tip=`<div class="event-tip">带「（预计）」的节点为按近年规律预测，官方日期以 <a href="${YZ}" target="_blank" rel="noopener">研招网</a> 当年公告为准；内置节点随站点版本自动同步，你手动添加的日程不受影响。</div>`;
+
+  document.getElementById('eventList').innerHTML=tip+(sorted.length?
     sorted.map(e=>`
       <div class="list-item row" style="justify-content:space-between">
         <div>
-          <div class="task-title">${esc(e.title)}</div>
+          <div class="task-title">${esc(e.title)}${e.built?' <span class="tag" style="font-size:10px;color:#6258e8;background:#eeecff">预测</span>':''}</div>
           <div class="task-meta">${fmtCN(e.date)} · ${esc(e.type)} · ${esc(e.note)}</div>
         </div>
         <div class="row">
@@ -2946,7 +2951,7 @@ function renderEvents(){
         </div>
       </div>
     `).join(''):
-    '<div class="empty">还没有日程安排</div>';
+    '<div class="empty">还没有日程安排</div>');
 
   renderCalendar();
 }
@@ -2991,7 +2996,8 @@ function openEvent(id,date){
       title:val('eTitle'),
       date:val('eDate'),
       type:val('eType'),
-      note:val('eNote')
+      note:val('eNote'),
+      built:!!e.built
     };
 
     if(id)db.events=db.events.map(x=>x.id===id?data:x);
@@ -4574,6 +4580,22 @@ const DEFAULT_RESOURCES=[
   {name:'思想政治理论 考试大纲要点（2027 版）',type:'大纲',subject:'政治',url:'http://www.jsxinwendao.com/uploadfile/20261111101602557.pdf',altUrl:'https://mall.hep.com.cn/goods-49439.html',note:'主链接为机构整理版 PDF，可直接打开，仅供对照板块与题型；官方正版为高教社纸质大纲（见官方出处），当年时政与新增考点以官方最新大纲为准',tags:['大纲','政治','考点框架'],outline:'马克思主义基本原理：唯物论、辩证法、认识论、唯物史观；政治经济学；科学社会主义\n毛泽东思想和中国特色社会主义理论体系概论：毛泽东思想；中国特色社会主义理论体系\n中国近现代史纲要：旧民主主义革命；新民主主义革命；社会主义革命、建设与改革开放\n思想道德与法治：思想道德修养；法律基础\n形势与政策及当代世界经济与政治：年度国内外重大时政；当代世经世政\n题型结构：单选 16 题×1 分；多选 17 题×2 分；分析题 5 题×10 分'},
   {name:'电子科学与技术 专业课大纲要点（自命题·常见范围）',type:'大纲',subject:'专业课',url:'',note:'专业课为目标院校自命题，无全国统一大纲；以下为常见科目范围，务必以目标院校研招网当年公布的自命题大纲与参考书目为准',tags:['大纲','自命题','目标院校'],outline:'模拟电子技术：半导体二极管与三极管；放大电路基础；集成运放及其线性应用；反馈与稳定性；功率放大电路；直流电源\n数字电子技术：逻辑代数；组合逻辑电路；触发器；时序逻辑电路；脉冲波形产生与整形；数模/模数转换\n信号与系统：信号与系统基本概念；傅里叶变换；拉普拉斯变换；Z 变换；系统时域与变换域响应\n半导体物理：半导体晶格与载流子；杂质与缺陷；载流子输运；PN 结；金属-半导体接触；半导体表面\n注意：不同院校科目组合（模电/数电/信号/半导体/集成电路）、参考书与考查深浅不同，择校后到院校库对应页面查当年自命题大纲'}
 ];
+
+// 2028 届关键时间节点（初试在 2027 年 12 月）。
+// 官方日期通常于考前一年 9 月前后由教育部/研招网公布；以下按 2027 届已公布时间规律平移预测，
+// 内置节点随站点版本自动同步，官方公布后以研招网当年公告为准。
+const EXAM_DATE='2027-12-18';
+const DEFAULT_MILESTONES=[
+  {id:'ms_pre',title:'预报名（预计）',date:'2027-10-09',type:'报名事项',note:'预计 10 月上旬开放（参照近年 10/9–10/12）；预报名信息有效，正式报名无需重复填报。具体以研招网公告为准'},
+  {id:'ms_sign',title:'正式报名（预计）',date:'2027-10-15',type:'报名事项',note:'预计 10 月中下旬（参照近年 10/15–10/24，每日 9:00–22:00）；填报报考单位、专业与报考点并网上缴费，逾期不再补办'},
+  {id:'ms_confirm',title:'网上确认（预计）',date:'2027-11-01',type:'报名事项',note:'预计 11 月初；按报考点要求上传核验材料、照片并确认缴费，资格审核通过方为报名有效，以省级招办公告为准'},
+  {id:'ms_ticket',title:'准考证打印（预计）',date:'2027-12-11',type:'考试节点',note:'预计考前约一周在研招网下载打印准考证，建议多打印几份并留存电子版，初试与复试均需使用'},
+  {id:'ms_exam',title:'初试（预计）',date:EXAM_DATE,type:'考试节点',note:'预计 12 月倒数第二个周末；第一天上午政治、下午外语，第二天业务课一、业务课二。具体日期与科目以官方公告为准'},
+  {id:'ms_score',title:'初试成绩公布（预计）',date:'2028-02-20',type:'考试节点',note:'预计次年 2 月中下旬，各省招生考试机构与招生院校陆续公布成绩，可在研招网或院校研究生院查询'},
+  {id:'ms_line',title:'国家线公布（预计）',date:'2028-03-15',type:'考试节点',note:'预计 3 月中旬，公布总分线与单科线、A/B 类（一区/二区）；过国家线是进入复试的基本门槛，院线通常更高'},
+  {id:'ms_retest',title:'复试（预计）',date:'2028-03-25',type:'考试节点',note:'预计 3 月下旬至 4 月；含专业课笔试、综合面试与外语听说，部分院校加试；以目标院校复试通知为准'},
+  {id:'ms_adjust',title:'调剂（预计）',date:'2028-04-01',type:'报名事项',note:'预计 3 月底至 4 月底，研招网调剂系统开放填报志愿；初试过国家线但未达一志愿院线或复试被刷时申请，越早关注缺额越主动'}
+];
 function ensureDefaultResources(){
   let flag='';
   try{ flag=localStorage.getItem('electrograd_default_resources_v7')||''; }catch(_){}
@@ -4609,6 +4631,25 @@ function ensureDefaultResources(){
   });
   try{
     localStorage.setItem('electrograd_default_resources_v7','1');
+    localStorage.setItem(KEY,JSON.stringify(db));
+  }catch(_){}
+}
+
+// 内置关键节点：随站点版本强制同步日期/备注，官方日期公布后更新内置数据即自动刷新；用户自建日程不受影响
+function ensureDefaultEvents(){
+  const byId={};
+  db.events.forEach(e=>{ byId[e.id]=e; });
+  DEFAULT_MILESTONES.forEach(d=>{
+    const exist=byId[d.id];
+    if(exist){
+      exist.title=d.title; exist.date=d.date; exist.type=d.type; exist.note=d.note; exist.built=true;
+    }else{
+      db.events.push({id:d.id,built:true,...d});
+    }
+  });
+  if(!db.examDate) db.examDate=EXAM_DATE;
+  try{
+    localStorage.setItem('electrograd_default_events_v1','1');
     localStorage.setItem(KEY,JSON.stringify(db));
   }catch(_){}
 }
@@ -4769,6 +4810,7 @@ document.getElementById('todayLabel').textContent=
 applyLocalSeed();
 ensureDefaultCourses();
 ensureDefaultResources();
+ensureDefaultEvents();
 renderAll();
 renderCalendar();
 updateTimerDisplay();
