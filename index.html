@@ -415,6 +415,15 @@ td{color:#536176}
 .outline-block summary{font-size:11.5px;font-weight:600;color:var(--primary);cursor:pointer}
 .outline-block ul{margin:6px 0 2px 18px;padding:0;font-size:11.5px;line-height:1.7;color:#374151}
 .outline-block li{margin:2px 0}
+.cat-group{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.cat-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:#fafbfc;border:1px solid #eef0f4;border-radius:8px;padding:8px 10px}
+.cat-code{font-family:ui-monospace,Consolas,monospace;font-size:12px;font-weight:700;color:var(--primary);min-width:64px}
+.cat-name{font-size:13px;font-weight:600;color:#252a35;flex:1;min-width:120px}
+.cat-note{font-size:11px;color:#9299a7}
+.cat-fields{width:100%;display:flex;flex-direction:column;gap:4px;margin-top:4px;padding-left:12px;border-left:2px solid #eceef2}
+.cat-field-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px}
+.cat-field-row .cat-code{min-width:64px;color:#6258e8}
+.cat-field-row .cat-name{font-weight:500;min-width:100px}
 .resource-item .res-link:hover{filter:brightness(.95);text-decoration:none}
 .resource-item .res-link-alt{display:inline-flex;align-items:center;margin-top:6px;margin-left:8px;background:#f0f1f5;color:#697386;padding:6px 12px;border-radius:8px;font-size:11.5px;font-weight:500}
 .res-type-教材{background:#efeeff;color:var(--primary)}
@@ -518,6 +527,7 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
     <button data-page="glossary"><span class="ico">❓</span>百科问答</button>
 
     <div class="nav-label">择校中心</div>
+    <button data-page="catalog"><span class="ico">☰</span>专业目录</button>
     <button data-page="schools"><span class="ico">⌂</span>院校库</button>
     <button data-page="profile"><span class="ico">◎</span>画像</button>
 
@@ -903,6 +913,21 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
   </div>
   <div id="glossaryAnswer" class="card" style="margin-bottom:12px"></div>
   <div class="card" id="glossaryList"></div>
+</section>
+
+<!-- 专业目录（学科专业代码） -->
+<section class="page" id="page-catalog">
+  <div class="section-head"><h3>专业目录 · 学科专业代码</h3></div>
+  <div class="info-box compact">
+    依据教育部《研究生教育学科专业目录（2022 年）》整理。代码前两位为学科门类，中间两位为一级学科 / 专业学位类别；代码第三位从「5」起为专业学位（专硕）。0854 电子信息下的 6 位领域代码见对应条目展开。各校实际招生专业与代码以研招网硕士目录及目标院校当年招生目录为准。
+  </div>
+  <div class="filter-bar">
+    <input id="catalogSearch" placeholder="搜代码 / 名称：如 085403、集成电路、电子科学与技术..." oninput="renderCatalog()">
+    <select id="catalogCatFilter" onchange="renderCatalog()">
+      <option value="">全部门类</option>
+    </select>
+  </div>
+  <div class="card" id="catalogList"></div>
 </section>
 
 <!-- 院校数据库 -->
@@ -2132,6 +2157,7 @@ const pageNames={
   stats:'学习统计',
   information:'考研信息搜集',
   glossary:'考研百科·名词解释',
+  catalog:'专业目录 · 学科专业代码',
   schools:'院校数据库',
   profile:'择校画像',
   backup:'数据备份与恢复'
@@ -2152,6 +2178,7 @@ function go(name){
   try{ if(typeof history!=='undefined') history.replaceState(null,'','#'+name); }catch(e){}
   if(name==='information')renderInfos();
   if(name==='glossary')renderGlossary();
+  if(name==='catalog')renderCatalog();
   if(name==='schools')renderSchools();
   if(name==='calendar')renderCalendar();
   if(name==='focus')renderFocusStats();
@@ -3827,6 +3854,82 @@ const GLOSSARY=[
 ];
 const GLOSSARY_CATS=['统考科目','分数线规则','报考类型','院校层次','流程时间'];
 
+// 研究生教育学科专业目录（2022 年）：[代码, 名称, 备注]；代码第三位为 5 即专业学位（专硕）
+const CATALOG=[
+ {cat:'01',name:'哲学',items:[
+  ['0101','哲学'],['0151','应用伦理','仅可授硕士专业学位']]},
+ {cat:'02',name:'经济学',items:[
+  ['0201','理论经济学'],['0202','应用经济学'],['0251','金融','仅可授硕士专业学位'],['0252','应用统计','仅可授硕士专业学位'],['0253','税务','仅可授硕士专业学位'],['0254','国际商务','仅可授硕士专业学位'],['0255','保险','仅可授硕士专业学位'],['0256','资产评估','仅可授硕士专业学位'],['0258','数字经济','仅可授硕士专业学位']]},
+ {cat:'03',name:'法学',items:[
+  ['0301','法学'],['0302','政治学'],['0303','社会学'],['0304','民族学'],['0305','马克思主义理论'],['0306','公安学'],['0307','中共党史党建学'],['0308','纪检监察学'],['0351','法律'],['0352','社会工作'],['0353','警务','仅可授硕士专业学位'],['0354','知识产权','仅可授硕士专业学位'],['0355','国际事务','仅可授硕士专业学位']]},
+ {cat:'04',name:'教育学',items:[
+  ['0401','教育学'],['0402','心理学','可授教育学、理学学位'],['0403','体育学'],['0451','教育'],['0452','体育'],['0453','国际中文教育'],['0454','应用心理']]},
+ {cat:'05',name:'文学',items:[
+  ['0501','中国语言文学'],['0502','外国语言文学'],['0503','新闻传播学'],['0551','翻译'],['0552','新闻与传播','仅可授硕士专业学位'],['0553','出版']]},
+ {cat:'06',name:'历史学',items:[
+  ['0601','考古学'],['0602','中国史'],['0603','世界史'],['0651','博物馆','仅可授硕士专业学位']]},
+ {cat:'07',name:'理学',items:[
+  ['0701','数学'],['0702','物理学'],['0703','化学'],['0704','天文学'],['0705','地理学'],['0706','大气科学'],['0707','海洋科学'],['0708','地球物理学'],['0709','地质学'],['0710','生物学'],['0711','系统科学'],['0712','科学技术史','可授理学、工学、农学、医学学位'],['0713','生态学'],['0714','统计学','可授理学、经济学学位'],['0751','气象']]},
+ {cat:'08',name:'工学',items:[
+  ['0801','力学','可授工学、理学学位'],['0802','机械工程'],['0803','光学工程'],['0804','仪器科学与技术'],['0805','材料科学与工程','可授工学、理学学位'],['0806','冶金工程'],['0807','动力工程及工程热物理'],['0808','电气工程'],['0809','电子科学与技术','可授工学、理学学位'],['0810','信息与通信工程'],['0811','控制科学与工程'],['0812','计算机科学与技术','可授工学、理学学位'],['0813','建筑学'],['0814','土木工程'],['0815','水利工程'],['0816','测绘科学与技术'],['0817','化学工程与技术'],['0818','地质资源与地质工程'],['0819','矿业工程'],['0820','石油与天然气工程'],['0821','纺织科学与工程'],['0822','轻工技术与工程'],['0823','交通运输工程'],['0824','船舶与海洋工程'],['0825','航空宇航科学与技术'],['0826','兵器科学与技术'],['0827','核科学与技术'],['0828','农业工程'],['0829','林业工程'],['0830','环境科学与工程','可授工学、理学、农学学位'],['0831','生物医学工程','可授工学、理学、医学学位'],['0832','食品科学与工程','可授工学、农学学位'],['0833','城乡规划学'],['0835','软件工程'],['0836','生物工程'],['0837','安全科学与工程','可授工学、管理学学位'],['0838','公安技术'],['0839','网络空间安全'],['0851','建筑','仅可授硕士专业学位'],['0853','城乡规划','仅可授硕士专业学位'],['0854','电子信息','专业学位类别，领域代码见展开',[
+    ['085401','新一代电子信息技术','含量子技术等'],['085402','通信工程','含宽带网络、移动通信等'],['085403','集成电路工程'],['085404','计算机技术'],['085405','软件工程'],['085406','控制工程'],['085407','仪器仪表工程'],['085408','光电信息工程'],['085410','人工智能'],['085411','大数据技术与工程'],['085412','网络与信息安全']]],['0855','机械'],['0856','材料与化工'],['0857','资源与环境'],['0858','能源动力'],['0859','土木水利'],['0860','生物与医药'],['0861','交通运输'],['0862','风景园林']]},
+ {cat:'09',name:'农学',items:[
+  ['0901','作物学'],['0902','园艺学'],['0903','农业资源与环境'],['0904','植物保护'],['0905','畜牧学'],['0906','兽医学'],['0907','林学'],['0908','水产'],['0909','草学'],['0910','水土保持与荒漠化防治学'],['0951','农业'],['0952','兽医'],['0954','林业'],['0955','食品与营养','仅可授硕士专业学位']]},
+ {cat:'10',name:'医学',items:[
+  ['1001','基础医学','可授医学、理学学位'],['1002','临床医学','同时设专业学位类别 1051'],['1003','口腔医学','同时设专业学位类别 1052'],['1004','公共卫生与预防医学','可授医学、理学学位'],['1005','中医学'],['1006','中西医结合'],['1007','药学','可授医学、理学学位，同时设专业学位类别 1055'],['1008','中药学','可授医学、理学学位'],['1009','特种医学'],['1011','护理学','可授医学、理学学位'],['1012','法医学'],['1053','公共卫生'],['1054','护理','仅可授硕士专业学位'],['1056','中药','仅可授硕士专业学位'],['1057','中医'],['1058','医学技术'],['1059','针灸','仅可授硕士专业学位']]},
+ {cat:'11',name:'军事学',items:[
+  ['1101','军事思想与军事历史'],['1102','战略学'],['1103','联合作战学'],['1104','军兵种作战学'],['1105','军队指挥学'],['1106','军队政治工作学'],['1107','军事后勤学'],['1108','军事装备学'],['1109','军事管理学'],['1110','军事训练学'],['1111','军事智能'],['1152','联合作战指挥','仅可授硕士专业学位'],['1153','军兵种作战指挥','仅可授硕士专业学位'],['1154','作战指挥保障','仅可授硕士专业学位'],['1155','战时政治工作','仅可授硕士专业学位'],['1156','后勤与装备保障','仅可授硕士专业学位'],['1157','军事训练与管理','仅可授硕士专业学位']]},
+ {cat:'12',name:'管理学',items:[
+  ['1201','管理科学与工程','可授管理学、工学学位'],['1202','工商管理学'],['1203','农林经济管理'],['1204','公共管理学'],['1205','信息资源管理'],['1251','工商管理','仅可授硕士专业学位'],['1252','公共管理','仅可授硕士专业学位'],['1253','会计'],['1254','旅游管理','仅可授硕士专业学位'],['1255','图书情报','仅可授硕士专业学位'],['1256','工程管理','仅可授硕士专业学位'],['1257','审计']]},
+ {cat:'13',name:'艺术学',items:[
+  ['1301','艺术学','含音乐、舞蹈、戏剧与影视、戏曲与曲艺、美术与书法、设计等历史、理论和评论研究'],['1352','音乐'],['1353','舞蹈'],['1354','戏剧与影视'],['1355','戏曲与曲艺'],['1356','美术与书法'],['1357','设计']]},
+ {cat:'14',name:'交叉学科',items:[
+  ['1401','集成电路科学与工程','可授理学、工学学位'],['1402','国家安全学','可授法学、工学、管理学、军事学学位'],['1403','设计学','可授工学、艺术学学位'],['1404','遥感科学与技术','可授理学、工学学位'],['1405','智能科学与技术','可授理学、工学学位'],['1406','纳米科学与工程','可授理学、工学学位'],['1407','区域国别学','可授经济学、法学、文学、历史学学位'],['1451','文物'],['1452','密码','仅可授硕士专业学位']]}
+];
+
+function catalogKind(code){ return '56'.includes(code[2])?'专硕':'学硕'; }
+
+function renderCatalog(){
+  const list=document.getElementById('catalogList');
+  if(!list) return;
+  const q=(document.getElementById('catalogSearch')?.value||'').trim().toLowerCase();
+  const cf=document.getElementById('catalogCatFilter')?.value||'';
+  const sel=document.getElementById('catalogCatFilter');
+  if(sel && sel.options && sel.options.length<=1){
+    sel.innerHTML='<option value="">全部门类</option>'+CATALOG.map(g=>`<option value="${g.cat}">${g.cat} ${esc(g.name)}</option>`).join('');
+    if(cf) sel.value=cf;
+  }
+  const selfHit=it=>{
+    const hay=(it[0]+' '+it[1]+' '+(it[2]||'')).toLowerCase();
+    return !q||hay.includes(q);
+  };
+  const fieldHit=f=>{
+    const hay=(f[0]+' '+f[1]+' '+(f[2]||'')).toLowerCase();
+    return !q||hay.includes(q);
+  };
+  const groups=CATALOG.filter(g=>!cf||g.cat===cf).map(g=>{
+    const items=g.items.map(it=>{
+      const fields=(it[3]||[]).filter(fieldHit);
+      const keep=selfHit(it)||fields.length>0;
+      return keep?{it,fields}:null;
+    }).filter(Boolean);
+    if(!items.length) return '';
+    const rows=items.map(({it,fields})=>{
+      const kind=catalogKind(it[0]);
+      const fieldHtml=fields.length?`<div class="cat-fields">${fields.map(f=>`<div class="cat-field-row"><span class="cat-code">${esc(f[0])}</span><span class="cat-name">${esc(f[1])}</span>${f[2]?`<span class="cat-note">${esc(f[2])}</span>`:''}</div>`).join('')}</div>`:'';
+      return `<div class="cat-row">
+        <span class="cat-code">${esc(it[0])}</span>
+        <span class="cat-name">${esc(it[1])}</span>
+        <span class="tag ${kind==='专硕'?'res-type-大纲':'res-type-网课'}">${kind}</span>
+        ${it[2]?`<span class="cat-note">${esc(it[2])}</span>`:''}
+        ${fieldHtml}
+      </div>`;
+    }).join('');
+    return `<div class="group-title">${esc(g.cat)} ${esc(g.name)}（${items.length}）</div><div class="cat-group">${rows}</div>`;
+  }).join('');
+  list.innerHTML=groups||'<div class="empty">未匹配到相关专业代码，换个关键词试试（如 0854、集成电路、通信）。</div>';
+}
+
 function renderGlossary(){
   const list=document.getElementById('glossaryList');
   const ans=document.getElementById('glossaryAnswer');
@@ -4603,6 +4706,7 @@ function renderAll(){
   renderEvents();
   renderInfo();
   renderSchools();
+  renderCatalog();
   renderProfile();
   renderFocusStats();
   renderStats();
