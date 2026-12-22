@@ -416,6 +416,7 @@ td{color:#536176}
 .outline-block ul{margin:6px 0 2px 18px;padding:0;font-size:11.5px;line-height:1.7;color:#374151}
 .outline-block li{margin:2px 0}
 .resource-item .res-link:hover{filter:brightness(.95);text-decoration:none}
+.resource-item .res-link-alt{display:inline-flex;align-items:center;margin-top:6px;margin-left:8px;background:#f0f1f5;color:#697386;padding:6px 12px;border-radius:8px;font-size:11.5px;font-weight:500}
 .res-type-教材{background:#efeeff;color:var(--primary)}
 .res-type-网课{background:#e9f7f1;color:var(--green)}
 .res-type-讲义{background:#fff5e8;color:var(--orange)}
@@ -1111,6 +1112,7 @@ function normalizeData(raw){
     url:r.url||'',
     note:r.note||'',
     outline:r.outline||'',
+    altUrl:r.altUrl||'',
     tags:Array.isArray(r.tags)?r.tags
       :String(r.tags||'').split(/[,，、]/).map(s=>s.trim()).filter(Boolean),
     favorite:!!r.favorite,
@@ -2621,7 +2623,10 @@ function renderResources(){
           ${r.outline?`<details class="outline-block"><summary>大纲要点（${r.outline.split('\n').map(s=>s.trim()).filter(Boolean).length}）</summary><ul>${r.outline.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></details>`:''}
           ${tags?`<div style="margin-top:4px">${tags}</div>`:''}
           ${r.url?
-            `<a class="res-link" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">打开资料 ↗</a>`:''
+            `<a class="res-link" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${r.type==='大纲'?'打开大纲 ↗':'打开资料 ↗'}</a>`:''
+          }
+          ${r.altUrl?
+            `<a class="res-link-alt" href="${esc(safeUrl(r.altUrl))}" target="_blank" rel="noopener">官方正版出处 ↗</a>`:''
           }
         </div>
         <div class="li-ops">
@@ -2636,7 +2641,7 @@ function renderResources(){
 
 function openResource(id){
   const r=db.resources.find(x=>x.id===id)||{
-    name:'',type:'教材',subject:'专业课',url:'',note:'',outline:'',tags:[],favorite:false,courseId:''
+    name:'',type:'教材',subject:'专业课',url:'',altUrl:'',note:'',outline:'',tags:[],favorite:false,courseId:''
   };
 
   const courseOptions=db.courses.map(c=>
@@ -2675,6 +2680,10 @@ function openResource(id){
       <input id="rUrl" value="${esc(r.url)}" placeholder="https://...">
     </div>
     <div class="form-field">
+      <label>次要 / 官方出处链接（可选）</label>
+      <input id="rAltUrl" value="${esc(r.altUrl)}" placeholder="https://...">
+    </div>
+    <div class="form-field">
       <label>标签（用逗号分隔）</label>
       <input id="rTags" value="${esc((r.tags||[]).join(', '))}" placeholder="例如：高数, 错题">
     </div>
@@ -2701,6 +2710,7 @@ function openResource(id){
       subject:val('rSubject'),
       courseId:val('rCourse'),
       url:val('rUrl'),
+      altUrl:val('rAltUrl'),
       outline:val('rOutline'),
       tags,
       favorite:document.getElementById('rFav').checked,
@@ -4417,14 +4427,14 @@ const DEFAULT_RESOURCES=[
   {name:'半导体物理（电子科大 MOOC）',type:'网课',subject:'专业课',url:'https://www.icourse163.org/course/0803uestc075-1002327010',note:'电子科大 MOOC 直达课；电子科学与技术方向，以目标院校大纲为准',tags:['半导体']},
   {name:'目标院校专业课历年真题（模电·数电·信号·半导体）',type:'真题',subject:'专业课',url:'',note:'优先向目标院校研究生院/研招办或学长学姐索取官方版本；B站可按对应科目检索真题精讲',tags:['真题','目标院校']},
   {name:'专业课真题讲解（B站检索·模电/数电/信号/半导体）',type:'网课',subject:'专业课',url:BILI+'%E8%80%83%E7%A0%94%E4%B8%93%E4%B8%9A%E8%AF%BE%E7%9C%9F%E9%A2%98',note:'B站按目标院校科目检索真题精讲，配合真题卷复盘错漏',tags:['专业课','真题讲解']},
-  {name:'数学一 考试大纲要点（2027 版）',type:'大纲',subject:'数学',url:'https://mall.hep.com.cn/goods-49427.html',note:'大纲由教育部教育考试院编写、高教社出版；本站整理考点框架供对照，每年 9 月发布新版，以官方纸质/最新版为准',tags:['大纲','数学一','考点框架'],outline:'高等数学（约 60%）：函数、极限、连续；一元函数微分学；一元函数积分学；向量代数与空间解析几何；多元函数微分学；多元函数积分学（重积分、曲线与曲面积分）；无穷级数；常微分方程\n线性代数（约 20%）：行列式；矩阵；向量；线性方程组；矩阵的特征值与特征向量；二次型\n概率论与数理统计（约 20%）：随机事件与概率；随机变量及其分布；多维随机变量；随机变量数字特征；大数定律与中心极限定理；数理统计基本概念；参数估计；假设检验\n题型结构：选择、填空、解答（计算/证明），闭卷笔试'},
-  {name:'英语一 考试大纲要点（2027 版）',type:'大纲',subject:'英语',url:'https://mall.hep.com.cn/goods-49429.html',note:'统考大纲官方纸质出版；本站整理题型与考点框架，词汇量与题型以官方最新大纲为准',tags:['大纲','英语一','考点框架'],outline:'词汇：大纲约 5500 词，重点高频词、熟词僻义、固定搭配与词根词缀\n语法：长难句拆分；定语/状语/名词性从句；非谓语动词；倒装、虚拟语气、强调结构\n阅读 A（传统阅读）：四篇文章，主旨、细节、推断、词义、态度题\n阅读 B（新题型）：排序 / 七选五 / 小标题，考逻辑衔接\n翻译（英译汉）：长难句书面翻译，准确通顺\n写作：小作文（书信/通知/备忘录等应用文）；大作文（图画作文，描述+观点+论证）\n题型分值：完形 10 分、阅读 A 40 分、阅读 B 10 分、翻译 10 分、小作文 10 分、大作文 20 分'},
-  {name:'思想政治理论 考试大纲要点（2027 版）',type:'大纲',subject:'政治',url:'https://mall.hep.com.cn/goods-49439.html',note:'统考大纲官方纸质出版；本站整理板块与题型框架，当年时政与新增考点以官方最新大纲为准',tags:['大纲','政治','考点框架'],outline:'马克思主义基本原理：唯物论、辩证法、认识论、唯物史观；政治经济学；科学社会主义\n毛泽东思想和中国特色社会主义理论体系概论：毛泽东思想；中国特色社会主义理论体系\n中国近现代史纲要：旧民主主义革命；新民主主义革命；社会主义革命、建设与改革开放\n思想道德与法治：思想道德修养；法律基础\n形势与政策及当代世界经济与政治：年度国内外重大时政；当代世经世政\n题型结构：单选 16 题×1 分；多选 17 题×2 分；分析题 5 题×10 分'},
+  {name:'数学一 考试大纲要点（2027 版）',type:'大纲',subject:'数学',url:'http://www.jsxinwendao.com/uploadfile/20261111101813407001.pdf',altUrl:'https://mall.hep.com.cn/goods-49427.html',note:'主链接为机构整理版 PDF，可直接打开，仅供对照考点；官方正版为高教社纸质大纲（见官方出处），每年 9 月发布新版，以官方最新版为准',tags:['大纲','数学一','考点框架'],outline:'高等数学（约 60%）：函数、极限、连续；一元函数微分学；一元函数积分学；向量代数与空间解析几何；多元函数微分学；多元函数积分学（重积分、曲线与曲面积分）；无穷级数；常微分方程\n线性代数（约 20%）：行列式；矩阵；向量；线性方程组；矩阵的特征值与特征向量；二次型\n概率论与数理统计（约 20%）：随机事件与概率；随机变量及其分布；多维随机变量；随机变量数字特征；大数定律与中心极限定理；数理统计基本概念；参数估计；假设检验\n题型结构：单选 10×5、填空 6×5、解答 6 题（含证明），闭卷笔试'},
+  {name:'英语一 考试大纲要点（2027 版）',type:'大纲',subject:'英语',url:'https://www.eol.cn/kaoshi/ky/zx/202610/t20261014_2782181.shtml',altUrl:'https://mall.hep.com.cn/goods-49429.html',note:'暂无公开可直开的官方大纲 PDF；主链接为教育在线大纲汇总落地页，可下载机构整理版。官方正版为高教社纸质大纲（见官方出处），词汇量与题型以官方最新大纲为准',tags:['大纲','英语一','考点框架'],outline:'词汇：大纲约 5500 词，重点高频词、熟词僻义、固定搭配与词根词缀\n语法：长难句拆分；定语/状语/名词性从句；非谓语动词；倒装、虚拟语气、强调结构\n阅读 A（传统阅读）：四篇文章，主旨、细节、推断、词义、态度题\n阅读 B（新题型）：排序 / 七选五 / 小标题，考逻辑衔接\n翻译（英译汉）：长难句书面翻译，准确通顺\n写作：小作文（书信/通知/备忘录等应用文）；大作文（图画作文，描述+观点+论证）\n题型分值：完形 10 分、阅读 A 40 分、阅读 B 10 分、翻译 10 分、小作文 10 分、大作文 20 分'},
+  {name:'思想政治理论 考试大纲要点（2027 版）',type:'大纲',subject:'政治',url:'http://www.jsxinwendao.com/uploadfile/20261111101602557.pdf',altUrl:'https://mall.hep.com.cn/goods-49439.html',note:'主链接为机构整理版 PDF，可直接打开，仅供对照板块与题型；官方正版为高教社纸质大纲（见官方出处），当年时政与新增考点以官方最新大纲为准',tags:['大纲','政治','考点框架'],outline:'马克思主义基本原理：唯物论、辩证法、认识论、唯物史观；政治经济学；科学社会主义\n毛泽东思想和中国特色社会主义理论体系概论：毛泽东思想；中国特色社会主义理论体系\n中国近现代史纲要：旧民主主义革命；新民主主义革命；社会主义革命、建设与改革开放\n思想道德与法治：思想道德修养；法律基础\n形势与政策及当代世界经济与政治：年度国内外重大时政；当代世经世政\n题型结构：单选 16 题×1 分；多选 17 题×2 分；分析题 5 题×10 分'},
   {name:'电子科学与技术 专业课大纲要点（自命题·常见范围）',type:'大纲',subject:'专业课',url:'',note:'专业课为目标院校自命题，无全国统一大纲；以下为常见科目范围，务必以目标院校研招网当年公布的自命题大纲与参考书目为准',tags:['大纲','自命题','目标院校'],outline:'模拟电子技术：半导体二极管与三极管；放大电路基础；集成运放及其线性应用；反馈与稳定性；功率放大电路；直流电源\n数字电子技术：逻辑代数；组合逻辑电路；触发器；时序逻辑电路；脉冲波形产生与整形；数模/模数转换\n信号与系统：信号与系统基本概念；傅里叶变换；拉普拉斯变换；Z 变换；系统时域与变换域响应\n半导体物理：半导体晶格与载流子；杂质与缺陷；载流子输运；PN 结；金属-半导体接触；半导体表面\n注意：不同院校科目组合（模电/数电/信号/半导体/集成电路）、参考书与考查深浅不同，择校后到院校库对应页面查当年自命题大纲'}
 ];
 function ensureDefaultResources(){
   let flag='';
-  try{ flag=localStorage.getItem('electrograd_default_resources_v5')||''; }catch(_){}
+  try{ flag=localStorage.getItem('electrograd_default_resources_v6')||''; }catch(_){}
   if(flag==='1') return;
 
   // 旧版内置资料名（搜索入口/无直达链接），迁移时清除，避免残留空链接条目
@@ -4443,14 +4453,19 @@ function ensureDefaultResources(){
   DEFAULT_RESOURCES.forEach(d=>{
     const exist=byName[d.name];
     if(exist){
-      if(!exist.url && d.url) exist.url=d.url;
-      if(!exist.note && d.note) exist.note=d.note;
+      if(d.type==='大纲'){
+        // 内置大纲条目随版本强制同步链接 / 出处 / 备注 / 考点框架
+        exist.url=d.url; exist.altUrl=d.altUrl||''; exist.note=d.note; exist.outline=d.outline;
+      }else{
+        if(!exist.url && d.url) exist.url=d.url;
+        if(!exist.note && d.note) exist.note=d.note;
+      }
     }else{
       db.resources.push({id:uid(),favorite:false,courseId:'',...d});
     }
   });
   try{
-    localStorage.setItem('electrograd_default_resources_v5','1');
+    localStorage.setItem('electrograd_default_resources_v6','1');
     localStorage.setItem(KEY,JSON.stringify(db));
   }catch(_){}
 }
