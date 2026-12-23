@@ -1,0 +1,258 @@
+# ElectroGrad 信息库自动采集部署方案（Supabase Edge Functions）
+
+> 状态：**采集脚本 / 迁移 SQL / Edge Function / 前端只读对接均已落地**；云端三表尚未在 Supabase 创建，需按第 7 节在后台执行。
+> 本方案对应你选择的方向：部署到 Supabase Edge Functions；政策简章类与逐校目录/分数线/报录比两类都采（先做前者，后者作为二期）。
+> 现有约束保持不变：不重建 `workspaces` 表、不换 Supabase URL/Key、不改本地存储键与认证体系、不破坏离线使用与 Realtime。
+
+---
+
+## 1. 现状与边界（已实测）
+
+### 1.1 已验证的事实
+- **纯浏览器页面抓不到官网**：在网页内 `fetch` 研招网 / 学信网被同源策略拦截，实测返回 `TypeError: Failed to fetch`。这是浏览器安全限制，前端无法绕过。
+- **服务端直连可行**：本机 Node 内置 `https` 带 UA 头请求 `https://yz.chsi.com.cn/` 返回 200、HTML 约 88 KB；`https://www.chsi.com.cn/` 返回 200、约 42 KB。说明采集必须由后端/脚本发起，网页只做展示。
+- **现有前端凭证受限**：页面里使用的是匿名 publishable key，受 RLS 保护，只能访问当前用户自己的 `workspaces` 行；**不能新建采集表、不能写入采集数据**。
+- **本机环境**：Node v22.23.2；Supabase CLI **未安装**（需在上线阶段安装）。
+
+### 1.2 为什么双击网页不能"自动出信息库"
+自动采集需要一个**常驻运行的后端**按周期抓取、解析、入库。网页是静态文件，打开期间可交互，但关闭后没有进程在跑；浏览器又被 CORS 限制。因此必须把采集逻辑放到 Supabase Edge Function（云端定时函数）里。
+
+### 1.3 现有数据结构（前端本地，方案对齐）
+本地 `infos` 条目字段：`id, title, type, date, source, url, status, note, favorite, read, updatedAt`。
+本地 `schools` 条目字段：`id, name, region, major, research, quota, scoreLine, url, note, favorite, compare`。
+信息类别枚举：`招生简章 / 专业目录 / 考试大纲 / 报录比 / 分数线 / 复试通知 / 调剂信息 / 政策资讯 / 其他`。
+
+---
+
+## 2. 总体架构
+
+```
+官方公开页面（研招网 / 学信网 / 院校官网）
+            │  定时抓取（仅后端，不经过浏览器）
+            ▼
+Supabase Edge Function（Deno）  ── 解析 → 去重 → upsert
+            │
+            ▼
+采集表 admission_infos / admission_schools / collection_runs
+            │  匿名/登录用户只读查询（RLS）
+            ▼
+index.html 信息中心 / 择校中心（云端采集区 + 本地录入区分区展示）
+```
+
+原则：
+- **前端只读**：网页不直接爬官网，只从采集表读取；收藏、已读等交互状态仍保存在本地，不回写采集表。
+- **新增表，不动旧表**：采集结果写入全新的 `admission_*` 表；现有 `workspaces` 表、本地 localStorage 结构、账号体系、Realtime 订阅一律不变。
+- **不编造数据**：取不到的字段留空并标注"待人工核验"，绝不填充推测值或演示数据。
+
+---
+
+## 3. 数据库设计（新增表，后续用迁移 SQL 创建）
+
+> 这些表当前**尚未在 Supabase 中创建**；代码实施阶段通过 SQL 迁移文件落地。现有 `workspaces` 表不做任何改动。
+
+### 3.1 `admission_infos`（对应前端"考研信息"）
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | text PK | 采集主键，由 `来源URL + 类别` 哈希生成，保证稳定去重 |
+| `title` | text | 标题 |
+| `type` | text | 对齐前端类别枚举（招生简章/专业目录/考试大纲/报录比/分数线/复试通知/调剂信息/政策资讯/其他） |
+| `publish_date` | date | 原文发布日期；取不到为空 |
+| `source` | text | 来源站点名称（如"研招网""XX大学研究生院"） |
+| `url` | text unique | 原文链接，唯一约束用于去重 |
+| `status` | text | `待核验 / 已核验 / 第三方信息 / 待更新` |
+| `note` | text | 摘要或备注 |
+| `source_site` | text | 一级来源域名，便于排查 |
+| `fetched_at` | timestamptz | 本次采集入库时间 |
+| `content_hash` | text | 页面内容哈希，用于判断是否有更新 |
+
+索引：`type`、`publish_date`、`url`（唯一）。
+
+### 3.2 `admission_schools`（对应前端"择校中心"）
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | text PK | 采集主键（院校名+专业方向哈希） |
+| `name` | text | 院校名称 |
+| `region` | text | 地区 |
+| `major` | text | 专业方向 |
+| `research` | text | 研究方向 |
+| `quota` | text | 招生人数（口径以官网为准，取不到留空） |
+| `score_line` | text | 近年复试线（取不到留空） |
+| `url` | text | 官方招生链接 |
+| `note` | text | 备注 / 待核验说明 |
+| `source_site` | text | 来源域名 |
+| `exam_subjects` | text | 专业课科目（如：信号与系统、模电数电；取不到留空） |
+| `data_year` | text | 该条数据对应年份 / 采集口径年份 |
+| `fetched_at` | timestamptz | 采集时间 |
+
+索引：`name`、`region`。
+
+### 3.3 `collection_runs`（采集批次记录，便于排查与重跑）
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `run_id` | uuid PK | 批次号 |
+| `started_at` | timestamptz | 开始时间 |
+| `finished_at` | timestamptz | 结束时间 |
+| `source` | text | 本次采集来源/栏目 |
+| `item_count` | int | 入库条目数 |
+| `status` | text | `success / partial / failed` |
+| `error` | text | 失败原因摘要 |
+
+### 3.4 RLS 权限策略
+- 匿名 / 已登录用户：对 `admission_infos`、`admission_schools` **仅 SELECT**。
+- 写入：仅由 Edge Function 使用 `service_role` 凭证完成（服务端密钥，绝不写进前端 HTML）。
+- 不开放匿名写入采集表；采集表不纳入现有 `workspaces` 的按账号同步逻辑。
+
+---
+
+## 4. Edge Function 设计（后续实现）
+
+### 4.1 目录结构（已落地的实际文件）
+```
+ElectroGrad/
+  index.html
+  vendor/
+  collect/
+    COLLECTION_PLAN.md                 ← 本方案
+    collect.mjs                        ← 本地 Node 采集脚本（可手动跑 / 挂计划任务）
+    collected_infos.json                ← 脚本产出：信息条目
+    collected_schools.json              ← 脚本产出：院校候选
+    ElectroGrad采集数据_<日期>.json      ← 前端可直接「导入采集数据」的备份格式
+    migrations/
+      0001_admission_tables.sql         ← 三张采集表 + 只读 RLS
+      0002_school_fields_and_cron.sql   ← 院校科目/年份字段 + 可选 pg_cron 调度
+    supabase/functions/
+      collect-admission/index.ts        ← Edge Function：鉴权、栏目+国家线抓取、哈希去重、派生院校、入库
+```
+
+### 4.2 运行流程
+1. 定时触发（或手动调用）。
+2. 按来源列表发起 `fetch`，带浏览器 UA，控制单次请求间隔，遵守 `robots.txt`。
+3. 解析 HTML，抽取标题 / 链接 / 日期 / 栏目类别；二级页面再抽招生人数、分数线等。
+4. 内容哈希比对：无变化则跳过；有变化则更新 `fetched_at` 与摘要。
+5. 写入 `collection_runs` 记录批次结果；出错只记日志，不中断其他来源。
+6. 前端登录后只读拉取，按 `type`/`region`/关键词过滤。
+
+### 4.3 采集源分层（稳定性不同，分两期落地）
+
+**一期（较稳定，优先做）——研招网公开栏目静态列表**
+- 政策资讯：`/kyzx/zcdh/`、`/kyzx/jybzc/`
+- 招生简章：`/kyzx/zsjz/`
+- 网报公告：`/sswbgg/`
+- 复试调剂：`/yztj/`
+- 可稳定抽取：标题、原文链接、发布日期、栏目类别、来源站点。
+
+**二期（受限，作为增强）——逐校目录 / 分数线 / 报录比**
+- 院校库 `/sch/`、硕士目录 `/zsml/`、各校研究生院 / 学院官网。
+- 现实限制：大量内容为前端动态加载，或需会话/登录；各校页面结构差异大；部分存在反爬。
+- 落地方式：能稳定解析的字段入库；解析不到的字段留空并标"待人工核验"；**不编造招生人数、分数线、报录比**。
+
+### 4.4 调度方式
+- 优先用 Supabase 项目内置定时（pg_cron 或 Edge Function schedule）按日触发一次；招生季可加密到每日。
+- 函数须可被手动调用（`supabase functions invoke collect-admission`）用于上线验证与补跑。
+- 若 Supabase 函数配额或地域受限，可把同一套抓取/解析脚本改部署到自有服务器定时运行。
+
+---
+
+## 5. 上线前需要准备的凭证与环境
+
+| 项 | 位置 / 获取方式 | 用途 |
+|---|---|---|
+| Supabase service_role key | Supabase 后台 → Settings → API → `service_role` key | Edge Function 写入采集表；**属敏感凭证，只存在于后端与部署环境，绝不写进 `index.html`** |
+| Supabase CLI | 本机安装（`npm i -g supabase` 或 scoop）后 `supabase login` | 登录项目、部署函数、执行迁移 |
+| 项目关联 | `supabase link --project-ref lwnbkndxgduitkxnscqx` | 把本地函数与云端项目绑定 |
+| 项目引用 | 现有 URL 前缀 `lwnbkndxgduitkxnscqx`（保持不变） | — |
+
+> 说明：现有匿名 publishable key 继续用于前端登录与 `workspaces` 同步，不替换、不下发 service_role 到网页。
+
+---
+
+## 6. 前端对接（编码阶段，后续改动 `index.html`）
+
+在现有"信息中心 / 择校中心"内做分区，不重设计：
+1. **云端采集区**：从 `admission_infos` / `admission_schools` 只读拉取，展示标题、类别、来源、发布/抓取时间、核验状态、原文链接。
+2. **我的录入区**：保留现有本地手动录入条目，与云端条目分开列示，避免混淆。
+3. 收藏、已读、对比等交互只写本地状态，不同步到采集表。
+4. 兜底：未登录、采集表不存在、查询失败或断网时，安静回退到本地录入，不弹错、不阻塞现有功能。
+5. 现有搜索、分类、收藏、已读筛选在两个分区上保持一致。
+
+---
+
+## 7. 上线步骤（可照做）
+
+### 7.1 本地闭环（无需 Supabase 授权，现在就能用）
+1. 在 `collect/` 目录打开终端，运行 `node collect.mjs`。
+2. 脚本抓取研招网简章 / 政策 / 复试调剂栏目，生成 `collected_infos.json`、`collected_schools.json` 与 `ElectroGrad采集数据_<日期>.json`。
+3. 浏览器打开 `index.html` → 数据备份与恢复 →「导入采集数据（合并）」，选择生成的采集 JSON；信息与院校候选并入，不覆盖现有记录。
+4. 想定期更新：在本机 Windows 计划任务里定时运行 `node collect.mjs`，再手动导入（本机关机期间不采集）。
+
+### 7.2 云端自动采集（需要 Supabase 项目管理员授权）
+**路径 A：后台手动执行 SQL（最简单，无需装 CLI）**
+1. 登录 Supabase 后台 → SQL Editor → 新建查询，依次执行 `migrations/0001_admission_tables.sql`、`migrations/0002_school_fields_and_cron.sql`：创建三张采集表、只读 RLS，并补院校科目/年份字段。
+2. 记录项目的 `service_role` 密钥：Settings → API → `service_role`（仅后端使用，不写进网页、不发到聊天窗口）。
+
+**路径 B：CLI 部署 Edge Function（定时自动采集）**
+1. 安装 Supabase CLI（`npm i -g supabase`），登录：`supabase login`。
+2. 关联项目：`supabase link --project-ref lwnbkndxgduitkxnscqx`。
+3. 部署函数：`supabase functions deploy collect-admission`（函数目录在 `collect/supabase/functions/collect-admission/`）。
+4. 在后台为函数配置环境变量（Edge Functions → 函数名 → Secrets / Environment Variables）：
+   - `SUPABASE_URL`：项目地址；
+   - `SUPABASE_SERVICE_ROLE_KEY`：service_role 密钥；
+   - `MANAGEMENT_SECRET`：建议配置一串随机密钥；配置后调用方必须在请求头带 `x-management-secret`，函数才会执行。**不要把该密钥写进前端 HTML。**
+5. 配置定时调度：
+   - 方式一（pg_cron + pg_net，见 `0002` 文件底部注释）：开启两个扩展后，把注释里的 SQL 替换函数地址与密钥后执行；
+   - 方式二：Supabase 后台的 Edge Function 定时触发器；
+   - 方式三：本地 Windows 计划任务定时跑 `node collect.mjs`（口径与函数一致，但本机关机期间不采集）。
+6. 先手动 `supabase functions invoke collect-admission`（或带 `x-management-secret` 请求函数地址）验证一次，再看 `collection_runs` 与两张采集表。
+
+### 7.3 验证
+1. 手动触发一次函数，查 `collection_runs` 批次状态与 `admission_infos` / `admission_schools` 入库条数。
+2. 浏览器登录账号，信息中心 / 择校中心出现「采集信息 / 采集候选」分区；未登录或表不存在时回退本地，不报错。
+3. 回归：登录注册、云端工作区同步、Realtime、离线可用、本地增删改、JSON 导入导出、账号切换均不受影响。
+
+### 7.4 二期（逐校目录 / 分数线 / 报录比）
+研招网院校库、专业目录为前端动态加载，列表无公开静态接口；逐校复试线 / 报录比分散在各校官网。需先锁定目标院校名单，再为定向官网写解析规则；能取到的字段入库，取不到留空标「待核验」，不编造。
+
+---
+
+## 8. 风险、限制与合规
+
+- **页面改版会导致解析失效**：官网栏目结构随时调整，选择器需要维护；批次记录用于发现解析为空或报错。
+- **动态加载 / 反爬 / 登录墙**：服务端 fetch 同样可能拿不到部分内容；取不到就留空标注，不补假数据。
+- **口径差异**：招生人数、分数线、报录比各校统计口径不同，采集结果仅作线索，关键决策需以官网原文和人工复核为准。
+- **抓取频率**：控制请求间隔、不并发轰炸公开站点，遵守 `robots.txt` 与网站服务条款。
+- **成本**：本方案不引入付费第三方 API；运行成本取决于 Supabase 函数与数据库配额。若配额不足，再评估自有服务器脚本。
+- **数据安全**：采集表与个人 `workspaces` 隔离；前端不持有写入凭证。
+
+---
+
+## 9. 明确不做的事
+
+- 不用假数据、示例数据填充统计图表或信息库。
+- 不重建、不清空、不覆盖现有 Supabase `workspaces` 表与本地存储。
+- 不更换 Supabase URL、匿名 key、存储键和现有账号体系。
+- 不重写现有网站风格；新增内容沿用现有版式。
+- 不把 service_role 等后端密钥下发到前端页面。
+
+---
+
+## 10. 当前落地状态分类
+
+### 10.1 已完成（本机代码与脚本）
+- 本地采集脚本 `collect.mjs`：研招网简章 / 政策 / 复试调剂栏目 + 国家线（参考）解析、去重、派生院校候选、产出可导入 JSON。
+- 迁移 SQL：三表 DDL + 只读 RLS（0001）；院校科目/年份字段 + 可选 pg_cron 调度（0002）。
+- Edge Function：调用方鉴权、栏目 + 国家线抓取、`content_hash` 变更比对（新增/更新/跳过）、限速、错误隔离、批次记录、院校派生。
+- 前端：信息中心 / 择校中心从 `admission_infos` / `admission_schools` 只读拉取，空表 / 表不存在 / 无权限 / 断网时安静回退本地；收藏、已读、对比等交互只写本地。
+
+### 10.2 需要你在 Supabase 后台操作（本机无法代办）
+1. 执行 0001、0002 两段 SQL，创建采集表并补字段。
+2. 部署函数（或由我在本机用 CLI 协助，但需要你先 `supabase login`）。
+3. 在函数环境变量填入 `SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`、`MANAGEMENT_SECRET`。
+4. 选择定时调度方式（pg_cron / 后台触发器 / 本地计划任务）。
+5. service_role 与 MANAGEMENT_SECRET 都只存在后端，**不要贴进聊天窗口或前端 HTML**。
+
+### 10.3 受外部网站限制、暂无法自动取得
+- 逐校专业目录、统考名额、复试线、报录比：研招网院校库 / 硕士目录为前端动态加载，部分页面需登录或有反爬；各校官网结构差异大。
+- 这些字段在库里留空并标「待核验」，不编造；二期先锁定目标院校名单，再为定向官网写解析规则，关键数据以官方公示与人工复核为准。

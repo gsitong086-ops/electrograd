@@ -178,6 +178,7 @@ td{color:#536176}
 .tag.blue{background:#efeeff;color:var(--primary)}
 .tag.green{background:#e9f7f1;color:var(--green)}
 .tag.orange{background:#fff5e8;color:var(--orange)}
+.tag.purple{background:#f1edfb;color:#7c3aed}
 .tag.gray{background:#f0f1f5;color:#697386}
 .group-title{margin:14px 0 8px;font-size:13px;font-weight:600;color:var(--text);border-left:3px solid var(--primary);padding-left:8px}
 .empty{text-align:center;padding:9px 10px;color:#a1a7b2;font-size:12px}
@@ -926,7 +927,14 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
 <section class="page" id="page-catalog">
   <div class="section-head"><h3>专业目录 · 学科专业代码</h3></div>
   <div class="info-box compact">
-    依据教育部《研究生教育学科专业目录（2022 年）》整理。代码前两位为学科门类，中间两位为一级学科 / 专业学位类别；代码第三位从「5」起为专业学位（专硕）。0854 电子信息下的 6 位领域代码见对应条目展开。学硕招生目录常见四位学科代码后加 00（如 081000）表示按一级学科招生；部分专硕以 085400 按类别不分领域招生，下设研究方向。各校实际招生专业与代码以研招网硕士目录及目标院校当年招生目录为准。
+    依据教育部《研究生教育学科专业目录（2022 年）》整理。代码前两位为学科门类，中间两位为一级学科 / 专业学位类别；代码第三位从「5」起为专业学位（专硕）。学硕常见四位学科代码后加 00（如 081000）表示按一级学科招生。
+  </div>
+  <div class="info-box compact" style="margin-top:10px">
+    <b>0854 电子信息：085400 与 085401–085412 的报考区别</b><br>
+    · <b>0854</b>：电子信息专业学位类别（专硕大类），本身不是具体报考方向。<br>
+    · <b>085400 电子信息</b>：部分院校按「类别」招生、不分具体领域，目录代码写 085400，下挂研究方向；报名时选这个代码，初试科目、复试与培养归属由所报研究方向决定，名额 / 分数线可能按类别统一公布。<br>
+    · <b>085401–085412</b>：正式领域代码，直接对应具体方向（如 085401 新一代电子信息技术、085402 通信工程、085403 集成电路工程、085408 光电信息工程、085410 人工智能等）；名额 / 复试线可能按领域分别公布。<br>
+    · 报名前务必核对目标院校当年硕士目录：同一学校不同学院可能分别用 085400 或具体领域代码招生，代码、研究方向、初试科目与复试线以官方目录为准。
   </div>
   <div class="filter-bar">
     <input id="catalogSearch" placeholder="搜代码 / 名称：如 085403、集成电路、电子科学与技术..." oninput="renderCatalog()">
@@ -1188,6 +1196,8 @@ function normalizeData(raw){
     quota:s.quota||'',
     scoreLine:s.scoreLine||'',
     segments:Array.isArray(s.segments)?s.segments:[],
+    examSubjects:s.examSubjects||'',
+    dataYear:s.dataYear||'',
     url:s.url||'',
     note:s.note||'',
     source_site:s.source_site||'',
@@ -1749,7 +1759,7 @@ async function loadCloudCollection(){
   try{
     const {data:schools,error:schoolErr}=await supabaseClient
       .from('admission_schools')
-      .select('id,name,region,major,research,quota,score_line,url,note,source_site,fetched_at')
+      .select('id,name,region,major,research,quota,score_line,exam_subjects,data_year,url,note,source_site,fetched_at')
       .order('name',{ascending:true})
       .limit(500);
 
@@ -1765,6 +1775,8 @@ async function loadCloudCollection(){
           research:c.research||'',
           quota:c.quota||'',
           scoreLine:c.score_line||'',
+          examSubjects:c.exam_subjects||'',
+          dataYear:c.data_year||'',
           url:c.url||'',
           note:c.note||'',
           source_site:c.source_site||'',
@@ -2140,6 +2152,16 @@ function tierTags(x){
   return html;
 }
 
+// 电子科学与技术 / 集成电路 / 通信 / 光电相关重点院校（仅作方向线索，分数名额以官方公示为准）
+const ELEC_KEY=['电子科技大学','西安电子科技大学','北京邮电大学','南京邮电大学','重庆邮电大学','杭州电子科技大学','桂林电子科技大学','西安邮电大学','成都信息工程大学','深圳大学','南方科技大学','中国科学院大学','清华大学','北京大学','北京理工大学','北京航空航天大学','东南大学','南京理工大学','南京航空航天大学','上海交通大学','复旦大学','浙江大学','杭州电子科技大学','南京大学','中国科学技术大学','华中科技大学','武汉大学','武汉理工大学','西安交通大学','西北工业大学','天津大学','大连理工大学','哈尔滨工业大学','哈尔滨工程大学','中山大学','华南理工大学','厦门大学','四川大学','重庆大学','吉林大学','长春理工大学','合肥工业大学','安徽大学','福州大学','南昌大学','郑州大学','山东大学','中北大学','上海大学','苏州大学','暨南大学','南开大学'];
+function isElecSchool(name){
+  const n=String(name||'').trim();
+  return !!n && ELEC_KEY.some(k=>n.includes(k));
+}
+function elecTag(name){
+  return isElecSchool(name)?'<span class="tag purple" style="margin-left:6px">电子类</span>':'';
+}
+
 function formatDuration(seconds){
   const s=Math.max(0,Math.floor(seconds||0));
   const h=Math.floor(s/3600);
@@ -2186,7 +2208,7 @@ function go(name){
 
   document.getElementById('pageTitle').textContent=pageNames[name]||'';
   try{ if(typeof history!=='undefined') history.replaceState(null,'','#'+name); }catch(e){}
-  if(name==='information')renderInfos();
+  if(name==='information')renderInfo();
   if(name==='glossary')renderGlossary();
   if(name==='catalog')renderCatalog();
   if(name==='schools')renderSchools();
@@ -4028,7 +4050,7 @@ function renderSchools(){
     return '普通';
   };
   const matches=x=>{
-    const hay=((x.name||'')+' '+(x.region||'')+' '+(x.college||'')+' '+(x.code||'')+' '+(x.degree||'')+' '+(x.major||'')+' '+(x.research||'')+' '+(x.note||'')).toLowerCase();
+    const hay=((x.name||'')+' '+(x.region||'')+' '+(x.college||'')+' '+(x.code||'')+' '+(x.degree||'')+' '+(x.major||'')+' '+(x.research||'')+' '+(x.examSubjects||'')+' '+(x.dataYear||'')+' '+(x.note||'')).toLowerCase();
     return hay.includes(q)&&
       (!f||x.region===f)&&
       (!tf||tierOf(x)===tf)&&
@@ -4051,7 +4073,7 @@ function renderSchools(){
       <div class="sc-head">
         <button class="star ${x.favorite?'on':''}" onclick="toggleSchoolFav('${x.id}')">${x.favorite?'★':'☆'}</button>
         <button class="sc-name" onclick="openSchoolDetail('${x.id}')"><b>${esc(x.name)}</b></button>
-        <span class="sc-tags">${tierTags(x)}${x.origin==='collected'?'<span class="tag gray">采集</span>':''}</span>
+        <span class="sc-tags">${tierTags(x)}${elecTag(x.name)}${x.origin==='collected'?'<span class="tag gray">采集</span>':''}</span>
         <span class="sc-ops">
           <label class="sc-compare"><input type="checkbox" ${x.compare?'checked':''} onchange="toggleSchoolCompare('${x.id}')">对比</label>
           <button class="btn gray icon" title="编辑" onclick="openSchool('${x.id}')">✎</button>
@@ -4062,7 +4084,7 @@ function renderSchools(){
         ${x.college?esc(x.college)+' · ':''}${x.code?esc(x.code)+' / ':''}${esc(x.major||'专业方向待核验')}${x.degree?' · '+esc(x.degree):''}
       </div>
       <div class="sc-meta">
-        ${meta('地区',x.region)}${meta('研究方向',x.research)}${meta('统考名额',x.quota)}${meta('复试线',x.scoreLine)}
+        ${meta('地区',x.region)}${meta('研究方向',x.research)}${meta('专业课',x.examSubjects)}${meta('统考名额',x.quota)}${meta('复试线',x.scoreLine)}
       </div>
       ${segTable(x)}
       <div class="school-links">${x.url?`<a href="${esc(safeUrl(normalizeSchoolUrl(x.url)))}" target="_blank" rel="noopener">院校页 ↗</a>`:''}<a href="${esc(safeUrl(schoolMajorUrl(x.url)))}" target="_blank" rel="noopener">专业目录 ↗</a></div>
@@ -4093,7 +4115,7 @@ function renderSchoolCompare(){
   if(!chosen.length){ box.innerHTML=''; return; }
 
   const rows=[
-    ['院校','name'],['地区','region'],['专业方向','major'],['研究方向','research'],
+    ['院校','name'],['地区','region'],['专业方向','major'],['研究方向','research'],['专业课科目','examSubjects'],
     ['招生人数','quota'],['分数线','scoreLine'],['备注','note']
   ];
 
@@ -4129,10 +4151,10 @@ function openSchoolDetail(id){
   const segHtml=(x.segments&&x.segments.length)
     ? `<table class="seg-table"><thead><tr><th>分数段</th><th>进复试</th><th>录取</th><th>录取率</th></tr></thead><tbody>${segRows}</tbody></table>`
     : '<div class="empty">暂无分段录取数据。可点「编辑」手动录入；历年分段以研招网及目标院校官方公示为准。</div>';
-  const info=[['地区',x.region],['研究方向',x.research],['统考名额',x.quota],['近年复试线',x.scoreLine],['备注',x.note]];
+  const info=[['地区',x.region],['研究方向',x.research],['专业课科目',x.examSubjects],['统考名额',x.quota],['近年复试线',x.scoreLine],['数据年份',x.dataYear],['备注',x.note]];
   modal('院校详情',`
     <div class="sd-head">
-      <div class="sd-title"><b>${esc(x.name)}</b>${tierTags(x)}</div>
+      <div class="sd-title"><b>${esc(x.name)}</b>${tierTags(x)}${elecTag(x.name)}</div>
       <div class="sd-sub">${x.college?esc(x.college)+' · ':''}${x.code?esc(x.code)+' / ':''}${esc(x.major||'专业方向待核验')}${x.degree?' · '+esc(x.degree):''}</div>
     </div>
     <div class="sd-grid">
@@ -4150,7 +4172,7 @@ function openSchoolDetail(id){
 
 function openSchool(id){
   const x=db.schools.find(a=>a.id===id)||{
-    name:'',region:'',college:'',code:'',degree:'',major:'',research:'',quota:'',scoreLine:'',segments:[],note:'',url:'',
+    name:'',region:'',college:'',code:'',degree:'',major:'',research:'',quota:'',scoreLine:'',segments:[],examSubjects:'',dataYear:'',note:'',url:'',
     favorite:false,compare:false
   };
 
@@ -4192,6 +4214,10 @@ function openSchool(id){
       <input id="sResearch" value="${esc(x.research)}" placeholder="例如：数字集成电路设计、嵌入式系统">
     </div>
     <div class="form-field">
+      <label>专业课科目</label>
+      <input id="sExamSubjects" value="${esc(x.examSubjects)}" placeholder="如：信号与系统、模电数电、半导体物理（未核实留空）">
+    </div>
+    <div class="form-field">
       <label>复试录取分数段（可选，按官方公示录入）</label>
       <div id="sSegRows"></div>
       <button type="button" class="btn gray small" onclick="addSegRow()">＋ 添加分数段</button>
@@ -4204,6 +4230,12 @@ function openSchool(id){
       <div class="form-field">
         <label>分数线（近年复试线）</label>
         <input id="sScoreLine" value="${esc(x.scoreLine)}" placeholder="未核实请留空">
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-field">
+        <label>数据年份 / 口径</label>
+        <input id="sDataYear" value="${esc(x.dataYear)}" placeholder="如：2027 / 2026 参考">
       </div>
     </div>
     <div class="form-field">
@@ -4237,6 +4269,8 @@ function openSchool(id){
       quota:val('sQuota'),
       scoreLine:val('sScoreLine'),
       segments:collectSegRows(),
+      examSubjects:val('sExamSubjects'),
+      dataYear:val('sDataYear'),
       url:val('sUrl'),
       note:val('sNote'),
       favorite:document.getElementById('sFav').checked,
@@ -4477,6 +4511,8 @@ function normalizeSchoolEntry(raw){
     quota:raw.quota||'',
     scoreLine:raw.scoreLine||'',
     segments:Array.isArray(raw.segments)?raw.segments:[],
+    examSubjects:raw.examSubjects||raw.exam_subjects||'',
+    dataYear:raw.dataYear||raw.data_year||'',
     url:raw.url||'',
     note:raw.note||'',
     source_site:raw.source_site||'',
