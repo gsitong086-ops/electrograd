@@ -600,9 +600,9 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
     </div>
     <div class="welcome-right">
       <div class="countdown">
-        <strong id="homeCountdown">--</strong>
-        <span>距初试（天）</span>
-        <button class="countdown-edit" onclick="openExamDateModal()">设置日期</button>
+        <strong id="homeCountdown">—</strong>
+        <span id="homeCountdownLabel">初试日期待官方公布</span>
+        <button class="countdown-edit" onclick="openExamDateModal()">设置官方日期</button>
       </div>
       <div class="mini-cal">
         <div class="mini-cal-head">
@@ -654,6 +654,23 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
     </div>
   </div>
 
+  <div class="split">
+    <div class="card">
+      <div class="section-head">
+        <h3>近期考试节点</h3>
+        <button class="btn light small" onclick="go('calendar')">完整日历</button>
+      </div>
+      <div id="homeMilestones"></div>
+    </div>
+    <div class="card">
+      <div class="section-head">
+        <h3>待处理考研信息</h3>
+        <button class="btn light small" onclick="go('information')">信息中心</button>
+      </div>
+      <div id="homeInfos"></div>
+    </div>
+  </div>
+
   <div class="section-head"><h3>快速入口</h3></div>
   <div class="grid">
     <div class="card"><button class="btn" onclick="go('focus')">开始专注学习</button></div>
@@ -683,6 +700,11 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
     <select id="taskPriorityFilter" onchange="renderTasks()">
       <option value="">全部优先级</option>
       <option>紧急</option><option>高</option><option>中</option><option>低</option>
+    </select>
+    <select id="taskSort" onchange="renderTasks()">
+      <option value="date">按截止日期</option>
+      <option value="priority">按优先级</option>
+      <option value="title">按标题</option>
     </select>
   </div>
   <div class="card"><div id="taskList"></div></div>
@@ -756,8 +778,8 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
   <div class="section-head"><h3>初试倒计时设置</h3></div>
   <div class="card">
     <div class="row" style="justify-content:space-between;align-items:center">
-      <span id="examDateLabel" class="task-meta">未设置初试日期</span>
-      <button class="btn" onclick="openExamDateModal()">选择初试日期</button>
+      <span id="examDateLabel" class="task-meta">初试日期待官方公布（预计 2027 年 12 月）</span>
+      <button class="btn" onclick="openExamDateModal()">选择官方初试日期</button>
     </div>
   </div>
 </section>
@@ -961,6 +983,10 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
       <option value="">全部层次</option>
       <option value="985">985</option><option value="211">211</option><option value="普通">普通院校</option>
     </select>
+    <select id="schoolPlanFilter" onchange="renderSchools()">
+      <option value="">全部定位</option>
+      <option value="冲刺">冲刺</option><option value="稳妥">稳妥</option><option value="保底">保底</option>
+    </select>
     <button class="btn gray small" id="schoolFavOnly" onclick="toggleSchoolFavOnly()">只看收藏</button>
   </div>
   <div class="card table-wrap" id="schoolList"></div>
@@ -972,12 +998,13 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
   <div class="section-head"><h3>我的择校画像</h3></div>
   <div class="card">
     <div class="form-grid">
-      <div class="form-field"><label>初试年份</label><input id="profileYear" value="2028"></div>
+      <div class="form-field"><label>入学年份（届别）</label><input id="profileYear" value="2028"></div>
       <div class="form-field"><label>本科专业</label><input id="profileMajor" value="电子科学与技术"></div>
       <div class="form-field"><label>本科背景</label><input id="profileSchool" value="双非本科"></div>
       <div class="form-field"><label>目标专业</label><input id="profileTarget" placeholder="例如：电子科学与技术"></div>
       <div class="form-field full"><label>择校考虑因素</label><textarea id="profileNotes" rows="4" placeholder="地区、学校层次、专业实力、就业、考试难度等"></textarea></div>
     </div>
+    <p class="task-meta" style="margin:8px 0 0">当前为 28 届（2028 级入学）备考；初试预计 2027 年 12 月，具体日期待官方公布。</p>
     <div class="row" style="gap:10px">
       <button class="btn" onclick="saveProfile()">保存择校画像</button>
       <button class="btn gray" onclick="resetProfile()">重置画像</button>
@@ -1198,6 +1225,7 @@ function normalizeData(raw){
     segments:Array.isArray(s.segments)?s.segments:[],
     examSubjects:s.examSubjects||'',
     dataYear:s.dataYear||'',
+    tier:s.tier||'',
     url:s.url||'',
     note:s.note||'',
     source_site:s.source_site||'',
@@ -1205,6 +1233,8 @@ function normalizeData(raw){
     compare:!!s.compare,
     origin:(s.origin==='collected')?'collected':'manual'
   }));
+
+  data.trashed=Array.isArray(data.trashed)?data.trashed:[];
 
   data.focusSessions=Array.isArray(data.focusSessions)?data.focusSessions.map(s=>({
     id:s.id||uid(),
@@ -1218,6 +1248,9 @@ function normalizeData(raw){
     date:s.date||today(),
     durationSeconds:Number(s.durationSeconds)||0
   })):[];
+
+  // 旧版本曾把预计初试日 2027-12-18 当作确定日期灌入；官方未公布，统一回退为待公布
+  if(data.examDate==='2027-12-18') data.examDate='';
 
   data.version=VERSION;
   return data;
@@ -1759,7 +1792,7 @@ async function loadCloudCollection(){
   try{
     const {data:schools,error:schoolErr}=await supabaseClient
       .from('admission_schools')
-      .select('id,name,region,major,research,quota,score_line,exam_subjects,data_year,url,note,source_site,fetched_at')
+      .select('id,name,region,college,code,degree,major,research,quota,score_line,exam_subjects,data_year,tier_label,url,note,source_site,fetched_at')
       .order('name',{ascending:true})
       .limit(500);
 
@@ -1771,12 +1804,16 @@ async function loadCloudCollection(){
           id:c.id||uid(),
           name:c.name||'',
           region:c.region||'',
+          college:c.college||'',
+          code:c.code||'',
+          degree:c.degree||'',
           major:c.major||'',
           research:c.research||'',
           quota:c.quota||'',
           scoreLine:c.score_line||'',
           examSubjects:c.exam_subjects||'',
           dataYear:c.data_year||'',
+          tier:local?local.tier:'',
           url:c.url||'',
           note:c.note||'',
           source_site:c.source_site||'',
@@ -1791,6 +1828,10 @@ async function loadCloudCollection(){
   }catch(e){
     console.warn('云端院校候选读取失败，回退本地数据',e);
   }
+
+  // 合并结果落本地；登录态下随 workspace 同步上传，未登录仅本地留存
+  try{ localStorage.setItem(KEY,JSON.stringify(db)); }catch(_){}
+  cloudLocalDirty=true;
 }
 
 async function refreshCloudCollection(){
@@ -2094,6 +2135,14 @@ function safeUrl(url){
   }catch(e){}
   return '';
 }
+// 表单链接轻校验：留空合法；非空时不允许含空格，形如 http(s):// 或域名/网盘短链
+function validLink(v){
+  const s=String(v||'').trim();
+  if(!s) return true;
+  if(/\s/.test(s)) return false;
+  try{ const u=new URL(s); return u.protocol==='http:'||u.protocol==='https:'; }
+  catch(e){ return /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(s); }
+}
 
 // 研招网旧版 PC 院校页在手机端会被 302 跳回院校库首页（丢失 schId），
 // 统一规整为移动/桌面均可用的分校入口 tablelist?schId=
@@ -2160,6 +2209,11 @@ function isElecSchool(name){
 }
 function elecTag(name){
   return isElecSchool(name)?'<span class="tag purple" style="margin-left:6px">电子类</span>':'';
+}
+function planTag(x){
+  const t=(x&&x.tier)||'';
+  const cls={'冲刺':'orange','稳妥':'blue','保底':'green'}[t];
+  return t?`<span class="tag ${cls}" style="margin-left:6px">${esc(t)}</span>`:'';
 }
 
 function formatDuration(seconds){
@@ -2262,12 +2316,17 @@ function renderOverview(){
   const todayMinutes=getTodayFocusMinutes();
   document.getElementById('statFocus').textContent=todayMinutes;
 
-  let n=db.examDate?
-    Math.ceil((new Date(db.examDate+'T00:00:00')-
-    new Date(today()+'T00:00:00'))/86400000):null;
-
-  document.getElementById('homeCountdown').textContent=
-    n===null?'设置日期':Math.max(0,n);
+  const cdEl=document.getElementById('homeCountdown');
+  const cdLabel=document.getElementById('homeCountdownLabel');
+  if(db.examDate && /^\d{4}-\d{2}-\d{2}$/.test(db.examDate)){
+    const n=Math.max(0,Math.ceil((new Date(db.examDate+'T00:00:00')-
+      new Date(today()+'T00:00:00'))/86400000));
+    if(cdEl) cdEl.textContent=n;
+    if(cdLabel) cdLabel.textContent='距初试（天）';
+  }else{
+    if(cdEl) cdEl.textContent='—';
+    if(cdLabel) cdLabel.textContent='初试预计 2027 年 12 月，日期待官方公布';
+  }
 
   const tasks=db.tasks.filter(t=>t.date===today()&&t.status!=='done');
 
@@ -2297,6 +2356,27 @@ function renderOverview(){
     }).join(''):
     '<div class="empty">还没有课程，点击课程管理添加</div>';
 
+  const t=today();
+  const upcoming=db.events.filter(e=>e.date&&e.date>=t)
+    .sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,5);
+  document.getElementById('homeMilestones').innerHTML=upcoming.length?
+    upcoming.map(e=>`
+      <div class="task-item">
+        <div class="task-title">${esc(e.title)}</div>
+        <div class="task-meta">${fmtCN(e.date)} · ${esc(e.type||'')}${e.note?' · '+esc(e.note):''}</div>
+      </div>`).join(''):
+    '<div class="empty">近期暂无已登记节点（初试日期待官方公布）</div>';
+
+  const pending=db.infos.filter(x=>!x.read&&['待核验','待更新','第三方信息'].includes(x.status||''))
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
+  document.getElementById('homeInfos').innerHTML=pending.length?
+    pending.map(x=>`
+      <div class="task-item">
+        <div class="task-title">${esc(x.title)}</div>
+        <div class="task-meta">${fmtCN(x.date)} · ${esc(x.status)} · ${esc(sourceName(x))}</div>
+      </div>`).join(''):
+    '<div class="empty">没有待处理的考研信息</div>';
+
   const now=new Date();
   const homeCal=document.getElementById('homeCalendar');
   if(homeCal) renderMonth(now.getFullYear(), now.getMonth(), homeCal);
@@ -2324,6 +2404,7 @@ function renderTasks(){
   const q=(document.getElementById('taskSearch')?.value||'').toLowerCase();
   const f=document.getElementById('taskFilter')?.value||'';
   const pf=document.getElementById('taskPriorityFilter')?.value||'';
+  const sort=document.getElementById('taskSort')?.value||'date';
   const t=today();
 
   const items=db.tasks.filter(x=>
@@ -2332,6 +2413,13 @@ function renderTasks(){
     (!f||x.subject===f)&&
     (!pf||x.priority===pf)
   );
+
+  const prioRank={紧急:0,高:1,中:2,低:3};
+  items.sort((a,b)=>{
+    if(sort==='priority') return (prioRank[a.priority]??2)-(prioRank[b.priority]??2);
+    if(sort==='title') return (a.title||'').localeCompare(b.title||'','zh');
+    return (a.date||'9999-12-31').localeCompare(b.date||'9999-12-31');
+  });
 
   document.getElementById('taskList').innerHTML=items.length?
     items.map(x=>{
@@ -2589,6 +2677,9 @@ function openCourse(id,linkOnly=false){
     </div>
   `,()=>{
     const links=parseCourseLinks(val('cLinks'));
+    const bad=val('cLinks').split('\n').map(l=>l.trim()).filter(Boolean)
+      .map(l=>l.split('|').slice(-1)[0].trim()).filter(u=>u&&!validLink(u));
+    if(bad.length)return alert('课程链接格式不正确：'+bad[0]);
 
     if(linkOnly){
       c.links=links;
@@ -2759,6 +2850,8 @@ function openResource(id){
     </label>
   `,()=>{
     if(!val('rName'))return alert('请填写资料名称');
+    if(!validLink(val('rUrl')))return alert('资料链接格式不正确（http(s):// 或域名短链）');
+    if(!validLink(val('rAltUrl')))return alert('次要出处链接格式不正确（http(s):// 或域名短链）');
 
     const tags=val('rTags').split(/[,，、]/).map(s=>s.trim()).filter(Boolean);
 
@@ -3699,8 +3792,9 @@ function renderInfo(){
     return true;
   };
 
-  const manual=db.infos.filter(x=>x.origin!=='collected'&&matches(x));
-  const collected=db.infos.filter(x=>x.origin==='collected'&&matches(x));
+  const sortDesc=(a,b)=>(b.date||'').localeCompare(a.date||'');
+  const manual=db.infos.filter(x=>x.origin!=='collected'&&matches(x)).sort(sortDesc);
+  const collected=db.infos.filter(x=>x.origin==='collected'&&matches(x)).sort(sortDesc);
 
   const item=x=>`
     <div class="list-item">
@@ -3792,6 +3886,7 @@ function openInfo(id){
     </div>
   `,()=>{
     if(!val('iTitle'))return alert('请填写标题');
+    if(!validLink(val('iUrl')))return alert('原文链接格式不正确（http(s):// 或域名短链）');
 
     const data={
       id:x.id||uid(),
@@ -4033,6 +4128,7 @@ function renderSchools(){
   const q=(document.getElementById('schoolSearch')?.value||'').toLowerCase();
   const f=document.getElementById('schoolFilter')?.value||'';
   const tf=document.getElementById('schoolTierFilter')?.value||'';
+  const pf=document.getElementById('schoolPlanFilter')?.value||'';
 
   const regions=[...new Set(db.schools.map(x=>x.region).filter(Boolean))];
   const sel=document.getElementById('schoolFilter');
@@ -4054,6 +4150,7 @@ function renderSchools(){
     return hay.includes(q)&&
       (!f||x.region===f)&&
       (!tf||tierOf(x)===tf)&&
+      (!pf||x.tier===pf)&&
       (!schoolFavOnly||x.favorite);
   };
 
@@ -4073,7 +4170,7 @@ function renderSchools(){
       <div class="sc-head">
         <button class="star ${x.favorite?'on':''}" onclick="toggleSchoolFav('${x.id}')">${x.favorite?'★':'☆'}</button>
         <button class="sc-name" onclick="openSchoolDetail('${x.id}')"><b>${esc(x.name)}</b></button>
-        <span class="sc-tags">${tierTags(x)}${elecTag(x.name)}${x.origin==='collected'?'<span class="tag gray">采集</span>':''}</span>
+        <span class="sc-tags">${planTag(x)}${tierTags(x)}${elecTag(x.name)}${x.origin==='collected'?'<span class="tag gray">采集</span>':''}</span>
         <span class="sc-ops">
           <label class="sc-compare"><input type="checkbox" ${x.compare?'checked':''} onchange="toggleSchoolCompare('${x.id}')">对比</label>
           <button class="btn gray icon" title="编辑" onclick="openSchool('${x.id}')">✎</button>
@@ -4115,7 +4212,7 @@ function renderSchoolCompare(){
   if(!chosen.length){ box.innerHTML=''; return; }
 
   const rows=[
-    ['院校','name'],['地区','region'],['专业方向','major'],['研究方向','research'],['专业课科目','examSubjects'],
+    ['院校','name'],['定位分层','tier'],['地区','region'],['专业方向','major'],['研究方向','research'],['专业课科目','examSubjects'],
     ['招生人数','quota'],['分数线','scoreLine'],['备注','note']
   ];
 
@@ -4151,10 +4248,10 @@ function openSchoolDetail(id){
   const segHtml=(x.segments&&x.segments.length)
     ? `<table class="seg-table"><thead><tr><th>分数段</th><th>进复试</th><th>录取</th><th>录取率</th></tr></thead><tbody>${segRows}</tbody></table>`
     : '<div class="empty">暂无分段录取数据。可点「编辑」手动录入；历年分段以研招网及目标院校官方公示为准。</div>';
-  const info=[['地区',x.region],['研究方向',x.research],['专业课科目',x.examSubjects],['统考名额',x.quota],['近年复试线',x.scoreLine],['数据年份',x.dataYear],['备注',x.note]];
+  const info=[['定位分层',x.tier],['地区',x.region],['研究方向',x.research],['专业课科目',x.examSubjects],['统考名额',x.quota],['近年复试线',x.scoreLine],['数据年份',x.dataYear],['备注',x.note]];
   modal('院校详情',`
     <div class="sd-head">
-      <div class="sd-title"><b>${esc(x.name)}</b>${tierTags(x)}${elecTag(x.name)}</div>
+      <div class="sd-title"><b>${esc(x.name)}</b>${planTag(x)}${tierTags(x)}${elecTag(x.name)}</div>
       <div class="sd-sub">${x.college?esc(x.college)+' · ':''}${x.code?esc(x.code)+' / ':''}${esc(x.major||'专业方向待核验')}${x.degree?' · '+esc(x.degree):''}</div>
     </div>
     <div class="sd-grid">
@@ -4172,7 +4269,7 @@ function openSchoolDetail(id){
 
 function openSchool(id){
   const x=db.schools.find(a=>a.id===id)||{
-    name:'',region:'',college:'',code:'',degree:'',major:'',research:'',quota:'',scoreLine:'',segments:[],examSubjects:'',dataYear:'',note:'',url:'',
+    name:'',region:'',college:'',code:'',degree:'',major:'',research:'',quota:'',scoreLine:'',segments:[],examSubjects:'',dataYear:'',tier:'',note:'',url:'',
     favorite:false,compare:false
   };
 
@@ -4182,6 +4279,15 @@ function openSchool(id){
       <input id="sName" value="${esc(x.name)}">
     </div>
     <div class="form-grid">
+      <div class="form-field">
+        <label>定位分层（按自身水平判断）</label>
+        <select id="sTier">
+          <option value="">未定位</option>
+          <option ${x.tier==='冲刺'?'selected':''}>冲刺</option>
+          <option ${x.tier==='稳妥'?'selected':''}>稳妥</option>
+          <option ${x.tier==='保底'?'selected':''}>保底</option>
+        </select>
+      </div>
       <div class="form-field">
         <label>地区</label>
         <input id="sRegion" value="${esc(x.region)}">
@@ -4256,6 +4362,7 @@ function openSchool(id){
     </div>
   `,()=>{
     if(!val('sName'))return alert('请填写院校名称');
+    if(!validLink(val('sUrl')))return alert('官方招生链接格式不正确（http(s):// 或域名短链）');
 
     const data={
       id:x.id||uid(),
@@ -4271,6 +4378,7 @@ function openSchool(id){
       segments:collectSegRows(),
       examSubjects:val('sExamSubjects'),
       dataYear:val('sDataYear'),
+      tier:val('sTier'),
       url:val('sUrl'),
       note:val('sNote'),
       favorite:document.getElementById('sFav').checked,
@@ -4330,7 +4438,7 @@ function renderProfile(){
   });
 
   const examLabel=document.getElementById('examDateLabel');
-  if(examLabel) examLabel.textContent=db.examDate?('初试日期：'+fmtCN(db.examDate)):'未设置初试日期';
+  if(examLabel) examLabel.textContent=db.examDate?('初试日期：'+fmtCN(db.examDate)):'初试日期待官方公布（预计 2027 年 12 月）';
 }
 
 function saveProfile(){
@@ -4513,6 +4621,7 @@ function normalizeSchoolEntry(raw){
     segments:Array.isArray(raw.segments)?raw.segments:[],
     examSubjects:raw.examSubjects||raw.exam_subjects||'',
     dataYear:raw.dataYear||raw.data_year||'',
+    tier:raw.tier||raw.tier_label||'',
     url:raw.url||'',
     note:raw.note||'',
     source_site:raw.source_site||'',
@@ -4617,16 +4726,17 @@ const DEFAULT_RESOURCES=[
   {name:'电子科学与技术 专业课大纲要点（自命题·常见范围）',type:'大纲',subject:'专业课',url:'',note:'专业课为目标院校自命题，无全国统一大纲；以下为常见科目范围，务必以目标院校研招网当年公布的自命题大纲与参考书目为准',tags:['大纲','自命题','目标院校'],outline:'模拟电子技术：半导体二极管与三极管；放大电路基础；集成运放及其线性应用；反馈与稳定性；功率放大电路；直流电源\n数字电子技术：逻辑代数；组合逻辑电路；触发器；时序逻辑电路；脉冲波形产生与整形；数模/模数转换\n信号与系统：信号与系统基本概念；傅里叶变换；拉普拉斯变换；Z 变换；系统时域与变换域响应\n半导体物理：半导体晶格与载流子；杂质与缺陷；载流子输运；PN 结；金属-半导体接触；半导体表面\n注意：不同院校科目组合（模电/数电/信号/半导体/集成电路）、参考书与考查深浅不同，择校后到院校库对应页面查当年自命题大纲'}
 ];
 
-// 2028 届关键时间节点（初试在 2027 年 12 月）。
-// 官方日期通常于考前一年 9 月前后由教育部/研招网公布；以下按 2027 届已公布时间规律平移预测，
-// 内置节点随站点版本自动同步，官方公布后以研招网当年公告为准。
-const EXAM_DATE='2027-12-18';
+// 2028 届（2028 级入学）关键时间节点：初试在 2027 年 12 月。
+// 官方具体日期尚未公布，下列日期均为按近年规律平移的「预计」参考，仅供日历规划；
+// 预报名 / 正式报名 / 网上确认 / 准考证 / 初试 / 出分 / 国家线 / 复试 / 调剂的准确日期，
+// 以教育部、研招网及省级招办当年公告为准。官方日期公布后，在总览「设置官方日期」填入即开始精确倒计时。
+const ESTIMATED_EXAM_DATE='2027-12-18'; // 仅参考：预计 2027 年 12 月倒数第二个周末，未经官方确认
 const DEFAULT_MILESTONES=[
   {id:'ms_pre',title:'预报名（预计）',date:'2027-10-09',type:'报名事项',note:'预计 10 月上旬开放（参照近年 10/9–10/12）；预报名信息有效，正式报名无需重复填报。具体以研招网公告为准'},
   {id:'ms_sign',title:'正式报名（预计）',date:'2027-10-15',type:'报名事项',note:'预计 10 月中下旬（参照近年 10/15–10/24，每日 9:00–22:00）；填报报考单位、专业与报考点并网上缴费，逾期不再补办'},
   {id:'ms_confirm',title:'网上确认（预计）',date:'2027-11-01',type:'报名事项',note:'预计 11 月初；按报考点要求上传核验材料、照片并确认缴费，资格审核通过方为报名有效，以省级招办公告为准'},
   {id:'ms_ticket',title:'准考证打印（预计）',date:'2027-12-11',type:'考试节点',note:'预计考前约一周在研招网下载打印准考证，建议多打印几份并留存电子版，初试与复试均需使用'},
-  {id:'ms_exam',title:'初试（预计）',date:EXAM_DATE,type:'考试节点',note:'预计 12 月倒数第二个周末；第一天上午政治、下午外语，第二天业务课一、业务课二。具体日期与科目以官方公告为准'},
+  {id:'ms_exam',title:'初试（预计·日期待官方公布）',date:ESTIMATED_EXAM_DATE,type:'考试节点',note:'预计 2027 年 12 月倒数第二个周末（具体日期待官方公布）；第一天上午政治、下午外语，第二天业务课一、业务课二。确切日期与科目以官方公告为准'},
   {id:'ms_score',title:'初试成绩公布（预计）',date:'2028-02-20',type:'考试节点',note:'预计次年 2 月中下旬，各省招生考试机构与招生院校陆续公布成绩，可在研招网或院校研究生院查询'},
   {id:'ms_line',title:'国家线公布（预计）',date:'2028-03-15',type:'考试节点',note:'预计 3 月中旬，公布总分线与单科线、A/B 类（一区/二区）；过国家线是进入复试的基本门槛，院线通常更高'},
   {id:'ms_retest',title:'复试（预计）',date:'2028-03-25',type:'考试节点',note:'预计 3 月下旬至 4 月；含专业课笔试、综合面试与外语听说，部分院校加试；以目标院校复试通知为准'},
@@ -4683,7 +4793,9 @@ function ensureDefaultEvents(){
       db.events.push({id:d.id,built:true,...d});
     }
   });
-  if(!db.examDate) db.examDate=EXAM_DATE;
+  // 初试官方日期未公布：不把预计日期写入 examDate（留空=待公布）；
+  // 仅当用户在官方公告后手动填入日期，examDate 才有值并开始精确倒计时。
+  db.examDate = (db.examDate === ESTIMATED_EXAM_DATE) ? '' : (db.examDate || '');
   try{
     localStorage.setItem('electrograd_default_events_v1','1');
     localStorage.setItem(KEY,JSON.stringify(db));

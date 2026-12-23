@@ -89,9 +89,17 @@ function cleanCell(s: string): string {
 }
 
 async function getHtml(u: string): Promise<string> {
-  const r = await fetch(u, { headers: { 'User-Agent': UA } });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return await r.text();
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await fetch(u, { headers: { 'User-Agent': UA } });
+      if (r.ok) return await r.text();
+      if (i === 1) throw new Error(`HTTP ${r.status}`);
+    } catch (e) {
+      if (i === 1) throw e instanceof Error ? e : new Error(String(e));
+    }
+    await sleep(SLEEP_MS);
+  }
+  return '';
 }
 
 interface InfoRow {
@@ -308,10 +316,16 @@ Deno.serve(async (req: Request) => {
         id: hashId('school', name),
         name,
         region: '',
+        college: '',
+        code: '',
+        degree: '',
         major: '',
         research: '',
         quota: '',
         score_line: '',
+        exam_subjects: '',
+        data_year: '',
+        tier_label: '',
         url: it.url,
         note: '自动提取自招生简章，地区 / 专业 / 分数线 / 科目待核验',
         source_site: SOURCE_SITE,

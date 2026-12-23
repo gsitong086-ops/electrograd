@@ -28,13 +28,19 @@ const SECTIONS = [
   { type: '复试通知', path: '/yztj/' },
 ];
 
-function get(u) {
+function get(u, retries = 1) {
   return new Promise((resolve) => {
-    https.get(u, { headers: { 'User-Agent': UA } }, (r) => {
-      let d = '';
-      r.on('data', (c) => (d += c));
-      r.on('end', () => resolve({ status: r.statusCode, body: d }));
-    }).on('error', (e) => resolve({ error: e.message }));
+    const attempt = (n) => {
+      https.get(u, { headers: { 'User-Agent': UA } }, (r) => {
+        let d = '';
+        r.on('data', (c) => (d += c));
+        r.on('end', () => resolve({ status: r.statusCode, body: d }));
+      }).on('error', (e) => {
+        if (n > 0) attempt(n - 1);
+        else resolve({ error: e.message });
+      });
+    };
+    attempt(retries);
   });
 }
 
@@ -75,10 +81,16 @@ function deriveSchools(infos) {
       id: hashId('school', name),
       name,
       region: '',
+      college: '',
+      code: '',
+      degree: '',
       major: '',
       research: '',
       quota: '',
       scoreLine: '',
+      examSubjects: '',
+      dataYear: '',
+      tier: '',
       url: it.url,
       note: '自动提取自招生简章，地区 / 专业 / 分数线待核验',
       source_site: SOURCE_SITE,
@@ -138,10 +150,16 @@ async function collectSchools() {
           id: hashId('sch', s.schId),
           name: s.name,
           region: s.region || prov,
+          college: '',
+          code: '',
+          degree: '',
           major: '',
           research: '',
           quota: '',
           scoreLine: '',
+          examSubjects: '',
+          dataYear: '',
+          tier: '',
           url: `${BASE}/sch/schoolInfo--schId-${s.schId}.dhtml`,
           note,
           source_site: SOURCE_SITE,

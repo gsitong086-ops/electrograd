@@ -84,9 +84,13 @@ index.html 信息中心 / 择校中心（云端采集区 + 本地录入区分区
 | `source_site` | text | 来源域名 |
 | `exam_subjects` | text | 专业课科目（如：信号与系统、模电数电；取不到留空） |
 | `data_year` | text | 该条数据对应年份 / 采集口径年份 |
+| `college` | text | 所在学院（取不到留空） |
+| `code` | text | 专业代码（如 085403；取不到留空） |
+| `degree` | text | 学习方式（全日制 / 非全日制；取不到留空） |
+| `tier_label` | text | 用户个人定位（冲刺 / 稳妥 / 保底）；采集行留空，分层属本机账号数据 |
 | `fetched_at` | timestamptz | 采集时间 |
 
-索引：`name`、`region`。
+索引：`name`、`region`、`code`。
 
 ### 3.3 `collection_runs`（采集批次记录，便于排查与重跑）
 
@@ -123,6 +127,7 @@ ElectroGrad/
     migrations/
       0001_admission_tables.sql         ← 三张采集表 + 只读 RLS
       0002_school_fields_and_cron.sql   ← 院校科目/年份字段 + 可选 pg_cron 调度
+      0003_school_more_fields.sql        ← 学院/代码/学习方式/定位分层列
     supabase/functions/
       collect-admission/index.ts        ← Edge Function：鉴权、栏目+国家线抓取、哈希去重、派生院校、入库
 ```
@@ -190,7 +195,7 @@ ElectroGrad/
 
 ### 7.2 云端自动采集（需要 Supabase 项目管理员授权）
 **路径 A：后台手动执行 SQL（最简单，无需装 CLI）**
-1. 登录 Supabase 后台 → SQL Editor → 新建查询，依次执行 `migrations/0001_admission_tables.sql`、`migrations/0002_school_fields_and_cron.sql`：创建三张采集表、只读 RLS，并补院校科目/年份字段。
+1. 登录 Supabase 后台 → SQL Editor → 新建查询，依次执行 `migrations/0001_admission_tables.sql`、`migrations/0002_school_fields_and_cron.sql`、`migrations/0003_school_more_fields.sql`：创建三张采集表、只读 RLS，并补齐院校科目/年份/学院/代码/学习方式/定位分层列。
 2. 记录项目的 `service_role` 密钥：Settings → API → `service_role`（仅后端使用，不写进网页、不发到聊天窗口）。
 
 **路径 B：CLI 部署 Edge Function（定时自动采集）**
@@ -242,12 +247,12 @@ ElectroGrad/
 
 ### 10.1 已完成（本机代码与脚本）
 - 本地采集脚本 `collect.mjs`：研招网简章 / 政策 / 复试调剂栏目 + 国家线（参考）解析、去重、派生院校候选、产出可导入 JSON。
-- 迁移 SQL：三表 DDL + 只读 RLS（0001）；院校科目/年份字段 + 可选 pg_cron 调度（0002）。
+- 迁移 SQL：三表 DDL + 只读 RLS（0001）；院校科目/年份字段 + 可选 pg_cron 调度（0002）；学院/代码/学习方式/定位分层列（0003）。
 - Edge Function：调用方鉴权、栏目 + 国家线抓取、`content_hash` 变更比对（新增/更新/跳过）、限速、错误隔离、批次记录、院校派生。
 - 前端：信息中心 / 择校中心从 `admission_infos` / `admission_schools` 只读拉取，空表 / 表不存在 / 无权限 / 断网时安静回退本地；收藏、已读、对比等交互只写本地。
 
 ### 10.2 需要你在 Supabase 后台操作（本机无法代办）
-1. 执行 0001、0002 两段 SQL，创建采集表并补字段。
+1. 执行 0001、0002、0003 三段 SQL，创建采集表并补字段。
 2. 部署函数（或由我在本机用 CLI 协助，但需要你先 `supabase login`）。
 3. 在函数环境变量填入 `SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`、`MANAGEMENT_SECRET`。
 4. 选择定时调度方式（pg_cron / 后台触发器 / 本地计划任务）。
