@@ -4546,7 +4546,7 @@ function mergeCollected(infoArr, schoolArr){
       const old=db.schools[schoolIdx.get(entry.name)];
       if(old.origin!=='collected') return; // 手动录入不改动
       // 同名采集条目：用新采集数据补齐空缺字段，保留收藏 / 对比标记
-      ['region','major','research','quota','scoreLine','url','note','source_site'].forEach(f=>{
+      ['region','major','research','quota','scoreLine','examSubjects','dataYear','url','note','source_site'].forEach(f=>{
         if(!old[f] && entry[f]) old[f]=entry[f];
       });
       return;
