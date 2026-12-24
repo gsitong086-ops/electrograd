@@ -2156,10 +2156,12 @@ function normalizeSchoolUrl(u){
   if(id) return 'https://yz.chsi.com.cn/sch/schoolInfo--schId-'+id+'.dhtml';
   return u||'';
 }
-function schoolMajorUrl(u){
+function schoolMajorUrl(u, catId){
   const id=schoolIdOf(u);
-  // 优先直达该校在研招网的硕士专业目录列表页（带 schId）；无 schId 时回退通用目录首页
-  if(id) return 'https://yz.chsi.com.cn/sch/listYzZyjs--schId-'+id+'.dhtml';
+  const cid=String(catId||'').trim();
+  // 研招网该校硕士招生目录需 schId + categoryId 双参数；缺 categoryId 时回退研招网硕士目录
+  // 检索首页（可按校名检索），避免打开无分类参数的兜底错误页；都无 schId 时同样回退检索首页。
+  if(id && cid) return 'https://yz.chsi.com.cn/sch/listYzZyjs--schId-'+id+',categoryId-'+cid+'.dhtml';
   return 'https://yz.chsi.com.cn/zsml/';
 }
 
@@ -4185,7 +4187,7 @@ function renderSchools(){
         ${meta('地区',x.region)}${meta('研究方向',x.research)}${meta('专业课',x.examSubjects)}${meta('统考名额',x.quota)}${meta('复试线',x.scoreLine)}
       </div>
       ${segTable(x)}
-      <div class="school-links">${x.url?`<a href="${esc(safeUrl(normalizeSchoolUrl(x.url)))}" target="_blank" rel="noopener">院校页 ↗</a>`:''}<a href="${esc(safeUrl(schoolMajorUrl(x.url)))}" target="_blank" rel="noopener">专业目录 ↗</a></div>
+      <div class="school-links">${x.url?`<a href="${esc(safeUrl(normalizeSchoolUrl(x.url)))}" target="_blank" rel="noopener">院校页 ↗</a>`:''}<a href="${esc(safeUrl(schoolMajorUrl(x.url, x.majorCatId)))}" target="_blank" rel="noopener">专业目录 ↗</a></div>
     </div>`;
 
   const list=arr=>arr.map(card).join('');
@@ -4232,7 +4234,7 @@ function renderSchoolCompare(){
             <td><b>官方链接</b></td>
             ${chosen.map(x=>{
               const detail=x.url?normalizeSchoolUrl(x.url):'';
-              const major=schoolMajorUrl(x.url);
+              const major=schoolMajorUrl(x.url, x.majorCatId);
               const link=`<div class="school-links">${detail?`<a href="${esc(safeUrl(detail))}" target="_blank" rel="noopener">院校页 ↗</a>`:''}<a href="${esc(safeUrl(major))}" target="_blank" rel="noopener">专业目录 ↗</a></div>`;
               return `<td>${link}</td>`;
             }).join('')}
@@ -4260,7 +4262,7 @@ function openSchoolDetail(id){
     </div>
     <div class="group-title">复试录取分数段</div>
     ${segHtml}
-    <div class="school-links" style="margin-top:10px">${x.url?`<a href="${esc(safeUrl(normalizeSchoolUrl(x.url)))}" target="_blank" rel="noopener">院校页 ↗</a>`:''}<a href="${esc(safeUrl(schoolMajorUrl(x.url)))}" target="_blank" rel="noopener">专业目录 ↗</a></div>
+    <div class="school-links" style="margin-top:10px">${x.url?`<a href="${esc(safeUrl(normalizeSchoolUrl(x.url)))}" target="_blank" rel="noopener">院校页 ↗</a>`:''}<a href="${esc(safeUrl(schoolMajorUrl(x.url, x.majorCatId)))}" target="_blank" rel="noopener">专业目录 ↗</a></div>
     <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px">
       <button class="btn gray" onclick="closeModal();openSchool('${x.id}')">✎ 编辑院校信息</button>
     </div>
@@ -4624,6 +4626,7 @@ function normalizeSchoolEntry(raw){
     dataYear:raw.dataYear||raw.data_year||'',
     tier:raw.tier||raw.tier_label||'',
     url:raw.url||'',
+    majorCatId:raw.majorCatId||raw.major_cat_id||'',
     note:raw.note||'',
     source_site:raw.source_site||'',
     favorite:!!raw.favorite,

@@ -112,6 +112,14 @@ const PROVINCES = [
   ['54', '西藏'], ['61', '陕西'], ['62', '甘肃'], ['63', '青海'], ['64', '宁夏'], ['65', '新疆'],
 ];
 
+// 从院校主页提取硕士招生目录的 categoryId（目录链接需 schId + categoryId 双参数）；取不到返回空
+async function fetchMajorCatId(schId) {
+  const res = await get(`${BASE}/sch/schoolInfo--schId-${schId}.dhtml`);
+  if (!res.body) return '';
+  const m = res.body.match(new RegExp(`listYzZyjs--schId-${schId},categoryId-(\\d+)`));
+  return m ? m[1] : '';
+}
+
 // 解析单个院校块：校名 / schId / 地区 / 主管部门 / 特性标签；取不到的字段留空
 function parseSchoolBox(block) {
   const idM = block.match(/schoolInfo--schId-(\d+)\.dhtml"[^>]*>\s*([^<]+?)\s*</);
@@ -146,6 +154,7 @@ async function collectSchools() {
         seen.add(s.name);
         const note = [s.dept, s.tag].filter(Boolean).join(' · ') ||
           '地区 / 主管部门 / 特性标签取自研招网院校库；专业目录、招生人数、分数线待核验';
+        const majorCatId = await fetchMajorCatId(s.schId);
         out.push({
           id: hashId('sch', s.schId),
           name: s.name,
@@ -161,6 +170,7 @@ async function collectSchools() {
           dataYear: '',
           tier: '',
           url: `${BASE}/sch/schoolInfo--schId-${s.schId}.dhtml`,
+          majorCatId,
           note,
           source_site: SOURCE_SITE,
           origin: 'collected',
