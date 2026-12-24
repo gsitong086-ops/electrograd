@@ -926,6 +926,11 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
       <option value="">全部状态</option>
       <option>待核验</option><option>已核验</option><option>第三方信息</option><option>待更新</option>
     </select>
+    <select id="infoCohortFilter" onchange="renderInfo()">
+      <option value="">全部届别</option>
+      <option value="28">28届（2028级）</option>
+      <option value="hist">往届历史参考</option>
+    </select>
     <select id="infoSourceFilter" onchange="renderInfo()"><option value="">全部来源</option></select>
     <button class="btn gray small" id="infoFavOnly" onclick="toggleInfoFavOnly()">只看收藏</button>
     <button class="btn gray small" onclick="refreshCloudCollection()">⟳ 刷新云端资讯</button>
@@ -2164,6 +2169,10 @@ function schoolMajorUrl(u, catId){
   if(id && cid) return 'https://yz.chsi.com.cn/sch/listYzZyjs--schId-'+id+',categoryId-'+cid+'.dhtml';
   return 'https://yz.chsi.com.cn/zsml/';
 }
+// 有 categoryId 直达某校目录；无则落到研招网目录检索页，文案如实区分，避免把检索页当成某校目录。
+function majorLinkLabel(x){
+  return (x.majorCatId&&schoolIdOf(x.url))?'专业目录 ↗':'目录检索 ↗';
+}
 
 // 来源网站域名 → 可读名称
 const SOURCE_SITES={
@@ -2183,6 +2192,18 @@ function sourceName(x){
 function sourceKey(x){
   return sourceHost(x)||(x.source||'').trim()||'未填写';
 }
+
+// 届别判定：28 届 = 2028 级入学、初试 2027 年 12 月。
+// 标题明确指向 2027/2028 考研记为当前届；标题明确 2026 及更早考研记为往届；
+// 无年份关键词时按发布日期归档（>=2026 视为当前周期）。往届仅作历史参考，不冒充当前招生信息。
+function cohortOf(x){
+  const t=(x.title||'')+' '+(x.note||'');
+  const y=(x.date||'').slice(0,4);
+  if(/2028\s*年.*(硕士|研究生|考研)|2027\s*年.*(硕士|研究生|考研)/.test(t)) return '28';
+  if(/202[0-6]\s*年.*(硕士|研究生)/.test(t)) return 'hist';
+  return y>='2026' ? '28' : 'hist';
+}
+function cohortLabel(x){ return cohortOf(x)==='28' ? '28届' : '往届'; }
 
 // 公开 985 / 211 名单（按校名包含匹配；遗漏院校可在编辑中补充）
 const C985=['北京大学','中国人民大学','清华大学','北京航空航天大学','北京理工大学','北京师范大学','中国农业大学','南开大学','天津大学','大连理工大学','东北大学','吉林大学','哈尔滨工业大学','复旦大学','同济大学','上海交通大学','华东师范大学','南京大学','东南大学','浙江大学','中国科学技术大学','厦门大学','山东大学','中国海洋大学','武汉大学','华中科技大学','湖南大学','中南大学','国防科技大学','中山大学','华南理工大学','四川大学','电子科技大学','重庆大学','西安交通大学','西北工业大学','兰州大学','西北农林科技大学','中央民族大学'];
@@ -3777,6 +3798,7 @@ function renderInfo(){
   const q=(document.getElementById('infoSearch')?.value||'').toLowerCase();
   const f=document.getElementById('infoFilter')?.value||'';
   const sf=document.getElementById('infoStatusFilter')?.value||'';
+  const cf=document.getElementById('infoCohortFilter')?.value||'';
   const src=document.getElementById('infoSourceFilter')?.value||'';
 
   // 动态填充来源网站选项（保留当前选择）
@@ -3790,7 +3812,7 @@ function renderInfo(){
 
   const matches=x=>{
     const hay=((x.title||'')+' '+(x.note||'')+' '+(x.source||'')+' '+(x.source_site||'')).toLowerCase();
-    if(!hay.includes(q)||(f&&x.type!==f)||(sf&&x.status!==sf)||(src&&sourceKey(x)!==src)||(infoFavOnly&&!x.favorite)) return false;
+    if(!hay.includes(q)||(f&&x.type!==f)||(sf&&x.status!==sf)||(src&&sourceKey(x)!==src)||(cf&&cohortOf(x)!==cf)||(infoFavOnly&&!x.favorite)) return false;
     if(x.origin==='collected'&&!isRelevantInfo(x)) return false; // 旧库残留的无关采集条目不显示
     return true;
   };
@@ -3798,6 +3820,8 @@ function renderInfo(){
   const sortDesc=(a,b)=>(b.date||'').localeCompare(a.date||'');
   const manual=db.infos.filter(x=>x.origin!=='collected'&&matches(x)).sort(sortDesc);
   const collected=db.infos.filter(x=>x.origin==='collected'&&matches(x)).sort(sortDesc);
+  const current=db.infos.filter(x=>matches(x)&&cohortOf(x)==='28').sort(sortDesc);
+  const history=db.infos.filter(x=>matches(x)&&cohortOf(x)==='hist').sort(sortDesc);
 
   const item=x=>`
     <div class="list-item">
@@ -3807,10 +3831,12 @@ function renderInfo(){
           <button class="dot-btn ${x.read?'read':'unread'}" title="标记已读 / 未读" onclick="toggleInfoRead('${x.id}')"></button>
           <span class="li-title-text">${esc(x.title)}</span>
           <span class="tag blue">${esc(x.type)}</span>
+          ${cohortOf(x)==='hist'?'<span class="tag gray">往届</span>':''}
           ${x.origin==='collected'?'<span class="tag gray">采集</span>':''}
         </div>
         <div class="li-meta">
-          ${fmtCN(x.date)} · ${esc(sourceName(x))} · ${esc(x.status)}
+          发布 ${fmtCN(x.date)} · ${esc(sourceName(x))} · ${esc(x.status)}
+          ${x.updatedAt?` · 采集于 ${esc(x.updatedAt)}`:''}
           ${x.url?` · <a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">原文 ↗</a>`:''}
         </div>
         ${x.note?`<div class="li-note">${esc(x.note)}</div>`:''}
@@ -3822,13 +3848,18 @@ function renderInfo(){
     </div>`;
 
   let html='';
-  if(manual.length){
-    html+=`<div class="group-title">我的录入（${manual.length}）</div>`+manual.map(item).join('');
+  if(!cf || cf==='28'){
+    if(current.length){
+      html+=`<div class="group-title">28届当前信息（${current.length}）</div>`+current.map(item).join('');
+    }
   }
-  if(collected.length){
-    html+=`<div class="group-title">采集信息（${collected.length}）</div>`+collected.map(item).join('');
+  if(!cf || cf==='hist'){
+    if(history.length){
+      html+=`<div class="group-title">往届历史参考（${history.length}）· 仅供对照，非本届招生口径</div>`+history.map(item).join('');
+    }
   }
-  if(!manual.length&&!collected.length){
+  // 兼容旧分组入口（手动录入 / 采集）在未按届别查看时仍可见提示
+  if(!current.length&&!history.length){
     html='<div class="empty">还没有收集考研信息</div>';
   }
   document.getElementById('infoList').innerHTML=html;
@@ -4187,7 +4218,7 @@ function renderSchools(){
         ${meta('地区',x.region)}${meta('研究方向',x.research)}${meta('专业课',x.examSubjects)}${meta('统考名额',x.quota)}${meta('复试线',x.scoreLine)}
       </div>
       ${segTable(x)}
-      <div class="school-links">${x.url?`<a href="${esc(safeUrl(normalizeSchoolUrl(x.url)))}" target="_blank" rel="noopener">院校页 ↗</a>`:''}<a href="${esc(safeUrl(schoolMajorUrl(x.url, x.majorCatId)))}" target="_blank" rel="noopener">专业目录 ↗</a></div>
+      <div class="school-links">${x.url?`<a href="${esc(safeUrl(normalizeSchoolUrl(x.url)))}" target="_blank" rel="noopener">院校页 ↗</a>`:''}<a href="${esc(safeUrl(schoolMajorUrl(x.url, x.majorCatId)))}" target="_blank" rel="noopener">${majorLinkLabel(x)}</a></div>
     </div>`;
 
   const list=arr=>arr.map(card).join('');
@@ -4251,7 +4282,7 @@ function openSchoolDetail(id){
   const segHtml=(x.segments&&x.segments.length)
     ? `<table class="seg-table"><thead><tr><th>分数段</th><th>进复试</th><th>录取</th><th>录取率</th></tr></thead><tbody>${segRows}</tbody></table>`
     : '<div class="empty">暂无分段录取数据。可点「编辑」手动录入；历年分段以研招网及目标院校官方公示为准。</div>';
-  const info=[['定位分层',x.tier],['地区',x.region],['研究方向',x.research],['专业课科目',x.examSubjects],['统考名额',x.quota],['近年复试线',x.scoreLine],['数据年份',x.dataYear],['备注',x.note]];
+  const info=[['定位分层',x.tier],['地区',x.region],['专业代码',x.code],['研究方向',x.research],['专业课科目',x.examSubjects],['统考名额',x.quota],['近年复试线',x.scoreLine],['数据年份',x.dataYear],['备注',x.note]];
   modal('院校详情',`
     <div class="sd-head">
       <div class="sd-title"><b>${esc(x.name)}</b>${planTag(x)}${tierTags(x)}${elecTag(x.name)}</div>
@@ -4262,7 +4293,7 @@ function openSchoolDetail(id){
     </div>
     <div class="group-title">复试录取分数段</div>
     ${segHtml}
-    <div class="school-links" style="margin-top:10px">${x.url?`<a href="${esc(safeUrl(normalizeSchoolUrl(x.url)))}" target="_blank" rel="noopener">院校页 ↗</a>`:''}<a href="${esc(safeUrl(schoolMajorUrl(x.url, x.majorCatId)))}" target="_blank" rel="noopener">专业目录 ↗</a></div>
+    <div class="school-links" style="margin-top:10px">${x.url?`<a href="${esc(safeUrl(normalizeSchoolUrl(x.url)))}" target="_blank" rel="noopener">院校页 ↗</a>`:''}<a href="${esc(safeUrl(schoolMajorUrl(x.url, x.majorCatId)))}" target="_blank" rel="noopener">${majorLinkLabel(x)}</a></div>
     <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px">
       <button class="btn gray" onclick="closeModal();openSchool('${x.id}')">✎ 编辑院校信息</button>
     </div>
