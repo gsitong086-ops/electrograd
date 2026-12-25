@@ -81,10 +81,13 @@ a:hover{text-decoration:underline}
   border:1px solid #ffffff25;border-radius:50%;
   right:120px;top:-95px;box-shadow:0 0 0 24px #ffffff09,0 0 0 48px #ffffff06;
 }
-.welcome h2{font-size:16px;margin:0 0 4px;position:relative;z-index:1}
-.welcome p{font-size:11px;color:#e5e2ff;margin:0;position:relative;z-index:1}
+.welcome h2{font-size:18px;line-height:1.45;margin:0 0 6px;position:relative;z-index:1}
+.welcome p{font-size:16px;line-height:1.65;color:#f1efff;margin:0 0 6px;position:relative;z-index:1}
 .welcome-text{position:relative;z-index:1;min-width:0}
 .daily-tag{display:inline-block;font-size:10px;letter-spacing:1px;background:rgba(255,255,255,.18);color:#fff;border-radius:6px;padding:2px 8px;margin-bottom:5px}
+.daily-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:12px;color:#dcd7ff;position:relative;z-index:1}
+.daily-meta a{color:#e8e4ff;text-decoration:underline;text-underline-offset:2px}
+.daily-meta .daily-time{opacity:.85}
 .welcome-right{display:flex;align-items:stretch;gap:12px;position:relative;z-index:1;flex:none}
 .countdown{
   min-width:168px;text-align:center;padding:14px 16px;
@@ -529,6 +532,7 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
     <button data-page="courses"><span class="ico">▤</span>课程</button>
     <button data-page="resources"><span class="ico">▣</span>资料</button>
     <button data-page="focus"><span class="ico">◷</span>专注</button>
+    <button data-page="calendar"><span class="ico">▦</span>日历倒计时</button>
     <button data-page="stats"><span class="ico">∿</span>统计</button>
 
     <div class="nav-label">信息中心</div>
@@ -586,7 +590,6 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
 
     <span id="syncStatus" style="font-size:12px;color:#999;">本地保存</span>
     <span class="date-label" id="todayLabel"></span>
-    <button class="btn light small" onclick="go('calendar')" title="日历与倒计时">▦ 日历</button>
     <button class="btn light small" onclick="go('backup')">数据备份</button>
   </div>
 </header>
@@ -598,6 +601,7 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
       <small class="daily-tag" id="dailyTag">时政热点</small>
       <h2 id="dailyHead">中央经济工作会议部署 2027 年经济工作</h2>
       <p id="dailySub">坚持稳中求进，实施积极有为的宏观政策，稳就业、稳企业、稳市场、稳预期。</p>
+      <div class="daily-meta" id="dailyMeta"></div>
     </div>
     <div class="welcome-right">
       <div class="countdown">
@@ -2339,6 +2343,38 @@ document.querySelectorAll('.nav button').forEach(b=>{
    3. 总览
 ========================= */
 
+// 云端时政热点（hot_news）；读取失败或为空时回退本地示例池，不编造新闻
+let cloudNews=[];
+let newsLastFetched='';
+
+async function loadCloudNews(){
+  if(!supabaseAvailable) return;
+  try{
+    const {data,error}=await supabaseClient
+      .from('hot_news')
+      .select('id,title,summary,category,publish_date,source,source_site,url,fetched_at')
+      .order('publish_date',{ascending:false, nullsFirst:false})
+      .order('fetched_at',{ascending:false})
+      .limit(20);
+    if(error || !Array.isArray(data)) return;
+    if(data.length){
+      cloudNews=data.map(n=>({
+        title:n.title||'',
+        summary:n.summary||'',
+        category:n.category||'',
+        date:n.publish_date||'',
+        source:n.source||'',
+        url:n.url||'',
+        fetchedAt:(n.fetched_at||'').slice(0,10)
+      }));
+      newsLastFetched=(data[0].fetched_at||'').slice(0,10);
+    }
+    renderOverview();
+  }catch(e){
+    console.warn('云端时政热点读取失败，保留本地示例',e);
+  }
+}
+
 const DAILY_POOL=[
   {head:'中央经济工作会议部署 2027 年经济工作',sub:'坚持稳中求进，实施积极有为的宏观政策，稳就业、稳企业、稳市场、稳预期，推动经济持续向新向优向好。'},
   {head:'二十届五中全会精神：全面从严治党',sub:'把党性修养作为终身课题，坚持民主集中制，坚持制度治党、依规治党，一体推进不敢腐、不能腐、不想腐。'},
@@ -2358,11 +2394,27 @@ function dailyPick(){
 }
 
 function renderOverview(){
-  const daily=dailyPick();
   const dh=document.getElementById('dailyHead');
   const ds=document.getElementById('dailySub');
-  if(dh)dh.textContent=daily.head;
-  if(ds)ds.textContent=daily.sub;
+  const dm=document.getElementById('dailyMeta');
+  if(cloudNews && cloudNews.length){
+    const n=cloudNews[0];
+    if(dh)dh.textContent=n.title||'';
+    if(ds)ds.textContent=n.summary||'点击原文查看官方详情';
+    if(dm){
+      const parts=[];
+      if(n.source) parts.push(`<span>${esc(n.source)}</span>`);
+      if(n.date) parts.push(`<span class="daily-time">${fmtCN(n.date)}</span>`);
+      if(n.fetchedAt) parts.push(`<span class="daily-time">更新于 ${fmtCN(n.fetchedAt)}</span>`);
+      if(n.url) parts.push(`<a href="${esc(n.url)}" target="_blank" rel="noopener">原文 ↗</a>`);
+      dm.innerHTML=parts.join('');
+    }
+  }else{
+    const daily=dailyPick();
+    if(dh)dh.textContent=daily.head;
+    if(ds)ds.textContent=daily.sub;
+    if(dm)dm.innerHTML='<span class="daily-time">本地示例，联网后自动更新官方热点</span>';
+  }
 
   const totalTasks=db.tasks.length;
   const doneTasks=db.tasks.filter(x=>x.status==='done').length;
@@ -5118,6 +5170,8 @@ ensureDefaultEvents();
 renderAll();
 renderCalendar();
 updateTimerDisplay();
+// 时政热点为公开只读数据：SDK 就绪后拉取云端最新热点，失败保留本地示例
+ensureSupabase().then(()=>loadCloudNews());
 
 // 按 URL hash 恢复上次所在页面（外链跳转返回 / 页面重载后不再落回总览）
 (function restoreHash(){
