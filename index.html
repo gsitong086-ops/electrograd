@@ -1008,6 +1008,12 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
     </select>
   </div>
   <div class="card" id="catalogList"></div>
+
+  <div class="section-head" style="margin-top:18px"><h3>相关专业方向参考 · 可交叉比较（不替你定方向）</h3></div>
+  <div class="info-box compact">
+    下列为与电子、信息、硬件、通信、测控、计算机等领域存在合理关联的方向通识参考，仅用于横向了解与比较；<b>不代表报考建议，也不替你选定专业或院校</b>。各方向具体招生院校、研究方向、初试科目、名额、分数线以目标院校当年硕士招生目录与官方公示为准；2028 届尚未公布的信息见院校库「官方暂未公布」。
+  </div>
+  <div class="card" id="majorsRefList"></div>
 </section>
 
 <!-- 院校数据库 -->
@@ -1031,6 +1037,8 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
       <option value="冲刺">冲刺</option><option value="稳妥">稳妥</option><option value="保底">保底</option>
     </select>
     <select id="schoolMajorFilter" onchange="renderSchools()"><option value="">全部专业方向</option></select>
+    <select id="schoolResearchFilter" onchange="renderSchools()"><option value="">全部研究方向</option></select>
+    <select id="schoolExamFilter" onchange="renderSchools()"><option value="">全部考试科目</option></select>
     <button class="btn gray small" id="schoolFavOnly" onclick="toggleSchoolFavOnly()">只看收藏</button>
   </div>
   <div class="card table-wrap" id="schoolList"></div>
@@ -2402,7 +2410,7 @@ function go(name){
   try{ if(typeof history!=='undefined') history.replaceState(null,'','#'+name); }catch(e){}
   if(name==='information')renderInfo();
   if(name==='glossary')renderGlossary();
-  if(name==='catalog')renderCatalog();
+  if(name==='catalog'){ renderCatalog(); renderMajorsRef(); }
   if(name==='schools')renderSchools();
   if(name==='calendar')renderCalendar();
   if(name==='focus')renderFocusStats();
@@ -2526,6 +2534,8 @@ function renderNewsPanel(){
     const parts=[];
     if(newsLastFetched) parts.push('最近采集 '+fmtCN(newsLastFetched.slice(0,10)));
     if(newsLastRefresh) parts.push('本机刷新 '+fmtCN(newsLastRefresh.slice(0,10))+' '+newsLastRefresh.slice(11,16));
+    const srcs=[...new Set(cloudNews.map(n=>n.source).filter(Boolean))];
+    if(srcs.length) parts.push('来源 '+srcs.slice(0,5).join('、')+(srcs.length>5?' 等':'') );
     timeEl.textContent=parts.join(' · ');
   }
 
@@ -2581,10 +2591,11 @@ function subscribeCloudNewsRealtime(){
   }catch(e){ console.warn('热点 Realtime 订阅失败',e); }
 }
 
-// 运行期间定时检查云端新数据（2 分钟，处于 1–5 分钟区间）
+// 运行期间定时检查云端新数据：前端每 10 分钟静默请求一次云端（与后台采集频率、Realtime 推送是三个独立机制）。
+// 失败保留现有热点，不清空、不丢折叠态 / 搜索词 / 分类筛选。
 function startNewsPolling(){
   if(newsTimer) return;
-  newsTimer=setInterval(()=>{ loadCloudNews({silent:true}); },2*60*1000);
+  newsTimer=setInterval(()=>{ loadCloudNews({silent:true}); },10*60*1000);
 }
 
 const DAILY_POOL=[
@@ -4383,6 +4394,41 @@ const CATALOG=[
   ['1401','集成电路科学与工程','可授理学、工学学位','覆盖集成电路设计、制造、封装测试、EDA 工具与器件材料，是芯片方向对口的交叉一级学科。'],['1402','国家安全学','可授法学、工学、管理学、军事学学位'],['1403','设计学','可授工学、艺术学学位'],['1404','遥感科学与技术','可授理学、工学学位'],['1405','智能科学与技术','可授理学、工学学位','人工智能、认知智能、机器学习与智能系统的交叉方向。'],['1406','纳米科学与工程','可授理学、工学学位','纳米材料、纳米器件与低维结构的交叉方向。'],['1407','区域国别学','可授经济学、法学、文学、历史学学位'],['1451','文物'],['1452','密码','仅可授硕士专业学位']]}
 ];
 
+// 相关专业方向通识参考（仅用于横向比较，不构成报考建议；具体科目/名额/院校以官方目录为准）
+const MAJORS_REF=[
+  {code:'0809',name:'电子科学与技术',kind:'学硕',dirs:['微电子与固体电子学','物理电子学','电路与系统','电磁场与微波技术','半导体器件与集成电路'],link:'电子科学与技术本科对口；偏半导体器件、芯片与电子系统基础',math:'多数院校考数学一',major:'半导体物理 / 模拟与数字电子技术 / 信号与系统等，因校而异',jobs:'半导体器件、集成电路设计、电子系统、光电器件、科研院所等',note:'学硕偏理论与深造；为本本科对口方向'},
+  {code:'0810',name:'信息与通信工程',kind:'学硕',dirs:['通信与信息系统','信号与信息处理','移动通信','音视频与图像信息处理'],link:'电子、通信、信息类背景可衔接；偏通信网络与信号处理',math:'多数院校考数学一',major:'信号与系统 / 通信原理 / 数字信号处理等',jobs:'通信网络、移动通信、信号处理、音视频、雷达与测控等'},
+  {code:'0854',name:'电子信息',kind:'专硕',dirs:['新一代电子信息技术','通信工程','集成电路工程','计算机技术','控制工程','仪器仪表工程','光电信息工程','人工智能','大数据技术与工程','网络与信息安全（085401–085412）'],link:'工程型专业学位，覆盖电子信息大类；按领域代码或 085400 类别招生',math:'部分院校考数学二，因校因领域而异',major:'按领域对应自命题；以目标院校目录为准',jobs:'电子信息工程、硬件、软件、通信、自动化、智能系统等工程岗位',note:'085400 为按类别招生口径、下设研究方向；领域代码见上方 0854 目录说明'},
+  {code:'1401',name:'集成电路科学与工程',kind:'学硕',dirs:['集成电路设计','制造工艺','封装测试','EDA 工具','器件与材料'],link:'电子、微电子、材料、物理类背景可衔接',math:'多数院校考数学一',major:'半导体物理 / 集成电路原理 / 器件物理等',jobs:'芯片设计、工艺制造、封测、EDA、器件材料等',note:'交叉学科门类，授理学或工学学位；专硕对应 085403 集成电路工程'},
+  {code:'0803',name:'光学工程',kind:'学硕',dirs:['激光技术','光通信','光电显示','光传感与成像','光电器件'],link:'光电、电子、物理、光学类背景可衔接',math:'多数院校考数学一',major:'物理光学 / 工程光学 / 光电技术等',jobs:'光电系统、光通信、显示、光学成像、光电器件等'},
+  {code:'0804',name:'仪器科学与技术',kind:'学硕',dirs:['精密测量','传感器与检测','自动化仪表','测控系统','精密仪器'],link:'测控、仪器、电子、自动化类背景可衔接',math:'多数院校考数学一',major:'传感器原理 / 测试技术 / 信号与系统等',jobs:'测量仪器、传感检测、测控系统、工业自动化等'},
+  {code:'0811',name:'控制科学与工程',kind:'学硕',dirs:['控制理论与控制工程','检测技术与自动化装置','模式识别与智能系统','机器人与运动控制'],link:'自动化、电子、电气、计算机类背景可衔接',math:'多数院校考数学一',major:'自动控制原理 / 信号与系统 / 现代控制理论等',jobs:'工业自动化、机器人、智能系统、运动控制、系统集成等'},
+  {code:'0812',name:'计算机科学与技术',kind:'学硕',dirs:['算法与理论','计算机体系结构','软件与系统','人工智能基础','网络与信息安全'],link:'计算机、电子、自动化等背景可衔接；部分院校考 408 计算机统考',math:'多数院校考数学一',major:'408 计算机学科专业基础 / 院校自命题（数据结构、操作系统、计算机组成原理、计算机网络）',jobs:'软件研发、算法、系统架构、数据与安全、科研等',note:'是否采用 408 以目标院校当年目录为准'},
+  {code:'085410',name:'人工智能 / 智能科学与技术',kind:'专硕',dirs:['机器学习','智能算法','计算机视觉','自然语言处理','智能系统'],link:'计算机、自动化、电子、数学类背景可衔接',math:'多数考数学一（专硕部分院校数二）',major:'机器学习 / 数据结构 / 算法设计等，因校而异',jobs:'算法、智能系统、计算机视觉、数据挖掘、智能产品等',note:'分散在 085410 电子信息领域、1405 智能科学与技术等代码下'},
+  {code:'0831',name:'生物医学工程',kind:'学硕',dirs:['医学电子与仪器','生物医学信号处理','医学影像','生物材料与器件'],link:'电子、仪器、计算机、生医、医学类背景可衔接；偏交叉',math:'多数考数学一（部分院校自命题）',major:'信号与系统 / 生物医学电子学 / 医学仪器等',jobs:'医疗电子、医学仪器、医学影像、生物信号处理等'},
+  {code:'0808',name:'电气工程',kind:'学硕',dirs:['电力系统及其自动化','高电压与绝缘技术','电力电子与电力传动','电机电器','新能源与储能'],link:'电气、自动化、电子、能源类背景可衔接',math:'多数院校考数学一',major:'电路 / 电力系统分析 / 电力电子技术等',jobs:'电网、电力电子、新能源、电气装备、工业自动化等'}
+];
+
+function renderMajorsRef(){
+  const box=document.getElementById('majorsRefList');
+  if(!box) return;
+  const q=(document.getElementById('catalogSearch')?.value||'').trim().toLowerCase();
+  const list=MAJORS_REF.filter(m=>!q||(m.code+' '+m.name+' '+m.dirs.join(' ')+' '+m.jobs).toLowerCase().includes(q));
+  box.innerHTML=list.map(m=>`
+    <details class="cat-detail">
+      <summary><span class="cat-code">${esc(m.code)}</span> <span class="cat-name">${esc(m.name)}</span> <span class="tag ${m.kind==='专硕'?'res-type-大纲':'res-type-网课'}">${esc(m.kind)}</span></summary>
+      <div class="cat-fields">
+        <div class="cat-field-row"><span class="cat-code">研究方向</span><span class="cat-name">${m.dirs.map(esc).join('；')}</span></div>
+        <div class="cat-field-row"><span class="cat-code">可衔接背景</span><span class="cat-name">${esc(m.link)}</span></div>
+        <div class="cat-field-row"><span class="cat-code">数学口径</span><span class="cat-name">${esc(m.math)}</span></div>
+        <div class="cat-field-row"><span class="cat-code">专业课常见范围</span><span class="cat-name">${esc(m.major)}</span></div>
+        <div class="cat-field-row"><span class="cat-code">就业方向(通识)</span><span class="cat-name">${esc(m.jobs)}</span></div>
+        ${m.note?`<div class="cat-field-row"><span class="cat-code">提示</span><span class="cat-note">${esc(m.note)}</span></div>`:''}
+      </div>
+      <div class="cat-catdesc">公共课：政治（全国统考）、外语（英语一 / 英语二，因院校与学硕专硕而异，以目录为准）；专业课为目标院校自命题，具体科目、参考书与大纲以当年官方目录为准。开设院校与名额请到研招网硕士目录检索核验；本表为通识参考，不构成报考建议。</div>
+    </details>`).join('')||'<div class="empty">未匹配到相关方向。</div>';
+}
+
 function catalogKind(code){ return '56'.includes(code[2])?'专硕':'学硕'; }
 
 function renderCatalog(){
@@ -4436,6 +4482,7 @@ function renderCatalog(){
     return `<div class="group-title">${esc(g.cat)} ${esc(g.name)}（${items.length}）</div>${catDesc}<div class="cat-group">${rows}</div>`;
   }).join('');
   list.innerHTML=groups||'<div class="empty">未匹配到相关专业代码，换个关键词试试（如 0854、集成电路、通信）。</div>';
+  renderMajorsRef();
 }
 
 function renderGlossary(){
@@ -4476,6 +4523,8 @@ function renderSchools(){
   const tf=document.getElementById('schoolTierFilter')?.value||'';
   const pf=document.getElementById('schoolPlanFilter')?.value||'';
   const mf=document.getElementById('schoolMajorFilter')?.value||'';
+  const rf=document.getElementById('schoolResearchFilter')?.value||'';
+  const ef=document.getElementById('schoolExamFilter')?.value||'';
 
   const regions=[...new Set(db.schools.map(x=>x.region).filter(Boolean))];
   const sel=document.getElementById('schoolFilter');
@@ -4486,7 +4535,7 @@ function renderSchools(){
 
   sel.value=regions.includes(old)?old:'';
 
-  // 专业方向下拉：从专业名称 / 研究方向聚合
+  // 专业方向下拉：从专业名称聚合
   const majors=[...new Set(db.schools.map(x=>(x.major||'').trim()).filter(Boolean))];
   const msel=document.getElementById('schoolMajorFilter');
   const oldM=msel?msel.value:'';
@@ -4495,6 +4544,20 @@ function renderSchools(){
       majors.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');
     msel.value=majors.includes(oldM)?oldM:'';
   }
+
+  // 研究方向 / 考试科目下拉：按现有字段聚合；字段为空时下拉保持为空（待官方目录核验）
+  const fillSelect=(id,label,values)=>{
+    const el=document.getElementById(id);
+    if(!el) return;
+    const oldV=el.value;
+    el.innerHTML=`<option value="">${esc(label)}</option>`+
+      values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    el.value=values.includes(oldV)?oldV:'';
+  };
+  const researches=[...new Set(db.schools.map(x=>(x.research||'').trim()).filter(Boolean))];
+  const exams=[...new Set(db.schools.map(x=>(x.examSubjects||'').trim()).filter(Boolean))];
+  fillSelect('schoolResearchFilter','全部研究方向',researches);
+  fillSelect('schoolExamFilter','全部考试科目',exams);
 
   const tierOf=x=>{
     const t=schoolTier(x.name);
@@ -4509,6 +4572,8 @@ function renderSchools(){
       (!tf||tierOf(x)===tf)&&
       (!pf||x.tier===pf)&&
       (!mf||(x.major||'').trim()===mf)&&
+      (!rf||(x.research||'').trim()===rf)&&
+      (!ef||(x.examSubjects||'').trim()===ef)&&
       (!schoolFavOnly||x.favorite);
   };
 
@@ -4620,7 +4685,8 @@ function openSchoolDetail(id){
     fld('相关学院',x.college,'待核验')+
     fld('学校官网',x.website,'暂未找到官方页面')+
     fld('研究生院 / 招生网',x.gradSite,'暂未找到官方页面')+
-    fld('学校层次',x.tier||schoolTier(x.name).join('/'),'待核验')+
+    fld('学校层次',schoolTier(x.name).join('/'),'待核验')+
+    fld('定位分层(辅助)',x.tier||'未定位','未定位')+
     fld('备注',x.note,'—')
   );
 
@@ -4661,6 +4727,7 @@ function openSchoolDetail(id){
     ${secAdmit}
     ${secMajor}
     ${secHist}
+    ${x.tier?`<div class="task-meta" style="margin-top:6px">「${esc(x.tier)}」为本人结合自身水平填写的辅助定位，仅作参考；判断依据见备注 / 分段录取数据，数据年份见「信息年份」。分数、名额等以官方公示为准，本工具不自动确定目标院校。</div>`:''}
     <div class="group-title">复试录取分数段</div>
     ${segHtml}
     <div class="group-title">官方入口</div>
@@ -5417,6 +5484,7 @@ function renderAll(){
   renderInfo();
   renderSchools();
   renderCatalog();
+  renderMajorsRef();
   renderProfile();
   renderFocusStats();
   renderStats();

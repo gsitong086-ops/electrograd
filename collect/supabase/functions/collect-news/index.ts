@@ -17,6 +17,7 @@
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ElectroGrad/0.1';
 const SLEEP_MS = 300;
+const FETCH_TIMEOUT_MS = 8000; // 单页抓取超时，避免某个源挂起拖垮整轮采集
 
 const SUPA_URL = (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/$/, '');
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -143,13 +144,17 @@ async function getHtml(u: string): Promise<string> {
   let lastErr: unknown = null;
   for (let i = 0; i < 2; i++) {
     try {
-      const r = await fetch(u, { headers: { 'User-Agent': UA } });
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+      const r = await fetch(u, { headers: { 'User-Agent': UA }, signal: ctrl.signal });
+      clearTimeout(timer);
       if (r.ok) return await r.text();
       lastErr = new Error(`HTTP ${r.status}`);
     } catch (e) {
       lastErr = e;
     }
-    await sleep(SLEEP_MS);
+    // 指数退避：300ms → 900ms，避免对目标站点高频连续请求
+    await sleep(SLEEP_MS * (i + 1) * 3);
   }
   throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
 }
