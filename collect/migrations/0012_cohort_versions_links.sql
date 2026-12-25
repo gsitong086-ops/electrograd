@@ -51,3 +51,8 @@ alter table public.admission_schools
 --   采集失败      后端本轮采集该来源 / 栏目失败，错误见 collection_runs.error
 -- 历史年份（2027 级及以前）与当前目标届（2028 级）以前端 data_year + 标题年份双重判定，
 -- 二者冲突归「届别待核验」，不得仅凭发布年份认定届别。
+
+-- ============ 4. 表级 GRANT（RLS 不替代表级权限，幂等） ============
+-- 后端 service_role 写入历史版本快照；前端匿名 / 登录只读。
+grant select, insert, update, delete on public.admission_info_versions to service_role;
+grant select on public.admission_info_versions to anon, authenticated;
