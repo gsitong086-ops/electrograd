@@ -4672,6 +4672,7 @@ function normalizeInfoEntry(raw){
     status:raw.status||'待核验',
     note:raw.note||'',
     source_site:raw.source_site||'',
+    dataYear:raw.dataYear||raw.data_year||'',
     favorite:!!raw.favorite,
     read:!!raw.read,
     updatedAt:raw.updatedAt||'',
