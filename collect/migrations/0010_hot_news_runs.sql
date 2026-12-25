@@ -25,3 +25,7 @@ drop policy if exists "hot_news_runs_read" on public.hot_news_runs;
 create policy "hot_news_runs_read" on public.hot_news_runs for select to anon, authenticated using (true);
 
 -- 注：不开放匿名 / 登录用户的 insert/update/delete；批次记录只走后端 service_role。
+
+-- 表级授权（RLS 策略之外，仍需授予角色表级权限）
+grant all on public.hot_news_runs to service_role;
+grant select on public.hot_news_runs to anon, authenticated;

@@ -344,6 +344,15 @@ ElectroGrad/
 ### 13.4 调度频率
 - 招生资讯沿用既有每日 06:00（北京）采集任务；时政热点为独立 cron，每 6 小时检查一次（每日至少一次）。频率在评估服务器负载后调整，不重复创建无意义任务。
 
-### 13.5 已知限制
+### 13.5 批次观测表与授权
+- 批次记录表 `public.hot_news_runs`（迁移 `0010_hot_news_runs.sql`）：记录每次运行的 `collected/inserted/updated/skipped/status/error`，便于排障；前端不读取本表。
+- 两张新表除 RLS 策略外，需显式 `grant all ... to service_role; grant select ... to anon, authenticated;`；缺表级授权会导致后端 upsert/insert 403 被静默捕获，表现为「函数运行但 0 条入库」。迁移文件已补齐授权，可重复执行。
+
+### 13.6 本轮实测结果（2026-12-25）
+- `collect-news` 已部署 ACTIVE v2；定时任务 `collect-news-every-6h`（pg_cron jobid=2，`0 */6 * * *` UTC，即北京 06/12/18/24 点），与招生资讯每日 06:00 任务（jobid=1）相互独立。
+- 手动触发一次：`collected=114, inserted=114, status=success, errors=0`；`hot_news` 114 条，标题 / 链接 / 来源 / 日期无缺失，全部 `.html` 官方链接，状态「待核验」。
+- 前端匿名 REST 可读 `hot_news=114`；`admission_infos=222`、`admission_schools=70`、`workspaces=1` 未变动。
+
+### 13.7 已知限制
 - 时政权威源（政府网 / 新华社 / 人民网等）的列表结构与云端可达性尚未逐站验证，当前先落地已验证来源；未验证源不入库充数。
 - 时政摘要依赖原文页面摘要字段，取不到即留空，前端以「点击原文查看官方详情」引导，不生成推测摘要。
