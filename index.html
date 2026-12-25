@@ -100,6 +100,10 @@ a:hover{text-decoration:underline}
 .news-item .news-title a:hover{color:var(--primary)}
 .news-item .news-meta{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.6;display:flex;flex-wrap:wrap;gap:4px 12px}
 .news-item .news-meta a{color:var(--primary);text-decoration:underline;text-underline-offset:2px}
+.news-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
+.news-search{flex:1;min-width:140px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:12px;background:#fff}
+.news-item .news-summary{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.6}
+.news-item .news-extra{margin-top:6px;display:flex;flex-wrap:wrap;gap:5px}
 .countdown{
   min-width:168px;text-align:center;padding:14px 16px;
   border-radius:14px;background:var(--panel);border:1px solid var(--line);
@@ -632,12 +636,18 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
 
   <div class="card news-panel" id="newsPanel" style="display:none">
     <div class="section-head">
-      <h3>时政速览</h3>
+      <h3>考研政治时政动态</h3>
       <span class="task-meta" id="newsFetchTime"></span>
+    </div>
+    <div class="news-toolbar">
+      <input id="newsSearch" class="news-search" placeholder="搜索历史热点 / 关键词..." oninput="renderNewsPanel()">
+      <button class="btn gray small" id="newsRefreshBtn" onclick="refreshCloudNews()">⟳ 刷新</button>
+      <span class="task-meta" id="newsSyncState"></span>
     </div>
     <div class="news-filters" id="newsFilters"></div>
     <div class="news-list" id="newsList"></div>
     <button class="btn light small" id="newsMoreBtn" style="display:none;margin-top:8px" onclick="toggleNewsMore()">查看更多</button>
+    <div class="task-meta" style="margin-top:6px">知识点关联为辅助整理，仅供复习参考，不代表官方考纲或必然考查；新闻事实以官方原文为准。</div>
   </div>
 
   <div class="grid">
@@ -1020,6 +1030,7 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
       <option value="">全部定位</option>
       <option value="冲刺">冲刺</option><option value="稳妥">稳妥</option><option value="保底">保底</option>
     </select>
+    <select id="schoolMajorFilter" onchange="renderSchools()"><option value="">全部专业方向</option></select>
     <button class="btn gray small" id="schoolFavOnly" onclick="toggleSchoolFavOnly()">只看收藏</button>
   </div>
   <div class="card table-wrap" id="schoolList"></div>
@@ -1270,6 +1281,10 @@ function normalizeData(raw){
     dataYear:s.dataYear||'',
     tier:s.tier||'',
     url:s.url||'',
+    majorCatId:s.majorCatId||s.major_cat_id||'',
+    website:s.website||'',
+    gradSite:s.gradSite||s.grad_site||'',
+    noticeUrl:s.noticeUrl||s.notice_url||'',
     note:s.note||'',
     source_site:s.source_site||'',
     favorite:!!s.favorite,
@@ -1832,11 +1847,11 @@ async function loadCloudCollection(){
     console.warn('云端采集信息读取失败，回退本地数据',e);
   }
 
-  // 院校候选只读拉取（预留）；表不存在 / 空表 / 无权限时保留本地
+  // 院校候选只读拉取；表不存在 / 空表 / 无权限时保留本地
   try{
     const {data:schools,error:schoolErr}=await supabaseClient
       .from('admission_schools')
-      .select('id,name,region,college,code,degree,major,research,quota,score_line,exam_subjects,data_year,tier_label,url,note,source_site,fetched_at')
+      .select('id,name,region,college,code,degree,major,research,quota,score_line,exam_subjects,data_year,tier_label,url,note,source_site,website,grad_site,notice_url,major_cat_id,fetched_at')
       .order('name',{ascending:true})
       .limit(500);
 
@@ -1844,26 +1859,15 @@ async function loadCloudCollection(){
       const byName=new Map(db.schools.map(x=>[x.name,x]));
       const cloud=schools.map(c=>{
         const local=byName.get(c.name||'');
+        const entry=normalizeSchoolEntry(c);
         return {
+          ...entry,
           id:c.id||uid(),
-          name:c.name||'',
-          region:c.region||'',
-          college:c.college||'',
-          code:c.code||'',
-          degree:c.degree||'',
-          major:c.major||'',
-          research:c.research||'',
-          quota:c.quota||'',
-          scoreLine:c.score_line||'',
-          examSubjects:c.exam_subjects||'',
-          dataYear:c.data_year||'',
-          tier:local?local.tier:'',
-          url:c.url||'',
-          note:c.note||'',
-          source_site:c.source_site||'',
-          origin:'collected',
+          tier:local?local.tier:(c.tier_label||''),
+          segments:local?local.segments:[],
           favorite:local?local.favorite:false,
-          compare:local?local.compare:false
+          compare:local?local.compare:false,
+          origin:'collected'
         };
       });
       const manualSchools=db.schools.filter(x=>x.origin!=='collected');
@@ -2146,6 +2150,8 @@ async function initAuth(){
     if(token!==authChangeToken) return;
 
     await subscribeCloudRealtime(user);
+    subscribeCloudNewsRealtime();
+    startNewsPolling();
   }
 
   await handleAuthChange(sessionUser);
@@ -2405,42 +2411,96 @@ document.querySelectorAll('.nav button').forEach(b=>{
 // 云端时政热点（hot_news）；读取失败或为空时回退本地示例池，不编造新闻
 let cloudNews=[];
 let newsLastFetched='';
+let newsLastRefresh='';
 let newsFilter='全部';
 let newsExpanded=false;
-const NEWS_CATEGORIES=['国内时政','国际时政','教育政策','科技动态','经济政策','考研政策'];
+let newsSyncState='';
+let newsTimer=null;
+let newsRealtimeChannel=null;
+let knownNewsIds=new Set();
+let newsNewCount=0;
 
-async function loadCloudNews(){
-  if(!supabaseAvailable) return;
+// 展示口径（考研政治模块）；存量分类值归一映射，避免把旧标签打散
+const NEWS_CATEGORIES=['国内政策会议','国际时政','经济与新质生产力','科技动态','教育科技政策','考研政策'];
+const NEWS_CAT_MAP={
+  '国内时政':'国内政策会议','政策资讯':'国内政策会议',
+  '经济政策':'经济与新质生产力','教育政策':'教育科技政策'
+};
+function normCat(cat){ return NEWS_CAT_MAP[cat]||cat||'国内政策会议'; }
+// 辅助知识模块映射（仅复习提示，不代表考纲、不代表必考）
+const NEWS_MODULES={
+  '国内政策会议':'毛中特 · 时政与党的建设',
+  '国际时政':'当代世界经济与政治 · 时政',
+  '经济与新质生产力':'毛中特 · 经济建设',
+  '科技动态':'毛中特 · 科技创新',
+  '教育科技政策':'思修 · 教育 / 毛中特',
+  '考研政策':'考研流程'
+};
+const NEWS_STOP=new Set(['关于','印发','通知','意见','工作','会议','讲话','记者','答记者问','负责人','就','进一步','做好','我国','全国','今年','去年','发布','政策','推动','发展','一个','这个','以及','但是','我们','他们','已经','可以','进行','通过','相关','有关','其中','同时','目前','此次','本次']);
+function extractKeywords(title){
+  const parts=String(title||'').split(/[，。、：:；;“”‘’（）()《》\s\-—/]/).map(s=>s.trim()).filter(s=>s.length>=2&&!NEWS_STOP.has(s));
+  return [...new Set(parts)].slice(0,4);
+}
+
+async function loadCloudNews(opts={}){
+  const silent=!!opts.silent;
+  if(!supabaseAvailable){ if(!silent) setNewsState('离线模式：云端不可用','#999'); return; }
+  if(!silent) setNewsState('正在检查云端动态…','#2563eb');
   try{
     const {data,error}=await supabaseClient
       .from('hot_news')
-      .select('id,title,summary,category,publish_date,source,source_site,url,fetched_at')
+      .select('id,title,summary,category,publish_date,source,source_site,url,status,fetched_at')
       .order('publish_date',{ascending:false, nullsFirst:false})
       .order('fetched_at',{ascending:false})
       .limit(300);
-    if(error || !Array.isArray(data)) return;
+    if(error || !Array.isArray(data)){ throw new Error(error?error.message:'返回数据异常'); }
+
+    const newIds=new Set(data.map(n=>n.id));
+    // 增量：本次拉到而本地未知的条目计为新消息（首次加载不计提示）
+    if(knownNewsIds.size){
+      newsNewCount=[...newIds].filter(id=>!knownNewsIds.has(id)).length;
+    }
+    knownNewsIds=newIds;
+
     if(data.length){
       cloudNews=data.map(n=>({
+        id:n.id,
         title:n.title||'',
         summary:n.summary||'',
-        category:n.category||'',
+        category:normCat(n.category||''),
+        rawCategory:n.category||'',
         date:n.publish_date||'',
         source:n.source||'',
         url:n.url||'',
-        fetchedAt:(n.fetched_at||'').slice(0,10)
+        status:n.status||'',
+        fetchedAt:n.fetched_at||'',
+        keywords:extractKeywords(n.title||'')
       }));
-      newsLastFetched=(data[0].fetched_at||'').slice(0,10);
+      newsLastFetched=(data[0].fetched_at||'');
     }
+    newsLastRefresh=new Date().toISOString();
+    setNewsState(newsNewCount>0?`有 ${newsNewCount} 条新动态`:'已更新到最新','#16a34a');
     renderOverview();
     renderNewsPanel();
   }catch(e){
-    console.warn('云端时政热点读取失败，保留本地示例',e);
+    console.warn('云端时政热点读取失败，保留现有热点',e);
+    // 采集 / 读取失败时不清空已有热点
+    setNewsState('云端读取失败，已保留现有热点','#dc2626');
   }
 }
 
+function setNewsState(text,color){
+  newsSyncState=text;
+  const el=document.getElementById('newsSyncState');
+  if(el){ el.textContent=text; el.style.color=color||''; }
+}
+
 function filteredNews(){
-  if(newsFilter==='全部') return cloudNews;
-  return cloudNews.filter(n=>n.category===newsFilter);
+  const q=(document.getElementById('newsSearch')?.value||'').toLowerCase().trim();
+  let arr=cloudNews;
+  if(newsFilter!=='全部') arr=arr.filter(n=>n.category===newsFilter);
+  if(q) arr=arr.filter(n=>((n.title||'')+' '+(n.source||'')+' '+(n.summary||'')+' '+(n.keywords||[]).join(' ')).toLowerCase().includes(q));
+  return arr;
 }
 
 function renderNewsPanel(){
@@ -2452,7 +2512,12 @@ function renderNewsPanel(){
   if(!panel||!list) return;
   if(!cloudNews.length){ panel.style.display='none'; return; }
   panel.style.display='';
-  if(timeEl) timeEl.textContent=newsLastFetched?('最近更新 '+fmtCN(newsLastFetched)):'';
+  if(timeEl){
+    const parts=[];
+    if(newsLastFetched) parts.push('最近采集 '+fmtCN(newsLastFetched.slice(0,10)));
+    if(newsLastRefresh) parts.push('本机刷新 '+fmtCN(newsLastRefresh.slice(0,10))+' '+newsLastRefresh.slice(11,16));
+    timeEl.textContent=parts.join(' · ');
+  }
 
   const cats=['全部',...NEWS_CATEGORIES];
   if(filters){
@@ -2464,16 +2529,22 @@ function renderNewsPanel(){
 
   const items=filteredNews();
   const shown=newsExpanded?items:items.slice(0,5);
-  list.innerHTML=shown.map(n=>`
+  list.innerHTML=shown.map(n=>{
+    const mod=NEWS_MODULES[n.category]||'';
+    const kw=(n.keywords||[]).map(k=>`<span class="tag gray">${esc(k)}</span>`).join('');
+    return `
     <div class="news-item">
       <div class="news-title">${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>`:esc(n.title)}</div>
+      ${n.summary?`<div class="news-summary">${esc(n.summary)}</div>`:''}
       <div class="news-meta">
         <span>${esc(n.source||'')}</span>
-        ${n.date?`<span>${fmtCN(n.date)}</span>`:''}
-        ${n.category?`<span class="tag gray">${esc(n.category)}</span>`:''}
+        ${n.date?`<span>发布 ${fmtCN(n.date)}</span>`:''}
+        <span class="tag gray">${esc(n.category)}</span>
         ${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener">原文 ↗</a>`:''}
       </div>
-    </div>`).join('') || '<div class="empty">该分类暂无官方消息</div>';
+      ${(mod||kw)?`<div class="news-extra">${mod?`<span class="tag purple">${esc(mod)}</span>`:''}${kw}</div>`:''}
+    </div>`;
+  }).join('') || '<div class="empty">该分类暂无官方消息</div>';
   if(moreBtn){
     moreBtn.style.display=items.length>5?'':'none';
     moreBtn.textContent=newsExpanded?'收起':'查看更多';
@@ -2482,6 +2553,29 @@ function renderNewsPanel(){
 
 function setNewsFilter(c){ newsFilter=c; renderNewsPanel(); }
 function toggleNewsMore(){ newsExpanded=!newsExpanded; renderNewsPanel(); }
+
+// 手动刷新：拉取云端最新热点，失败保留现有数据
+async function refreshCloudNews(){ await loadCloudNews(); }
+
+// 订阅公开热点表 Realtime：后台新条目入库后推送前端
+function subscribeCloudNewsRealtime(){
+  if(!supabaseAvailable||!supabaseClient||newsRealtimeChannel) return;
+  try{
+    newsRealtimeChannel=supabaseClient
+      .channel('hot-news')
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'hot_news'},()=>{
+        console.log('检测到热点新条目，刷新…');
+        loadCloudNews({silent:true});
+      })
+      .subscribe((status)=>{ console.log('热点 Realtime 订阅：',status); });
+  }catch(e){ console.warn('热点 Realtime 订阅失败',e); }
+}
+
+// 运行期间定时检查云端新数据（2 分钟，处于 1–5 分钟区间）
+function startNewsPolling(){
+  if(newsTimer) return;
+  newsTimer=setInterval(()=>{ loadCloudNews({silent:true}); },2*60*1000);
+}
 
 const DAILY_POOL=[
   {head:'中央经济工作会议部署 2027 年经济工作',sub:'坚持稳中求进，实施积极有为的宏观政策，稳就业、稳企业、稳市场、稳预期，推动经济持续向新向优向好。'},
@@ -4371,6 +4465,7 @@ function renderSchools(){
   const f=document.getElementById('schoolFilter')?.value||'';
   const tf=document.getElementById('schoolTierFilter')?.value||'';
   const pf=document.getElementById('schoolPlanFilter')?.value||'';
+  const mf=document.getElementById('schoolMajorFilter')?.value||'';
 
   const regions=[...new Set(db.schools.map(x=>x.region).filter(Boolean))];
   const sel=document.getElementById('schoolFilter');
@@ -4380,6 +4475,16 @@ function renderSchools(){
     regions.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('');
 
   sel.value=regions.includes(old)?old:'';
+
+  // 专业方向下拉：从专业名称 / 研究方向聚合
+  const majors=[...new Set(db.schools.map(x=>(x.major||'').trim()).filter(Boolean))];
+  const msel=document.getElementById('schoolMajorFilter');
+  const oldM=msel?msel.value:'';
+  if(msel){
+    msel.innerHTML='<option value="">全部专业方向</option>'+
+      majors.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');
+    msel.value=majors.includes(oldM)?oldM:'';
+  }
 
   const tierOf=x=>{
     const t=schoolTier(x.name);
@@ -4393,6 +4498,7 @@ function renderSchools(){
       (!f||x.region===f)&&
       (!tf||tierOf(x)===tf)&&
       (!pf||x.tier===pf)&&
+      (!mf||(x.major||'').trim()===mf)&&
       (!schoolFavOnly||x.favorite);
   };
 
@@ -4454,8 +4560,8 @@ function renderSchoolCompare(){
   if(!chosen.length){ box.innerHTML=''; return; }
 
   const rows=[
-    ['院校','name'],['定位分层','tier'],['地区','region'],['专业方向','major'],['研究方向','research'],['专业课科目','examSubjects'],
-    ['招生人数','quota'],['分数线','scoreLine'],['备注','note']
+    ['院校','name'],['地区','region'],['定位分层','tier'],['专业名称','major'],['研究方向','research'],['学制','degree'],
+    ['专业课科目','examSubjects'],['招生人数','quota'],['复试线','scoreLine'],['备注','note']
   ];
 
   box.innerHTML=`
@@ -4474,7 +4580,7 @@ function renderSchoolCompare(){
             ${chosen.map(x=>{
               const detail=x.url?normalizeSchoolUrl(x.url):'';
               const major=schoolMajorUrl(x.url, x.majorCatId);
-              const link=`<div class="school-links">${detail?`<a href="${esc(safeUrl(detail))}" target="_blank" rel="noopener">院校页 ↗</a>`:''}<a href="${esc(safeUrl(major))}" target="_blank" rel="noopener">专业目录 ↗</a></div>`;
+              const link=`<div class="school-links">${detail?`<a href="${esc(safeUrl(detail))}" target="_blank" rel="noopener">院校页 ↗</a>`:''}<a href="${esc(safeUrl(major))}" target="_blank" rel="noopener">${esc(majorLinkLabel(x))}</a></div>`;
               return `<td>${link}</td>`;
             }).join('')}
           </tr>
@@ -4486,22 +4592,69 @@ function renderSchoolCompare(){
 function openSchoolDetail(id){
   const x=db.schools.find(a=>a.id===id);
   if(!x)return;
+
+  const is28=String(x.dataYear||'').slice(0,4)==='2028';
+  const phd=isPhdSchool(x);
+  // 字段空值显式标注：招生类缺口标「官方暂未公布」，其余标「待核验」；不填猜测值
+  const fld=(label,val,empty='官方暂未公布')=>`<div class="sd-field"><label>${esc(label)}</label><div>${val?esc(val):`<span class="task-meta">${esc(empty)}</span>`}</div></div>`;
+  const sec=(title,inner)=>`<div class="group-title">${esc(title)}</div><div class="sd-grid">${inner}</div>`;
+
   const segRows=(x.segments||[]).map(s=>`<tr><td>${esc(s.range||'')}</td><td>${esc(s.retest??'')}</td><td>${esc(s.admit??'')}</td><td>${esc(s.rate||'')}</td></tr>`).join('');
   const segHtml=(x.segments&&x.segments.length)
     ? `<table class="seg-table"><thead><tr><th>分数段</th><th>进复试</th><th>录取</th><th>录取率</th></tr></thead><tbody>${segRows}</tbody></table>`
-    : '<div class="empty">暂无分段录取数据。可点「编辑」手动录入；历年分段以研招网及目标院校官方公示为准。</div>';
-  const info=[['定位分层',x.tier],['地区',x.region],['专业代码',x.code],['研究方向',x.research],['专业课科目',x.examSubjects],['统考名额',x.quota],['近年复试线',x.scoreLine],['数据年份',x.dataYear],['备注',x.note]];
+    : '<div class="empty">暂无分段录取数据。历年分段以研招网及目标院校官方公示为准。</div>';
+
+  // A 基本信息
+  const secBasic=sec('学校基本信息',
+    fld('所在地',x.region,'待核验')+
+    fld('相关学院',x.college,'待核验')+
+    fld('学校官网',x.website,'暂未找到官方页面')+
+    fld('研究生院 / 招生网',x.gradSite,'暂未找到官方页面')+
+    fld('学校层次',x.tier||schoolTier(x.name).join('/'),'待核验')+
+    fld('备注',x.note,'—')
+  );
+
+  // B 招生信息（28 届口径）
+  const secAdmit=sec('招生信息（2028 届）',
+    fld('初试科目',x.examSubjects,'官方暂未公布')+
+    fld('招生计划 / 统考名额',x.quota,'官方暂未公布')+
+    fld('推免人数','','官方暂未公布')+
+    fld('参考书目','','官方暂未公布')+
+    fld('信息年份',x.dataYear||'','待核验')
+  );
+
+  // C 专业信息
+  const secMajor=sec('专业信息',
+    fld('专业代码',x.code,'待核验')+
+    fld('专业名称',x.major,'待核验')+
+    fld('研究方向',x.research,'待核验')+
+    fld('学制',x.degree,'官方暂未公布')+
+    fld('专业课科目',x.examSubjects,'官方暂未公布')
+  );
+
+  // D 历史考研数据
+  const secHist=sec('历史考研数据（往届参考，非 28 届口径）',
+    fld('历年复试线',x.scoreLine,'官方暂未公布')+
+    fld('拟录取名单','','官方暂未公布')+
+    fld('调剂信息','','官方暂未公布')+
+    fld('报录比','','官方暂未公布')
+  );
+
   modal('院校详情',`
     <div class="sd-head">
-      <div class="sd-title"><b>${esc(x.name)}</b>${isPhdSchool(x)?'<span class="tag orange">博士简章</span>':''}${planTag(x)}${tierTags(x)}${elecTag(x.name)}</div>
-      <div class="sd-sub">${x.college?esc(x.college)+' · ':''}${x.code?esc(x.code)+' / ':''}${esc(x.major||'专业方向待核验')}${x.degree?' · '+esc(x.degree):''}${isPhdSchool(x)?' · 该条目为博士招生简章，硕士口径以院校官网为准':''}</div>
+      <div class="sd-title"><b>${esc(x.name)}</b>${phd?'<span class="tag orange">博士简章</span>':''}${planTag(x)}${tierTags(x)}${elecTag(x.name)}</div>
+      <div class="sd-sub">${x.college?esc(x.college)+' · ':''}${x.code?esc(x.code)+' / ':''}${esc(x.major||'专业方向待核验')}${x.degree?' · '+esc(x.degree):''}</div>
+      ${phd?'<div class="task-meta" style="margin-top:4px">该条目为博士招生简章，硕士报考口径以院校研究生院官网为准。</div>':''}
+      ${is28?'':'<div class="task-meta" style="margin-top:4px">当前为历史 / 往届数据；2028 届简章、目录、科目、计划等官方暂未公布，发布后自动更新。</div>'}
     </div>
-    <div class="sd-grid">
-      ${info.map(([k,v])=>`<div class="sd-field"><label>${esc(k)}</label><div>${v?esc(v):'<span class="task-meta">待核验</span>'}</div></div>`).join('')}
-    </div>
+    ${secBasic}
+    ${secAdmit}
+    ${secMajor}
+    ${secHist}
     <div class="group-title">复试录取分数段</div>
     ${segHtml}
-    <div class="school-links" style="margin-top:10px">${schoolEntryLinks(x)}</div>
+    <div class="group-title">官方入口</div>
+    <div class="school-links" style="margin-top:6px">${schoolEntryLinks(x)}</div>
     <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px">
       <button class="btn gray" onclick="closeModal();openSchool('${x.id}')">✎ 编辑院校信息</button>
     </div>
@@ -5282,7 +5435,7 @@ renderAll();
 renderCalendar();
 updateTimerDisplay();
 // SDK 就绪后：先恢复登录会话与云端工作区（已登录则自动加载，未登录保持本地），再拉取公开时政热点
-ensureSupabase().then(()=>{ initAuth(); loadCloudNews(); });
+ensureSupabase().then(()=>{ initAuth(); loadCloudNews(); subscribeCloudNewsRealtime(); startNewsPolling(); });
 
 // 按 URL hash 恢复上次所在页面（外链跳转返回 / 页面重载后不再落回总览）
 (function restoreHash(){
