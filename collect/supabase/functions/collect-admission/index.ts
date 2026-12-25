@@ -255,7 +255,7 @@ async function collectNationalLine(): Promise<InfoRow[]> {
       publish_date: NATIONAL_DATE,
       source: SOURCE_NAME,
       url: NATIONAL_URL,
-      status: '已核验',
+      status: '已发布',
       note,
       source_site: SOURCE_SITE,
       content_hash: contentHash(cat, NATIONAL_URL, note),
@@ -334,22 +334,50 @@ Deno.serve(async (req: Request) => {
       errors.push(`国家线: ${e instanceof Error ? e.message : String(e)}`);
     }
 
-    // 4) 读取现有指纹，仅写入新增 / 内容变化的条目
+    // 4) 读取现有记录（含完整快照字段），仅写入新增 / 内容变化的条目；
+    //    内容变化时先把旧快照写入 admission_info_versions，保留历史版本，不静默覆盖。
     let existing: Record<string, unknown>[] = [];
     try {
-      existing = await restGet('admission_infos', 'id,content_hash');
+      existing = await restGet(
+        'admission_infos',
+        'id,title,type,publish_date,source,url,status,note,source_site,content_hash,data_year'
+      );
     } catch (e) {
       errors.push(`读取现有记录: ${e instanceof Error ? e.message : String(e)}`);
     }
 
-    const existingHash = new Map<string, string>();
-    for (const row of existing) existingHash.set(String(row.id), String(row.content_hash ?? ''));
+    const existingRow = new Map<string, Record<string, unknown>>();
+    for (const row of existing) existingRow.set(String(row.id), row);
 
     for (const item of collected) {
-      const prev = existingHash.get(item.id);
-      if (prev !== undefined && prev === item.content_hash) {
+      const prev = existingRow.get(item.id);
+      const prevHash = prev ? String(prev.content_hash ?? '') : undefined;
+      if (prev !== undefined && prevHash === item.content_hash) {
         skipped++;
         continue;
+      }
+      // 已有条目且内容发生变化：先留存旧版本快照
+      if (prev !== undefined) {
+        try {
+          await restInsert('admission_info_versions', {
+            info_id: item.id,
+            title: String(prev.title ?? ''),
+            type: String(prev.type ?? ''),
+            data_year: String(prev.data_year ?? ''),
+            publish_date: prev.publish_date ?? null,
+            source: String(prev.source ?? ''),
+            url: String(prev.url ?? ''),
+            status: String(prev.status ?? ''),
+            note: String(prev.note ?? ''),
+            source_site: String(prev.source_site ?? ''),
+            snapshot: prev,
+            content_hash: prevHash ?? '',
+            change_reason: 'updated',
+            captured_at: new Date().toISOString(),
+          });
+        } catch (e) {
+          errors.push(`历史版本留存: ${e instanceof Error ? e.message : String(e)}`);
+        }
       }
       try {
         await restUpsert('admission_infos', { ...item, fetched_at: new Date().toISOString() }, 'id');

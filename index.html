@@ -949,7 +949,7 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
     </select>
     <select id="infoStatusFilter" onchange="renderInfo()">
       <option value="">全部状态</option>
-      <option>待核验</option><option>已核验</option><option>第三方信息</option><option>待更新</option>
+      <option>待核验</option><option>已核验</option><option>已发布</option><option>第三方信息</option><option>待更新</option><option>官方暂未公布</option><option>采集失败</option>
     </select>
     <select id="infoCohortFilter" onchange="renderInfo()">
       <option value="">全部届别</option>
@@ -2230,6 +2230,29 @@ function majorLinkLabel(x){
   return (x.majorCatId&&schoolIdOf(x.url))?'专业目录 ↗':'目录检索 ↗';
 }
 
+// 实测为博士简章的条目（研招网栏目标题含「博士」）；仅作性质提示，不作为硕士口径，不删除记录。
+const PHD_SCHOOLS=new Set(['上海师范大学','东北农业大学','中国民航大学','华侨大学','南方医科大学','哈尔滨理工大学','大理大学','宁夏大学','安徽农业大学','安徽师范大学','山东财经大学','成都中医药大学','成都信息工程大学','江苏师范大学','河南大学','河南理工大学','海军工程大学','西北师范大学','西安工程大学','辽宁科技大学','青海大学']);
+function isPhdSchool(x){ return PHD_SCHOOLS.has(String(x&&x.name||'')); }
+
+// 院校官方入口分组渲染：有可靠官方链接才给外链；无值显式提示「暂未找到官方页面」，不凭校名拼接域名。
+function schoolEntryLinks(x){
+  const entries=[
+    {label:'招生简章 / 章程', url:x.url},
+    {label:'学校官网', url:x.website||''},
+    {label:'研究生院 / 招生网', url:x.gradSite||''},
+    {label:'招生公告栏目', url:x.noticeUrl||''},
+  ];
+  const links=entries.filter(e=>safeUrl(e.url));
+  const missing=entries.filter(e=>!safeUrl(e.url));
+  let html=links.map(e=>`<a href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener">${esc(e.label)} ↗</a>`).join('');
+  const major=schoolMajorUrl(x.url, x.majorCatId);
+  html+=`<a href="${esc(safeUrl(major))}" target="_blank" rel="noopener">${majorLinkLabel(x).replace(' ↗','')} ↗</a>`;
+  if(missing.length){
+    html+=`<span class="task-meta">${missing.map(e=>esc(e.label)).join(' / ')}：暂未找到官方页面</span>`;
+  }
+  return html;
+}
+
 // 来源网站域名 → 可读名称
 const SOURCE_SITES={
   'yz.chsi.com.cn':'研招网',
@@ -2273,6 +2296,11 @@ function cohortOf(x){
 function cohortLabel(x){
   const c=cohortOf(x);
   return c==='28'?'28届':c==='27'?'27级(往届)':c==='hist'?'往届':'待核验';
+}
+// 核验状态口径：存量「已核验」按「已发布」展示；其余状态原样保留。
+function statusLabel(x){
+  const s=String(x.status||'待核验');
+  return s==='已核验'?'已发布':s;
 }
 
 // 公开 985 / 211 名单（按校名包含匹配；遗漏院校可在编辑中补充）
@@ -4003,7 +4031,7 @@ function renderInfo(){
           ${x.origin==='collected'?'<span class="tag gray">采集</span>':''}
         </div>
         <div class="li-meta">
-          发布 ${fmtCN(x.date)} · 适用${esc(cohortLabel(x))} · ${esc(sourceName(x))} · 核验：${esc(x.status)}
+          发布 ${fmtCN(x.date)} · 适用${esc(cohortLabel(x))} · ${esc(sourceName(x))} · 核验：${esc(statusLabel(x))}
           ${x.updatedAt?` · 采集于 ${esc(x.updatedAt)}`:''}
           ${x.url?` · <a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">原文 ↗</a>`:''}
         </div>
@@ -4384,7 +4412,7 @@ function renderSchools(){
       <div class="sc-head">
         <button class="star ${x.favorite?'on':''}" onclick="toggleSchoolFav('${x.id}')">${x.favorite?'★':'☆'}</button>
         <button class="sc-name" onclick="openSchoolDetail('${x.id}')"><b>${esc(x.name)}</b></button>
-        <span class="sc-tags">${planTag(x)}${tierTags(x)}${elecTag(x.name)}${x.origin==='collected'?'<span class="tag gray">采集</span>':''}</span>
+        <span class="sc-tags">${isPhdSchool(x)?'<span class="tag orange">博士简章</span>':''}${planTag(x)}${tierTags(x)}${elecTag(x.name)}${x.origin==='collected'?'<span class="tag gray">采集</span>':''}</span>
         <span class="sc-ops">
           <label class="sc-compare"><input type="checkbox" ${x.compare?'checked':''} onchange="toggleSchoolCompare('${x.id}')">对比</label>
           <button class="btn gray icon" title="编辑" onclick="openSchool('${x.id}')">✎</button>
@@ -4465,15 +4493,15 @@ function openSchoolDetail(id){
   const info=[['定位分层',x.tier],['地区',x.region],['专业代码',x.code],['研究方向',x.research],['专业课科目',x.examSubjects],['统考名额',x.quota],['近年复试线',x.scoreLine],['数据年份',x.dataYear],['备注',x.note]];
   modal('院校详情',`
     <div class="sd-head">
-      <div class="sd-title"><b>${esc(x.name)}</b>${planTag(x)}${tierTags(x)}${elecTag(x.name)}</div>
-      <div class="sd-sub">${x.college?esc(x.college)+' · ':''}${x.code?esc(x.code)+' / ':''}${esc(x.major||'专业方向待核验')}${x.degree?' · '+esc(x.degree):''}</div>
+      <div class="sd-title"><b>${esc(x.name)}</b>${isPhdSchool(x)?'<span class="tag orange">博士简章</span>':''}${planTag(x)}${tierTags(x)}${elecTag(x.name)}</div>
+      <div class="sd-sub">${x.college?esc(x.college)+' · ':''}${x.code?esc(x.code)+' / ':''}${esc(x.major||'专业方向待核验')}${x.degree?' · '+esc(x.degree):''}${isPhdSchool(x)?' · 该条目为博士招生简章，硕士口径以院校官网为准':''}</div>
     </div>
     <div class="sd-grid">
       ${info.map(([k,v])=>`<div class="sd-field"><label>${esc(k)}</label><div>${v?esc(v):'<span class="task-meta">待核验</span>'}</div></div>`).join('')}
     </div>
     <div class="group-title">复试录取分数段</div>
     ${segHtml}
-    <div class="school-links" style="margin-top:10px">${x.url?`<a href="${esc(safeUrl(normalizeSchoolUrl(x.url)))}" target="_blank" rel="noopener">院校页 ↗</a>`:''}<a href="${esc(safeUrl(schoolMajorUrl(x.url, x.majorCatId)))}" target="_blank" rel="noopener">${majorLinkLabel(x)}</a></div>
+    <div class="school-links" style="margin-top:10px">${schoolEntryLinks(x)}</div>
     <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px">
       <button class="btn gray" onclick="closeModal();openSchool('${x.id}')">✎ 编辑院校信息</button>
     </div>
@@ -4840,6 +4868,9 @@ function normalizeSchoolEntry(raw){
     tier:raw.tier||raw.tier_label||'',
     url:raw.url||'',
     majorCatId:raw.majorCatId||raw.major_cat_id||'',
+    website:raw.website||'',
+    gradSite:raw.grad_site||raw.gradSite||'',
+    noticeUrl:raw.notice_url||raw.noticeUrl||'',
     note:raw.note||'',
     source_site:raw.source_site||'',
     favorite:!!raw.favorite,
