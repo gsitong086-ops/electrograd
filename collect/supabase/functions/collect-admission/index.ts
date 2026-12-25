@@ -178,9 +178,13 @@ async function collectSection(section: { type: string; path: string }): Promise<
   let m: RegExpExecArray | null;
   while ((m = re.exec(body)) !== null) {
     const href = m[1];
-    const title = m[2].replace(/\s+/g, ' ').trim();
+    let title = cleanCell(m[2]);
     if (!title || title.length < 6 || BAD_TITLE.test(title)) continue;
+    // 残留链接标签或纯锚点文本视为解析噪声，跳过
+    if (/<a\s|\/a>/.test(title)) continue;
     const url = normUrl(href);
+    // 国家线总览页已由 collectNationalLine 按学科门类派生，栏目列表不再重复抓取其泛化条目
+    if (url === NATIONAL_URL) continue;
     const date = parseDateFromHref(href);
     items.push({
       id: hashId(url, section.type),
