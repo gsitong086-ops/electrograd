@@ -929,7 +929,9 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
     <select id="infoCohortFilter" onchange="renderInfo()">
       <option value="">全部届别</option>
       <option value="28">28届（2028级）</option>
-      <option value="hist">往届历史参考</option>
+      <option value="27">27级（2027级·往届）</option>
+      <option value="hist">更早往届（2026及以前）</option>
+      <option value="pending">届别待核验</option>
     </select>
     <select id="infoSourceFilter" onchange="renderInfo()"><option value="">全部来源</option></select>
     <button class="btn gray small" id="infoFavOnly" onclick="toggleInfoFavOnly()">只看收藏</button>
@@ -1042,6 +1044,15 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
       <p>载入后端或本地采集生成的研招网信息条目，按链接去重并入；不会覆盖你已有的任务、课程、资料和日程。</p>
       <button class="btn light" onclick="document.getElementById('collectFile').click()">选择采集文件</button>
       <input type="file" id="collectFile" accept=".json,application/json" style="display:none" onchange="importCollected(event)">
+    </div>
+    <div class="backup-card">
+      <h4>从本地救援备份恢复</h4>
+      <p>浏览器在损坏导入、数据冲突、账号切换前自动留存的历史备份。恢复前会再次留存当前数据，且不删除已有备份。</p>
+      <select id="rescueBackupSelect" style="width:100%;margin:6px 0;padding:6px"></select>
+      <div class="row">
+        <button class="btn gray small" onclick="renderRescuePanel()">刷新列表</button>
+        <button class="btn" onclick="restoreFromRescue()">从所选备份恢复</button>
+      </div>
     </div>
   </div>
 
@@ -1211,6 +1222,7 @@ function normalizeData(raw){
     status:x.status||'待核验',
     note:x.note||'',
     source_site:x.source_site||'',
+    dataYear:x.dataYear||x.data_year||'',
     favorite:!!x.favorite,
     read:!!x.read,
     updatedAt:x.updatedAt||'',
@@ -2194,19 +2206,31 @@ function sourceKey(x){
   return sourceHost(x)||(x.source||'').trim()||'未填写';
 }
 
-// 届别判定：28 届 = 2028 级入学、初试 2027 年 12 月。
-// 以后端回填的 data_year（入学年份）为准；data_year 为空时，再用标题/发布日期做展示层兜底。
-// 2027 及更早的招生条目属往届参考，不冒充本届；往届仅作历史对照。
+// 届别判定（阶段七口径，不靠发布日期单独认定）：
+//   28 = 2028 级入学（2027 年 12 月初试，本届）
+//   27 = 2027 级入学（往届参考）；hist = 2026 及更早往届
+//   pending = 届别无法确定：缺显式年份，或后端回填年份与标题年份冲突，统一标待核验
+// 优先级：后端 data_year（入学年份）→ 标题显式年份；两者冲突判 pending。
 function cohortOf(x){
-  const dy=(x.dataYear||x.data_year||'').slice(0,4);
-  if(dy) return dy==='2028' ? '28' : 'hist';
+  const dy=String(x.dataYear||x.data_year||'').slice(0,4);
   const t=(x.title||'')+' '+(x.note||'');
-  const y=(x.date||'').slice(0,4);
-  if(/2028\s*年.*(硕士|研究生|考研)/.test(t)) return '28';
-  if(/202[0-7]\s*年.*(硕士|研究生)/.test(t)) return 'hist';
-  return y>='2027' ? '28' : 'hist';
+  const titleY=(t.match(/20\d{2}/)||[''])[0];
+  if(dy && titleY && dy!==titleY) return 'pending';
+  if(dy){
+    if(dy==='2028') return '28';
+    if(dy==='2027') return '27';
+    if(dy<='2026') return 'hist';
+    return 'pending';
+  }
+  if(titleY==='2028') return '28';
+  if(titleY==='2027') return '27';
+  if(titleY && titleY<='2026') return 'hist';
+  return 'pending';
 }
-function cohortLabel(x){ return cohortOf(x)==='28' ? '28届' : '往届'; }
+function cohortLabel(x){
+  const c=cohortOf(x);
+  return c==='28'?'28届':c==='27'?'27级(往届)':c==='hist'?'往届':'待核验';
+}
 
 // 公开 985 / 211 名单（按校名包含匹配；遗漏院校可在编辑中补充）
 const C985=['北京大学','中国人民大学','清华大学','北京航空航天大学','北京理工大学','北京师范大学','中国农业大学','南开大学','天津大学','大连理工大学','东北大学','吉林大学','哈尔滨工业大学','复旦大学','同济大学','上海交通大学','华东师范大学','南京大学','东南大学','浙江大学','中国科学技术大学','厦门大学','山东大学','中国海洋大学','武汉大学','华中科技大学','湖南大学','中南大学','国防科技大学','中山大学','华南理工大学','四川大学','电子科技大学','重庆大学','西安交通大学','西北工业大学','兰州大学','西北农林科技大学','中央民族大学'];
@@ -3824,7 +3848,8 @@ function renderInfo(){
   const manual=db.infos.filter(x=>x.origin!=='collected'&&matches(x)).sort(sortDesc);
   const collected=db.infos.filter(x=>x.origin==='collected'&&matches(x)).sort(sortDesc);
   const current=db.infos.filter(x=>matches(x)&&cohortOf(x)==='28').sort(sortDesc);
-  const history=db.infos.filter(x=>matches(x)&&cohortOf(x)==='hist').sort(sortDesc);
+  const pending=db.infos.filter(x=>matches(x)&&cohortOf(x)==='pending').sort(sortDesc);
+  const history=db.infos.filter(x=>matches(x)&&['27','hist'].includes(cohortOf(x))).sort(sortDesc);
 
   const item=x=>`
     <div class="list-item">
@@ -3834,11 +3859,11 @@ function renderInfo(){
           <button class="dot-btn ${x.read?'read':'unread'}" title="标记已读 / 未读" onclick="toggleInfoRead('${x.id}')"></button>
           <span class="li-title-text">${esc(x.title)}</span>
           <span class="tag blue">${esc(x.type)}</span>
-          ${cohortOf(x)==='hist'?'<span class="tag gray">往届</span>':''}
+          ${cohortOf(x)==='27'?'<span class="tag gray">27级</span>':cohortOf(x)==='hist'?'<span class="tag gray">往届</span>':cohortOf(x)==='pending'?'<span class="tag orange">待核验</span>':''}
           ${x.origin==='collected'?'<span class="tag gray">采集</span>':''}
         </div>
         <div class="li-meta">
-          发布 ${fmtCN(x.date)} · ${esc(sourceName(x))} · ${esc(x.status)}
+          发布 ${fmtCN(x.date)} · 适用${esc(cohortLabel(x))} · ${esc(sourceName(x))} · 核验：${esc(x.status)}
           ${x.updatedAt?` · 采集于 ${esc(x.updatedAt)}`:''}
           ${x.url?` · <a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">原文 ↗</a>`:''}
         </div>
@@ -3853,16 +3878,21 @@ function renderInfo(){
   let html='';
   if(!cf || cf==='28'){
     if(current.length){
-      html+=`<div class="group-title">28届当前信息（${current.length}）</div>`+current.map(item).join('');
+      html+=`<div class="group-title">28届当前信息（${current.length}）· 跟踪 2028 级：2027 年发布的简章 / 专业目录 / 初试科目 / 招生计划 / 推免名额</div>`+current.map(item).join('');
     }
   }
-  if(!cf || cf==='hist'){
+  if(!cf || cf==='pending'){
+    if(pending.length){
+      html+=`<div class="group-title">届别待核验（${pending.length}）· 年份或口径存在歧义，未认定为本届，需人工对照官方公示</div>`+pending.map(item).join('');
+    }
+  }
+  if(!cf || cf==='27' || cf==='hist'){
     if(history.length){
       html+=`<div class="group-title">往届历史参考（${history.length}）· 仅供对照，非本届招生口径</div>`+history.map(item).join('');
     }
   }
   // 兼容旧分组入口（手动录入 / 采集）在未按届别查看时仍可见提示
-  if(!current.length&&!history.length){
+  if(!current.length&&!history.length&&!pending.length){
     html='<div class="empty">还没有收集考研信息</div>';
   }
   document.getElementById('infoList').innerHTML=html;
@@ -3910,6 +3940,10 @@ function openInfo(id){
       </select>
     </div>
     <div class="form-field">
+      <label>适用届别（自动判定，仅供参考）</label>
+      <input value="${esc(cohortLabel(x))}（${x.dataYear||x.data_year?'依据 '+esc(x.dataYear||x.data_year):'无显式年份，待核验'}）" disabled>
+    </div>
+    <div class="form-field">
       <label>备注</label>
       <textarea id="iNote">${esc(x.note)}</textarea>
     </div>
@@ -3934,6 +3968,7 @@ function openInfo(id){
       url:val('iUrl'),
       status:val('iStatus'),
       note:val('iNote'),
+      dataYear:x.dataYear||x.data_year||'',
       favorite:document.getElementById('iFav').checked,
       read:document.getElementById('iRead').checked,
       updatedAt:new Date().toISOString().slice(0,10),
@@ -4897,6 +4932,76 @@ function renderBackupStats(){
   document.getElementById('backupFocus').textContent=db.focusSessions.length;
 }
 
+// 本地救援备份：列出 localStorage 中所有 rescue 键及其元信息
+function listRescueBackups(){
+  const out=[];
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(!k) continue;
+    if(k!==RESCUE_KEY && !k.startsWith(RESCUE_KEY+'_')) continue;
+    const raw=localStorage.getItem(k)||'';
+    let count='?', exportedAt='';
+    try{
+      const p=JSON.parse(raw);
+      const d=(p&&p.data)||p||{};
+      count=['tasks','courses','resources','events','infos','schools'].reduce((n,kk)=>n+(Array.isArray(d[kk])?d[kk].length:0),0);
+      exportedAt=d.exportedAt||'';
+    }catch(_){}
+    out.push({key:k, raw, count, exportedAt});
+  }
+  out.sort((a,b)=>a.key===RESCUE_KEY?-1:b.key===RESCUE_KEY?1:a.key.localeCompare(b.key));
+  return out;
+}
+
+function rescueTagLabel(key){
+  const map={'before-import':'导入备份前','before-cloud-load':'云端覆盖前','account-switch':'切换账号前','conflict-local':'冲突保留本地前','before-rescue-restore':'本次恢复前'};
+  if(key===RESCUE_KEY) return '主救援备份（损坏自动留存）';
+  const tag=key.replace(RESCUE_KEY+'_','');
+  return map[tag]||tag;
+}
+
+function renderRescuePanel(){
+  const sel=document.getElementById('rescueBackupSelect');
+  if(!sel) return;
+  const prev=sel.value;
+  const list=listRescueBackups();
+  if(!list.length){
+    sel.innerHTML='<option value="">暂无本地救援备份</option>';
+    return;
+  }
+  sel.innerHTML=list.map(b=>{
+    const meta=`${b.count} 条${b.exportedAt?' · '+String(b.exportedAt).slice(0,10):''}`;
+    return `<option value="${esc(b.key)}">${esc(rescueTagLabel(b.key))}（${meta}）</option>`;
+  }).join('');
+  if(list.some(b=>b.key===prev)) sel.value=prev;
+}
+
+function restoreFromRescue(){
+  const sel=document.getElementById('rescueBackupSelect');
+  const key=sel&&sel.value;
+  if(!key){ alert('没有可用的本地备份。'); return; }
+  const raw=localStorage.getItem(key);
+  if(!raw){ alert('备份内容已不存在，请刷新列表。'); return; }
+  let parsed;
+  try{ parsed=JSON.parse(raw); }catch(e){ alert('备份损坏，无法恢复：'+e.message); return; }
+  const imported=(parsed&&parsed.data)||parsed;
+  if(!imported||typeof imported!=='object'){ alert('备份格式不正确。'); return; }
+  const required=['tasks','courses','resources','events','infos','schools'];
+  if(!required.every(k=>Array.isArray(imported[k]))){ alert('备份缺少必要数据字段，未恢复。'); return; }
+  if(!confirm('从该备份恢复将覆盖当前浏览器中的全部数据。\n建议先导出当前数据备份。确定继续吗？')) return;
+  // 二次保护：恢复前把当前数据另存为新 rescue 标签，不覆盖已有备份
+  stashLocalRescue('before-rescue-restore');
+  db=normalizeData(imported);
+  localStorage.setItem(KEY,JSON.stringify(db));
+  renderAll();
+  renderCalendar();
+  updateTimerDisplay();
+  cloudLocalDirty=true;
+  if(cloudSyncUserId&&supabaseAvailable) scheduleCloudSync();
+  renderRescuePanel();
+  alert('已从本地救援备份恢复。');
+}
+
 /* =========================
    13. 通用操作
 ========================= */
@@ -4980,6 +5085,7 @@ function renderAll(){
   renderStats();
   renderBackupStats();
   renderTrash();
+  renderRescuePanel();
 }
 
 /* =========================

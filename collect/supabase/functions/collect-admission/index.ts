@@ -89,16 +89,16 @@ function parseDateFromHref(href: string): string {
   return `${m[1]}-${m[2]}-${m[3]}`;
 }
 
-// 招生届别（入学年份 YYYY）后端推断：
-//   - 标题在“招生/硕士/研究生/研考/考研/简章/统考”语境下出现显式年份，取该年份；
-//   - 否则退回发布日期年份；政策类无强届别，按发布年归档。
+// 招生届别（入学年份 YYYY）后端推断（阶段七口径）：
+//   - 标题在“招生/硕士/研究生/研考/考研/简章/统考”语境下出现显式年份，取该年份（确定口径）；
+//   - 标题无显式年份时，届别存疑，不凭发布日期回填入学年份，返回空串，由前端归“待核验”；
 //   - 仅记录归档依据年份，不据此断言为本届；28 届 = 2028 级，由前端按 data_year 判定。
-function inferAdmissionYear(title: string, dateStr: string): string {
+function inferAdmissionYear(title: string, _dateStr: string): string {
   const t = String(title || '');
   const near = /招生|硕士|研究生|研考|考研|简章|统考/.test(t);
   const m = t.match(/20\d{2}/);
   if (m && near) return m[0];
-  return (dateStr || '').slice(0, 4) || '';
+  return '';
 }
 
 function normUrl(href: string): string {
