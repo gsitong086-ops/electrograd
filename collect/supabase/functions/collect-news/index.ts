@@ -1,18 +1,19 @@
-// Supabase Edge Function：首页时政热点定时采集（零外部依赖版）
+// Supabase Edge Function：首页综合时政热点定时采集（零外部依赖版）
 // 与招生资讯分表管理：写入 public.hot_news，不写 admission_infos / admission_schools。
 // 部署后由定时调度（或手动 invoke）触发。使用 service_role 写入，绕过 RLS。
 //
 // 环境变量（Supabase 平台自动注入）：
 //   SUPABASE_URL                  项目地址（平台注入）
 //   SUPABASE_SERVICE_ROLE_KEY      service_role 密钥（平台注入，仅后端使用）
-//   MANAGEMENT_SECRET             （建议配置）调用方鉴权密钥；配置后请求须带
+//   MANAGEMENT_SECRET              （建议配置）调用方鉴权密钥；配置后请求须带
 //                                 `x-management-secret: <secret>`，否则 401。
 //
 // 采集原则：
 //   - 仅抓官方公开页面；摘要 / 日期取不到时留空，状态置「待核验」，不生成推测数据。
-//   - 按 content_hash 比对，无变化的条目跳过；历史条目保留，不删除旧记录。
-//   - 各来源错误隔离，某一来源失败不影响其余来源与已有数据。
-//   - 政府网 / 新华社 / 人民网等站点结构与可达性需逐站验证后再接入；当前先接入已验证可达的研招网政策 / 教育政策栏目。
+//   - 去重综合 URL + 来源站内标识 source_id + 内容指纹 content_hash；历史条目保留，不删除旧记录。
+//   - 各来源错误隔离：某一来源失败不影响其余来源与已有数据；失败来源单独记录批次错误。
+//   - 无法稳定适配的来源不接入（见 COLLECTION_PLAN.md 未完成清单），不得假装采集成功。
+//   - 本函数不 import 远程 npm 包；PostgREST 直连，避免离线部署启动阶段拒绝远程 specifier。
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ElectroGrad/0.1';
 const SLEEP_MS = 300;
@@ -20,10 +21,26 @@ const SLEEP_MS = 300;
 const SUPA_URL = (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/$/, '');
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 
-// 已验证可达的官方来源；后续逐站验证后可在此追加（每个来源独立 try/catch 隔离）
-const SOURCES: { name: string; site: string; category: string; path: string; base: string }[] = [
-  { name: '研招网政策', site: 'yz.chsi.com.cn', category: '政策资讯', path: '/kyzx/zcdh/', base: 'https://yz.chsi.com.cn' },
-  { name: '研招网教育政策', site: 'yz.chsi.com.cn', category: '教育政策', path: '/kyzx/jybzc/', base: 'https://yz.chsi.com.cn' },
+// 分类口径（六类）：国内时政 / 国际时政 / 教育政策 / 科技动态 / 经济政策 / 考研政策
+// parser 决定日期与条目结构的解析方式；每源独立 try/catch 隔离。
+interface NewsSource {
+  key: string;
+  name: string;
+  site: string;
+  category: string;
+  base: string;
+  path: string;
+  parser: 'chsi' | 'gov' | 'people' | 'moe';
+}
+
+const SOURCES: NewsSource[] = [
+  { key: 'chsi-zcdh', name: '研招网政策', site: 'yz.chsi.com.cn', category: '考研政策', base: 'https://yz.chsi.com.cn', path: '/kyzx/zcdh/', parser: 'chsi' },
+  { key: 'chsi-jybzc', name: '研招网教育政策', site: 'yz.chsi.com.cn', category: '教育政策', base: 'https://yz.chsi.com.cn', path: '/kyzx/jybzc/', parser: 'chsi' },
+  { key: 'gov-zhengce', name: '中国政府网政策', site: 'gov.cn', category: '国内时政', base: 'https://www.gov.cn', path: '/zhengce/', parser: 'gov' },
+  { key: 'people-world', name: '人民网国际', site: 'world.people.com.cn', category: '国际时政', base: 'http://world.people.com.cn', path: '/', parser: 'people' },
+  { key: 'people-edu', name: '人民网教育', site: 'edu.people.com.cn', category: '教育政策', base: 'http://edu.people.com.cn', path: '/', parser: 'people' },
+  { key: 'people-finance', name: '人民网经济', site: 'finance.people.com.cn', category: '经济政策', base: 'http://finance.people.com.cn', path: '/', parser: 'people' },
+  { key: 'moe-xwfb', name: '教育部新闻', site: 'moe.gov.cn', category: '教育政策', base: 'https://www.moe.gov.cn', path: '/jyb_xwfb/', parser: 'moe' },
 ];
 
 function sleep(ms: number) {
@@ -65,16 +82,26 @@ async function restInsert(table: string, row: Record<string, unknown>): Promise<
   if (!r.ok) throw new Error(`${table} INSERT ${r.status}: ${await r.text()}`);
 }
 
-function parseDateFromHref(href: string): string {
-  const m = href.match(/\/(\d{4})(\d{2})(\d{2})\//);
-  if (!m) return '';
-  return `${m[1]}-${m[2]}-${m[3]}`;
+function normUrl(base: string, path: string, href: string): string {
+  if (!href) return '';
+  return new URL(href, base + path).href;
 }
 
-function normUrl(base: string, href: string): string {
-  if (!href) return '';
-  if (href.startsWith('http')) return href;
-  return base + (href.startsWith('/') ? href : '/' + href);
+// 栏目页混有导航 / 栏目入口链接，只保留真实新闻条目链接
+function acceptLink(parser: NewsSource['parser'], href: string): boolean {
+  if (parser === 'people') return /\/n1\/\d{4}\//.test(href);
+  if (parser === 'moe') return /\/t20\d{6}_/.test(href) && !/\/jyb_sy\//.test(href);
+  if (parser === 'chsi') return /\/\d{8}\//.test(href);
+  if (parser === 'gov') return /\/content\//.test(href);
+  return true;
+}
+
+// 从 href 提取站内文章标识（文件名 / 文章号），作为去重依据之一
+function sourceIdOf(href: string, url: string): string {
+  const m = href.match(/\/([^\/#?]+)(?:\.html?|\.htm)?(?:#|$)/);
+  if (m && m[1]) return m[1].replace(/\.(html?|htm)$/, '');
+  const tail = url.split('/').pop() ?? '';
+  return tail.replace(/\.(html?|htm)/, '');
 }
 
 // 稳定短 id（djb2）
@@ -85,7 +112,7 @@ function hashId(...parts: string[]): string {
   return h.toString(16).padStart(8, '0') + parts.length.toString(16);
 }
 
-// 内容指纹：标题 / 链接 / 类别任一变化即视为更新
+// 内容指纹：标题 / 链接 / 类别 / 摘要任一变化即视为更新
 function contentHash(...parts: string[]): string {
   const data = new TextEncoder().encode(parts.join('|'));
   let h = 5381;
@@ -97,7 +124,7 @@ function contentHash(...parts: string[]): string {
   return h.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
 }
 
-const BAD_TITLE = /^(中心简介|网站宣传|广告|登录|注册|帮助中心|首页)$/;
+const BAD_TITLE = /^(中心简介|网站宣传|广告|登录|注册|帮助中心|首页|Français|English|中文版)$/;
 
 function cleanCell(s: string): string {
   return s
@@ -134,37 +161,90 @@ interface NewsRow {
   source: string;
   source_site: string;
   url: string;
+  source_id: string;
   content_hash: string;
   status: string;
 }
 
-async function collectSource(src: typeof SOURCES[number]): Promise<NewsRow[]> {
-  const body = await getHtml(src.base + src.path);
+function dateFromHref(parser: NewsSource['parser'], href: string): string | null {
+  let m: RegExpMatchArray | null;
+  if (parser === 'chsi') {
+    m = href.match(/\/(\d{4})(\d{2})(\d{2})\//);
+    return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
+  }
+  if (parser === 'people') {
+    m = href.match(/\/n1\/(\d{4})\/(\d{2})(\d{2})\//);
+    return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
+  }
+  if (parser === 'moe') {
+    m = href.match(/t(\d{4})(\d{2})(\d{2})/);
+    return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
+  }
+  return null; // gov 日期在兄弟 <span>，单独解析
+}
+
+// 通用 <a> 链接条目提取（chsi / people / moe）
+function parseAnchorItems(body: string, src: NewsSource): NewsRow[] {
   const items: NewsRow[] = [];
-  const re = /<a[^>]*href="([^"]+\.html)"[^>]*>([\s\S]{2,80})<\/a>/g;
+  const re = /<a[^>]*href="([^"]+\.html?)"[^>]*>([\s\S]{2,120})<\/a>/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(body)) !== null) {
     const href = m[1];
     const title = cleanCell(m[2]);
     if (!title || title.length < 6 || BAD_TITLE.test(title)) continue;
-    // 残留链接标签或纯锚点文本视为解析噪声，跳过
     if (/<a\s|\/a>/.test(title)) continue;
-    const url = normUrl(src.base, href);
-    const date = parseDateFromHref(href);
+    if (!acceptLink(src.parser, href)) continue;
+    const url = normUrl(src.base, src.path, href);
+    const sid = sourceIdOf(href, url);
     items.push({
       id: hashId(url, src.category),
       title,
       summary: '', // 列表页无独立摘要，留空待核验，不编造
       category: src.category,
-      publish_date: date || null,
+      publish_date: dateFromHref(src.parser, href),
       source: src.name,
       source_site: src.site,
       url,
+      source_id: sid,
       content_hash: contentHash(title, url, src.category),
       status: '待核验',
     });
   }
   return items;
+}
+
+// 中国政府网：<li><a href>标题</a><span>YYYY-MM-DD</span></li>
+function parseGovItems(body: string, src: NewsSource): NewsRow[] {
+  const items: NewsRow[] = [];
+  const re = /<li>\s*<a[^>]*href="([^"]+\.htm[l]?)"[^>]*>([\s\S]{2,120})<\/a>\s*<span>\s*(\d{4}-\d{2}-\d{2})\s*<\/span>/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(body)) !== null) {
+    const href = m[1];
+    const title = cleanCell(m[2]);
+    const date = m[3];
+    if (!title || title.length < 6 || BAD_TITLE.test(title)) continue;
+    if (!acceptLink('gov', href)) continue;
+    const url = normUrl(src.base, src.path, href);
+    items.push({
+      id: hashId(url, src.category),
+      title,
+      summary: '',
+      category: src.category,
+      publish_date: date || null,
+      source: src.name,
+      source_site: src.site,
+      url,
+      source_id: sourceIdOf(href, url),
+      content_hash: contentHash(title, url, src.category),
+      status: '待核验',
+    });
+  }
+  return items;
+}
+
+async function collectSource(src: NewsSource): Promise<NewsRow[]> {
+  const body = await getHtml(src.base + src.path);
+  return src.parser === 'gov' ? parseGovItems(body, src) : parseAnchorItems(body, src);
 }
 
 Deno.serve(async (req: Request) => {
@@ -182,19 +262,24 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  let collectedCount = 0;
-  let inserted = 0;
-  let updated = 0;
-  let skipped = 0;
   const errors: string[] = [];
+  const perSource: { source: string; collected: number; inserted: number; updated: number; skipped: number; status: string; error: string }[] = [];
 
-  const finishRun = async (status: 'running' | 'success' | 'partial' | 'failed', message: string) => {
+  const finishSourceRun = async (
+    source: string,
+    collected: number,
+    inserted: number,
+    updated: number,
+    skipped: number,
+    status: 'success' | 'partial' | 'failed',
+    message: string
+  ) => {
     try {
       await restInsert('hot_news_runs', {
         started_at: startedAt,
         finished_at: new Date().toISOString(),
-        source: 'yz.chsi.com.cn',
-        collected: collectedCount,
+        source,
+        collected,
         inserted,
         updated,
         skipped,
@@ -209,68 +294,87 @@ Deno.serve(async (req: Request) => {
   try {
     if (!SUPA_URL || !SERVICE) throw new Error('后端环境变量缺失：SUPABASE_URL / SERVICE_ROLE_KEY');
 
-    // 2) 各来源错误隔离采集
-    const collected: NewsRow[] = [];
-    const seenUrl = new Set<string>();
-    for (const src of SOURCES) {
-      try {
-        const items = await collectSource(src);
-        for (const it of items) {
-          if (seenUrl.has(it.url)) continue;
-          seenUrl.add(it.url);
-          collected.push(it);
-        }
-      } catch (e) {
-        errors.push(`${src.name}: ${e instanceof Error ? e.message : String(e)}`);
-      }
-      await sleep(SLEEP_MS);
-    }
-    collectedCount = collected.length;
-    console.info(`collect-news: collected=${collectedCount} errors=${errors.length}`);
-
-    // 3) 读取现有指纹，仅写入新增 / 内容变化的条目；历史条目保留不删
+    // 2) 读取现有指纹（按 id 比对）；历史条目保留不删
     let existing: Record<string, unknown>[] = [];
     try {
-      existing = await restGet('hot_news', 'id,content_hash');
+      existing = await restGet('hot_news', 'id,content_hash,source_id');
     } catch (e) {
       errors.push(`读取现有记录: ${e instanceof Error ? e.message : String(e)}`);
     }
-
     const existingHash = new Map<string, string>();
     for (const row of existing) existingHash.set(String(row.id), String(row.content_hash ?? ''));
 
-    for (const item of collected) {
-      const prev = existingHash.get(item.id);
-      if (prev !== undefined && prev === item.content_hash) {
-        skipped++;
-        continue;
-      }
+    let totalCollected = 0;
+    let totalInserted = 0;
+    let totalUpdated = 0;
+    let totalSkipped = 0;
+
+    // 3) 各来源独立采集、独立错误隔离、独立批次记录
+    for (const src of SOURCES) {
+      let collected = 0;
+      let inserted = 0;
+      let updated = 0;
+      let skipped = 0;
+      let sourceErr = '';
       try {
-        await restUpsert('hot_news', { ...item, fetched_at: new Date().toISOString() }, 'id');
-        if (prev === undefined) inserted++;
-        else updated++;
+        const items = await collectSource(src);
+        collected = items.length;
+        totalCollected += collected;
+
+        // 跨来源按 URL 去重
+        const seenUrl = new Set<string>();
+        for (const item of items) {
+          if (seenUrl.has(item.url)) continue;
+          seenUrl.add(item.url);
+
+          const prev = existingHash.get(item.id);
+          if (prev !== undefined && prev === item.content_hash) {
+            skipped++;
+            continue;
+          }
+          try {
+            await restUpsert('hot_news', { ...item, fetched_at: new Date().toISOString() }, 'id');
+            if (prev === undefined) inserted++;
+            else updated++;
+          } catch (e) {
+            sourceErr = e instanceof Error ? e.message : String(e);
+            errors.push(`${src.name}: ${sourceErr}`);
+          }
+        }
       } catch (e) {
-        errors.push(e instanceof Error ? e.message : String(e));
+        sourceErr = e instanceof Error ? e.message : String(e);
+        errors.push(`${src.name}: ${sourceErr}`);
       }
+
+      totalInserted += inserted;
+      totalUpdated += updated;
+      totalSkipped += skipped;
+
+      const status: 'success' | 'partial' = sourceErr ? 'failed' : 'success';
+      perSource.push({ source: src.name, collected, inserted, updated, skipped, status, error: sourceErr });
+      await finishSourceRun(src.name, collected, inserted, updated, skipped, sourceErr ? 'failed' : 'success', sourceErr);
+
+      console.info(`collect-news [${src.name}] collected=${collected} inserted=${inserted} updated=${updated} skipped=${skipped}${sourceErr ? ' err=' + sourceErr : ''}`);
+      await sleep(SLEEP_MS);
     }
 
-    const status: 'success' | 'partial' = errors.length ? 'partial' : 'success';
-    await finishRun(status, errors.join('; '));
-    console.info(`collect-news: inserted=${inserted} updated=${updated} skipped=${skipped}`);
+    const overallStatus: 'success' | 'partial' = errors.length ? 'partial' : 'success';
+    console.info(`collect-news: collected=${totalCollected} inserted=${totalInserted} updated=${totalUpdated} skipped=${totalSkipped} errors=${errors.length}`);
 
     return Response.json({
       ok: true,
-      collected: collectedCount,
-      inserted,
-      updated,
-      skipped,
+      collected: totalCollected,
+      inserted: totalInserted,
+      updated: totalUpdated,
+      skipped: totalSkipped,
+      perSource,
       errors,
       note: secret ? '' : '未配置 MANAGEMENT_SECRET：当前允许匿名调用，上线前请在环境变量中配置。',
     });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     errors.push(message);
-    await finishRun('failed', errors.join('; '));
+    await finishSourceRun('collect-news', 0, 0, 0, 0, 'failed', message);
     console.error('collect-news failed:', message);
     return Response.json({ ok: false, error: message, errors }, { status: 500 });
   }

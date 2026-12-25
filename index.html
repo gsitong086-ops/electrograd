@@ -89,6 +89,17 @@ a:hover{text-decoration:underline}
 .daily-meta a{color:#e8e4ff;text-decoration:underline;text-underline-offset:2px}
 .daily-meta .daily-time{opacity:.85}
 .welcome-right{display:flex;align-items:stretch;gap:12px;position:relative;z-index:1;flex:none}
+.news-panel{margin-bottom:8px}
+.news-filters{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.news-filters button{border:0;background:#f1f2f6;border-radius:8px;padding:6px 11px;color:#687184;font-size:11.5px;cursor:pointer}
+.news-filters button.active{background:var(--primary);color:#fff;font-weight:700}
+.news-list{display:flex;flex-direction:column;gap:6px}
+.news-item{padding:8px 12px;background:var(--panel2,#f7f7fb);border:1px solid var(--line);border-left:3px solid var(--primary);border-radius:11px}
+.news-item .news-title{font-size:13px;font-weight:700;line-height:1.5}
+.news-item .news-title a{color:var(--text);text-decoration:none}
+.news-item .news-title a:hover{color:var(--primary)}
+.news-item .news-meta{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.6;display:flex;flex-wrap:wrap;gap:4px 12px}
+.news-item .news-meta a{color:var(--primary);text-decoration:underline;text-underline-offset:2px}
 .countdown{
   min-width:168px;text-align:center;padding:14px 16px;
   border-radius:14px;background:var(--panel);border:1px solid var(--line);
@@ -617,6 +628,16 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
         <div class="calendar-grid home-cal" id="homeCalendar"></div>
       </div>
     </div>
+  </div>
+
+  <div class="card news-panel" id="newsPanel" style="display:none">
+    <div class="section-head">
+      <h3>时政速览</h3>
+      <span class="task-meta" id="newsFetchTime"></span>
+    </div>
+    <div class="news-filters" id="newsFilters"></div>
+    <div class="news-list" id="newsList"></div>
+    <button class="btn light small" id="newsMoreBtn" style="display:none;margin-top:8px" onclick="toggleNewsMore()">查看更多</button>
   </div>
 
   <div class="grid">
@@ -1909,6 +1930,16 @@ async function loadCloudData(user, options={}){
 
     const next=normalizeData(data.data || {});
 
+    // 保护：云端工作区行存在但 data 为空对象（异常空数据）时，不用空白默认数据覆盖本地
+    const bizKeys=['tasks','courses','resources','events','infos','schools','focusSessions'];
+    const cloudEmpty=bizKeys.every(k=>!Array.isArray(next[k])||!next[k].length);
+    const localHas=bizKeys.some(k=>Array.isArray(db[k])&&db[k].length);
+    if(cloudEmpty && localHas){
+      console.warn('云端工作区为空对象，为避免覆盖本地数据已保留本地');
+      updateSyncStatus('云端数据为空，已保留本地数据','#dc2626');
+      return false;
+    }
+
     const {data:checkData,error:checkError} =
       await supabaseClient.auth.getSession();
 
@@ -2346,6 +2377,9 @@ document.querySelectorAll('.nav button').forEach(b=>{
 // 云端时政热点（hot_news）；读取失败或为空时回退本地示例池，不编造新闻
 let cloudNews=[];
 let newsLastFetched='';
+let newsFilter='全部';
+let newsExpanded=false;
+const NEWS_CATEGORIES=['国内时政','国际时政','教育政策','科技动态','经济政策','考研政策'];
 
 async function loadCloudNews(){
   if(!supabaseAvailable) return;
@@ -2355,7 +2389,7 @@ async function loadCloudNews(){
       .select('id,title,summary,category,publish_date,source,source_site,url,fetched_at')
       .order('publish_date',{ascending:false, nullsFirst:false})
       .order('fetched_at',{ascending:false})
-      .limit(20);
+      .limit(50);
     if(error || !Array.isArray(data)) return;
     if(data.length){
       cloudNews=data.map(n=>({
@@ -2370,10 +2404,56 @@ async function loadCloudNews(){
       newsLastFetched=(data[0].fetched_at||'').slice(0,10);
     }
     renderOverview();
+    renderNewsPanel();
   }catch(e){
     console.warn('云端时政热点读取失败，保留本地示例',e);
   }
 }
+
+function filteredNews(){
+  if(newsFilter==='全部') return cloudNews;
+  return cloudNews.filter(n=>n.category===newsFilter);
+}
+
+function renderNewsPanel(){
+  const panel=document.getElementById('newsPanel');
+  const list=document.getElementById('newsList');
+  const filters=document.getElementById('newsFilters');
+  const moreBtn=document.getElementById('newsMoreBtn');
+  const timeEl=document.getElementById('newsFetchTime');
+  if(!panel||!list) return;
+  if(!cloudNews.length){ panel.style.display='none'; return; }
+  panel.style.display='';
+  if(timeEl) timeEl.textContent=newsLastFetched?('最近更新 '+fmtCN(newsLastFetched)):'';
+
+  const cats=['全部',...NEWS_CATEGORIES];
+  if(filters){
+    filters.innerHTML=cats.map(c=>{
+      const cnt=c==='全部'?cloudNews.length:cloudNews.filter(n=>n.category===c).length;
+      return `<button class="${newsFilter===c?'active':''}" onclick="setNewsFilter('${c}')">${c} ${cnt}</button>`;
+    }).join('');
+  }
+
+  const items=filteredNews();
+  const shown=newsExpanded?items:items.slice(0,5);
+  list.innerHTML=shown.map(n=>`
+    <div class="news-item">
+      <div class="news-title">${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>`:esc(n.title)}</div>
+      <div class="news-meta">
+        <span>${esc(n.source||'')}</span>
+        ${n.date?`<span>${fmtCN(n.date)}</span>`:''}
+        ${n.category?`<span class="tag gray">${esc(n.category)}</span>`:''}
+        ${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener">原文 ↗</a>`:''}
+      </div>
+    </div>`).join('') || '<div class="empty">该分类暂无官方消息</div>';
+  if(moreBtn){
+    moreBtn.style.display=items.length>5?'':'none';
+    moreBtn.textContent=newsExpanded?'收起':'查看更多';
+  }
+}
+
+function setNewsFilter(c){ newsFilter=c; renderNewsPanel(); }
+function toggleNewsMore(){ newsExpanded=!newsExpanded; renderNewsPanel(); }
 
 const DAILY_POOL=[
   {head:'中央经济工作会议部署 2027 年经济工作',sub:'坚持稳中求进，实施积极有为的宏观政策，稳就业、稳企业、稳市场、稳预期，推动经济持续向新向优向好。'},
