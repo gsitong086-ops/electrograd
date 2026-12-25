@@ -30,7 +30,7 @@ interface NewsSource {
   category: string;
   base: string;
   path: string;
-  parser: 'chsi' | 'gov' | 'people' | 'moe';
+  parser: 'chsi' | 'gov' | 'people' | 'moe' | 'cas';
 }
 
 const SOURCES: NewsSource[] = [
@@ -41,6 +41,7 @@ const SOURCES: NewsSource[] = [
   { key: 'people-edu', name: '人民网教育', site: 'edu.people.com.cn', category: '教育政策', base: 'http://edu.people.com.cn', path: '/', parser: 'people' },
   { key: 'people-finance', name: '人民网经济', site: 'finance.people.com.cn', category: '经济政策', base: 'http://finance.people.com.cn', path: '/', parser: 'people' },
   { key: 'moe-xwfb', name: '教育部新闻', site: 'moe.gov.cn', category: '教育政策', base: 'https://www.moe.gov.cn', path: '/jyb_xwfb/', parser: 'moe' },
+  { key: 'cas-news', name: '中科院动态', site: 'cas.cn', category: '科技动态', base: 'https://www.cas.cn', path: '/', parser: 'cas' },
 ];
 
 function sleep(ms: number) {
@@ -91,6 +92,7 @@ function normUrl(base: string, path: string, href: string): string {
 function acceptLink(parser: NewsSource['parser'], href: string): boolean {
   if (parser === 'people') return /\/n1\/\d{4}\//.test(href);
   if (parser === 'moe') return /\/t20\d{6}_/.test(href) && !/\/jyb_sy\//.test(href);
+  if (parser === 'cas') return /\/t20\d{6}_/.test(href);
   if (parser === 'chsi') return /\/\d{8}\//.test(href);
   if (parser === 'gov') return /\/content\//.test(href);
   return true;
@@ -176,7 +178,7 @@ function dateFromHref(parser: NewsSource['parser'], href: string): string | null
     m = href.match(/\/n1\/(\d{4})\/(\d{2})(\d{2})\//);
     return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
   }
-  if (parser === 'moe') {
+  if (parser === 'moe' || parser === 'cas') {
     m = href.match(/t(\d{4})(\d{2})(\d{2})/);
     return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
   }
@@ -186,7 +188,7 @@ function dateFromHref(parser: NewsSource['parser'], href: string): string | null
 // 通用 <a> 链接条目提取（chsi / people / moe）
 function parseAnchorItems(body: string, src: NewsSource): NewsRow[] {
   const items: NewsRow[] = [];
-  const re = /<a[^>]*href="([^"]+\.html?)"[^>]*>([\s\S]{2,120})<\/a>/g;
+  const re = /<a[^>]*href="([^"]+\.s?html?)"[^>]*>([\s\S]{2,120})<\/a>/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(body)) !== null) {
     const href = m[1];

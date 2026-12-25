@@ -1841,7 +1841,7 @@ async function loadCloudCollection(){
       .limit(500);
 
     if(!schoolErr && Array.isArray(schools) && schools.length>0){
-      const byName=new Map(db.schools.map(x=>x.name));
+      const byName=new Map(db.schools.map(x=>[x.name,x]));
       const cloud=schools.map(c=>{
         const local=byName.get(c.name||'');
         return {
@@ -2389,7 +2389,7 @@ async function loadCloudNews(){
       .select('id,title,summary,category,publish_date,source,source_site,url,fetched_at')
       .order('publish_date',{ascending:false, nullsFirst:false})
       .order('fetched_at',{ascending:false})
-      .limit(50);
+      .limit(300);
     if(error || !Array.isArray(data)) return;
     if(data.length){
       cloudNews=data.map(n=>({
@@ -5250,8 +5250,8 @@ ensureDefaultEvents();
 renderAll();
 renderCalendar();
 updateTimerDisplay();
-// 时政热点为公开只读数据：SDK 就绪后拉取云端最新热点，失败保留本地示例
-ensureSupabase().then(()=>loadCloudNews());
+// SDK 就绪后：先恢复登录会话与云端工作区（已登录则自动加载，未登录保持本地），再拉取公开时政热点
+ensureSupabase().then(()=>{ initAuth(); loadCloudNews(); });
 
 // 按 URL hash 恢复上次所在页面（外链跳转返回 / 页面重载后不再落回总览）
 (function restoreHash(){
