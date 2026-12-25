@@ -1,11 +1,14 @@
-// Supabase Edge Function：研招网公开栏目定时采集入库
+// Supabase Edge Function：研招网公开栏目定时采集入库（零外部依赖版）
 // 部署后由定时调度（或手动 invoke）触发。使用 service_role 写入，绕过 RLS。
 //
-// 环境变量（Supabase 后台 Edge Functions → 环境变量）：
-//   SUPABASE_URL                  项目地址（项目 Settings → API）
-//   SUPABASE_SERVICE_ROLE_KEY     service_role 密钥（仅后端使用，切勿写进前端/聊天）
+// 环境变量（Supabase 平台自动注入 SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY）：
+//   SUPABASE_URL                  项目地址（平台注入）
+//   SUPABASE_SERVICE_ROLE_KEY      service_role 密钥（平台注入，仅后端使用）
 //   MANAGEMENT_SECRET             （建议配置）调用方鉴权密钥；配置后请求须带
 //                                 `x-management-secret: <secret>`，否则 401。
+//
+// 说明：本版本不 import 任何远程 npm 包，全部数据访问走 PostgREST 的 fetch，
+// 以兼容离线（--no-remote）函数运行时，避免启动阶段远程依赖解析失败。
 //
 // 采集原则：
 //   - 仅抓官方公开页面；取不到的字段留空，状态置「待核验」，不生成推测数据。
@@ -13,8 +16,6 @@
 //   - 栏目 / 国家线任一失败隔离，不影响其余；批次结果写入 collection_runs。
 //   - 院校库全量名单与逐校目录 / 分数线 / 报录比多为前端动态加载或反爬，
 //     本函数不做逐校深抓（见 COLLECTION_PLAN.md），逐校信息以官方公示为准。
-
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const BASE = 'https://yz.chsi.com.cn';
 const SOURCE_NAME = '研招网';
@@ -36,8 +37,50 @@ const NATIONAL_DATE = '2026-02-28';
 // 栏目之间的礼貌限速（毫秒），避免对站点造成压力
 const SLEEP_MS = 300;
 
+const SUPA_URL = (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/$/, '');
+const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+
 function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
+}
+
+function restHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  return {
+    apikey: SERVICE,
+    Authorization: 'Bearer ' + SERVICE,
+    'Content-Type': 'application/json',
+    ...extra,
+  };
+}
+
+async function restGet(table: string, select: string): Promise<Record<string, unknown>[]> {
+  const r = await fetch(`${SUPA_URL}/rest/v1/${table}?select=${encodeURIComponent(select)}`, {
+    headers: restHeaders(),
+  });
+  if (!r.ok) throw new Error(`${table} GET ${r.status}: ${await r.text()}`);
+  return await r.json();
+}
+
+async function restUpsert(
+  table: string,
+  row: Record<string, unknown>,
+  onConflict: string
+): Promise<void> {
+  const r = await fetch(`${SUPA_URL}/rest/v1/${table}?on_conflict=${encodeURIComponent(onConflict)}`, {
+    method: 'POST',
+    headers: restHeaders({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
+    body: JSON.stringify(row),
+  });
+  if (!r.ok) throw new Error(`${table} UPSERT ${r.status}: ${await r.text()}`);
+}
+
+async function restInsert(table: string, row: Record<string, unknown>): Promise<void> {
+  const r = await fetch(`${SUPA_URL}/rest/v1/${table}`, {
+    method: 'POST',
+    headers: restHeaders({ Prefer: 'return=minimal' }),
+    body: JSON.stringify(row),
+  });
+  if (!r.ok) throw new Error(`${table} INSERT ${r.status}: ${await r.text()}`);
 }
 
 function parseDateFromHref(href: string): string {
@@ -202,14 +245,6 @@ async function collectNationalLine(): Promise<InfoRow[]> {
   return out;
 }
 
-function unauthorized(secretConfigured: boolean): Response {
-  return Response.json(
-    { ok: false, error: '未授权：请在请求头携带正确的 x-management-secret' },
-    { status: 401 }
-  );
-  void secretConfigured;
-}
-
 Deno.serve(async (req: Request) => {
   const startedAt = new Date().toISOString();
 
@@ -217,13 +252,13 @@ Deno.serve(async (req: Request) => {
   const secret = Deno.env.get('MANAGEMENT_SECRET') ?? '';
   if (secret) {
     const provided = req.headers.get('x-management-secret') ?? '';
-    if (provided !== secret) return unauthorized(true);
+    if (provided !== secret) {
+      return Response.json(
+        { ok: false, error: '未授权：请在请求头携带正确的 x-management-secret' },
+        { status: 401 }
+      );
+    }
   }
-
-  const supabase = createClient(
-    Deno.env.get('SUPABASE_URL') ?? '',
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-  );
 
   let inserted = 0;
   let updated = 0;
@@ -233,7 +268,7 @@ Deno.serve(async (req: Request) => {
 
   const finishRun = async (status: 'running' | 'success' | 'partial' | 'failed', message: string) => {
     try {
-      await supabase.from('collection_runs').insert({
+      await restInsert('collection_runs', {
         started_at: startedAt,
         finished_at: new Date().toISOString(),
         source: SOURCE_SITE,
@@ -247,6 +282,8 @@ Deno.serve(async (req: Request) => {
   };
 
   try {
+    if (!SUPA_URL || !SERVICE) throw new Error('后端环境变量缺失：SUPABASE_URL / SERVICE_ROLE_KEY');
+
     // 2) 采集各栏目（错误隔离）
     const collected: InfoRow[] = [];
     const seenUrl = new Set<string>();
@@ -278,15 +315,15 @@ Deno.serve(async (req: Request) => {
     }
 
     // 4) 读取现有指纹，仅写入新增 / 内容变化的条目
-    const { data: existing, error: qErr } = await supabase
-      .from('admission_infos')
-      .select('id,content_hash');
-    if (qErr) errors.push(`读取现有记录: ${qErr.message}`);
+    let existing: Record<string, unknown>[] = [];
+    try {
+      existing = await restGet('admission_infos', 'id,content_hash');
+    } catch (e) {
+      errors.push(`读取现有记录: ${e instanceof Error ? e.message : String(e)}`);
+    }
 
     const existingHash = new Map<string, string>();
-    if (Array.isArray(existing)) {
-      for (const row of existing) existingHash.set(String(row.id), String(row.content_hash ?? ''));
-    }
+    for (const row of existing) existingHash.set(String(row.id), String(row.content_hash ?? ''));
 
     for (const item of collected) {
       const prev = existingHash.get(item.id);
@@ -294,15 +331,12 @@ Deno.serve(async (req: Request) => {
         skipped++;
         continue;
       }
-      const { error } = await supabase
-        .from('admission_infos')
-        .upsert({ ...item, fetched_at: new Date().toISOString() }, { onConflict: 'id' });
-      if (error) {
-        errors.push(error.message);
-      } else if (prev === undefined) {
-        inserted++;
-      } else {
-        updated++;
+      try {
+        await restUpsert('admission_infos', { ...item, fetched_at: new Date().toISOString() }, 'id');
+        if (prev === undefined) inserted++;
+        else updated++;
+      } catch (e) {
+        errors.push(e instanceof Error ? e.message : String(e));
       }
     }
 
@@ -333,11 +367,12 @@ Deno.serve(async (req: Request) => {
       });
     }
     for (const school of schoolSeen.values()) {
-      const { error } = await supabase
-        .from('admission_schools')
-        .upsert(school, { onConflict: 'id' });
-      if (error) errors.push(error.message);
-      else schoolCount++;
+      try {
+        await restUpsert('admission_schools', school, 'id');
+        schoolCount++;
+      } catch (e) {
+        errors.push(e instanceof Error ? e.message : String(e));
+      }
     }
 
     const status: 'success' | 'partial' = errors.length ? 'partial' : 'success';
