@@ -56,6 +56,15 @@ async function restUpsert(table: string, row: Record<string, unknown>, onConflic
   if (!r.ok) throw new Error(`${table} UPSERT ${r.status}: ${await r.text()}`);
 }
 
+async function restInsert(table: string, row: Record<string, unknown>): Promise<void> {
+  const r = await fetch(`${SUPA_URL}/rest/v1/${table}`, {
+    method: 'POST',
+    headers: restHeaders({ Prefer: 'return=minimal' }),
+    body: JSON.stringify(row),
+  });
+  if (!r.ok) throw new Error(`${table} INSERT ${r.status}: ${await r.text()}`);
+}
+
 function parseDateFromHref(href: string): string {
   const m = href.match(/\/(\d{4})(\d{2})(\d{2})\//);
   if (!m) return '';
@@ -159,6 +168,8 @@ async function collectSource(src: typeof SOURCES[number]): Promise<NewsRow[]> {
 }
 
 Deno.serve(async (req: Request) => {
+  const startedAt = new Date().toISOString();
+
   // 1) 鉴权：配置了 MANAGEMENT_SECRET 才强制校验，避免首次部署被自己挡在门外
   const secret = Deno.env.get('MANAGEMENT_SECRET') ?? '';
   if (secret) {
@@ -171,10 +182,29 @@ Deno.serve(async (req: Request) => {
     }
   }
 
+  let collectedCount = 0;
   let inserted = 0;
   let updated = 0;
   let skipped = 0;
   const errors: string[] = [];
+
+  const finishRun = async (status: 'running' | 'success' | 'partial' | 'failed', message: string) => {
+    try {
+      await restInsert('hot_news_runs', {
+        started_at: startedAt,
+        finished_at: new Date().toISOString(),
+        source: 'yz.chsi.com.cn',
+        collected: collectedCount,
+        inserted,
+        updated,
+        skipped,
+        status,
+        error: message,
+      });
+    } catch (e) {
+      console.error('时政批次记录写入失败：', e);
+    }
+  };
 
   try {
     if (!SUPA_URL || !SERVICE) throw new Error('后端环境变量缺失：SUPABASE_URL / SERVICE_ROLE_KEY');
@@ -195,6 +225,8 @@ Deno.serve(async (req: Request) => {
       }
       await sleep(SLEEP_MS);
     }
+    collectedCount = collected.length;
+    console.info(`collect-news: collected=${collectedCount} errors=${errors.length}`);
 
     // 3) 读取现有指纹，仅写入新增 / 内容变化的条目；历史条目保留不删
     let existing: Record<string, unknown>[] = [];
@@ -222,9 +254,13 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    const status: 'success' | 'partial' = errors.length ? 'partial' : 'success';
+    await finishRun(status, errors.join('; '));
+    console.info(`collect-news: inserted=${inserted} updated=${updated} skipped=${skipped}`);
+
     return Response.json({
       ok: true,
-      collected: collected.length,
+      collected: collectedCount,
       inserted,
       updated,
       skipped,
@@ -233,6 +269,9 @@ Deno.serve(async (req: Request) => {
     });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
+    errors.push(message);
+    await finishRun('failed', errors.join('; '));
+    console.error('collect-news failed:', message);
     return Response.json({ ok: false, error: message, errors }, { status: 500 });
   }
 });
