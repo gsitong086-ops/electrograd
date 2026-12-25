@@ -4104,7 +4104,7 @@ function openInfo(id){
     <div class="form-field">
       <label>核验状态</label>
       <select id="iStatus">
-        ${['待核验','已核验','第三方信息','待更新'].map(v=>
+        ${[...new Set(['待核验','已核验','已发布','第三方信息','待更新','官方暂未公布','采集失败', x.status||''])].filter(Boolean).map(v=>
           `<option ${x.status===v?'selected':''}>${v}</option>`
         ).join('')}
       </select>
