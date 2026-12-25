@@ -89,6 +89,18 @@ function parseDateFromHref(href: string): string {
   return `${m[1]}-${m[2]}-${m[3]}`;
 }
 
+// 招生届别（入学年份 YYYY）后端推断：
+//   - 标题在“招生/硕士/研究生/研考/考研/简章/统考”语境下出现显式年份，取该年份；
+//   - 否则退回发布日期年份；政策类无强届别，按发布年归档。
+//   - 仅记录归档依据年份，不据此断言为本届；28 届 = 2028 级，由前端按 data_year 判定。
+function inferAdmissionYear(title: string, dateStr: string): string {
+  const t = String(title || '');
+  const near = /招生|硕士|研究生|研考|考研|简章|统考/.test(t);
+  const m = t.match(/20\d{2}/);
+  if (m && near) return m[0];
+  return (dateStr || '').slice(0, 4) || '';
+}
+
 function normUrl(href: string): string {
   if (!href) return '';
   if (href.startsWith('http')) return href;
@@ -156,6 +168,7 @@ interface InfoRow {
   note: string;
   source_site: string;
   content_hash: string;
+  data_year: string;
 }
 
 async function collectSection(section: { type: string; path: string }): Promise<InfoRow[]> {
@@ -168,17 +181,19 @@ async function collectSection(section: { type: string; path: string }): Promise<
     const title = m[2].replace(/\s+/g, ' ').trim();
     if (!title || title.length < 6 || BAD_TITLE.test(title)) continue;
     const url = normUrl(href);
+    const date = parseDateFromHref(href);
     items.push({
       id: hashId(url, section.type),
       title,
       type: section.type,
-      publish_date: parseDateFromHref(href) || null,
+      publish_date: date || null,
       source: SOURCE_NAME,
       url,
       status: '待核验',
       note: '',
       source_site: SOURCE_SITE,
       content_hash: contentHash(title, url, '', section.type),
+      data_year: inferAdmissionYear(title, date),
     });
   }
   return items;
@@ -240,6 +255,7 @@ async function collectNationalLine(): Promise<InfoRow[]> {
       note,
       source_site: SOURCE_SITE,
       content_hash: contentHash(cat, NATIONAL_URL, note),
+      data_year: NATIONAL_DATE.slice(0, 4),
     });
   }
   return out;
@@ -358,7 +374,7 @@ Deno.serve(async (req: Request) => {
         quota: '',
         score_line: '',
         exam_subjects: '',
-        data_year: '',
+        data_year: it.data_year || '',
         tier_label: '',
         url: it.url,
         note: '自动提取自招生简章，地区 / 专业 / 分数线 / 科目待核验',

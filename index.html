@@ -1758,7 +1758,7 @@ async function loadCloudCollection(){
   try{
     const {data,error}=await supabaseClient
       .from('admission_infos')
-      .select('id,title,type,publish_date,source,url,status,note,source_site,fetched_at')
+      .select('id,title,type,publish_date,source,url,status,note,source_site,data_year,fetched_at')
       .order('publish_date',{ascending:false})
       .limit(500);
 
@@ -1775,6 +1775,7 @@ async function loadCloudCollection(){
         title:c.title||'',
         type:c.type||'招生简章',
         date:c.publish_date||'',
+        dataYear:c.data_year||'',
         source:c.source||'',
         url:c.url||'',
         status:c.status||'待核验',
@@ -2194,14 +2195,16 @@ function sourceKey(x){
 }
 
 // 届别判定：28 届 = 2028 级入学、初试 2027 年 12 月。
-// 标题明确指向 2027/2028 考研记为当前届；标题明确 2026 及更早考研记为往届；
-// 无年份关键词时按发布日期归档（>=2026 视为当前周期）。往届仅作历史参考，不冒充当前招生信息。
+// 以后端回填的 data_year（入学年份）为准；data_year 为空时，再用标题/发布日期做展示层兜底。
+// 2027 及更早的招生条目属往届参考，不冒充本届；往届仅作历史对照。
 function cohortOf(x){
+  const dy=(x.dataYear||x.data_year||'').slice(0,4);
+  if(dy) return dy==='2028' ? '28' : 'hist';
   const t=(x.title||'')+' '+(x.note||'');
   const y=(x.date||'').slice(0,4);
-  if(/2028\s*年.*(硕士|研究生|考研)|2027\s*年.*(硕士|研究生|考研)/.test(t)) return '28';
-  if(/202[0-6]\s*年.*(硕士|研究生)/.test(t)) return 'hist';
-  return y>='2026' ? '28' : 'hist';
+  if(/2028\s*年.*(硕士|研究生|考研)/.test(t)) return '28';
+  if(/202[0-7]\s*年.*(硕士|研究生)/.test(t)) return 'hist';
+  return y>='2027' ? '28' : 'hist';
 }
 function cohortLabel(x){ return cohortOf(x)==='28' ? '28届' : '往届'; }
 
