@@ -205,6 +205,7 @@ td{color:#536176}
 .event-tip a{color:#6258e8;text-decoration:none}
 .school-links{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .school-links a{white-space:nowrap}
+.entry-title{font-size:12px;color:var(--muted);margin:10px 0 4px;font-weight:600}
 .school-card{border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin:10px 0;background:var(--panel);box-shadow:var(--shadow)}
 .sc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sc-name{border:0;background:none;padding:0;cursor:pointer;font-size:13.5px;color:var(--text);text-align:left}
@@ -1307,6 +1308,7 @@ function normalizeData(raw){
     website:s.website||'',
     gradSite:s.gradSite||s.grad_site||'',
     noticeUrl:s.noticeUrl||s.notice_url||'',
+    collegeUrl:s.collegeUrl||s.college_url||'',
     note:s.note||'',
     source_site:s.source_site||'',
     favorite:!!s.favorite,
@@ -1882,6 +1884,8 @@ async function loadCloudCollection(){
       const cloud=schools.map(c=>{
         const local=byName.get(c.name||'');
         const entry=normalizeSchoolEntry(c);
+        // 云端采集条目地区可能为空：按同名本地种子条目补全省份用于展示归类，不回写云端、不推测新地区
+        if(!(entry.region||'').trim() && local && local.region) entry.region=local.region;
         return {
           ...entry,
           id:c.id||uid(),
@@ -2218,6 +2222,8 @@ function val(id){
   return document.getElementById(id).value.trim();
 }
 
+// 院校地区下拉固定顺序（大陆省级行政区；未列出的地区排在末尾）
+const PROV_ORDER=['北京','天津','河北','山西','内蒙古','辽宁','吉林','黑龙江','上海','江苏','浙江','安徽','福建','江西','山东','河南','湖北','湖南','广东','广西','海南','重庆','四川','贵州','云南','西藏','陕西','甘肃','青海','宁夏','新疆'];
 function safeUrl(url){
   try{
     const u=new URL(url);
@@ -2273,22 +2279,29 @@ function isPhdSchool(x){ return PHD_SCHOOLS.has(String(x&&x.name||'')); }
 
 // 院校官方入口分组渲染：有可靠官方链接才给外链；无值显式提示「暂未找到官方页面」，不凭校名拼接域名。
 function schoolEntryLinks(x){
-  const entries=[
-    {label:'招生简章 / 章程', url:x.url},
+  // 校方入口：仅在有已核验链接时给外链；无值标「待核验」，不按校名拼接域名
+  const school=[
     {label:'学校官网', url:x.website||''},
     {label:'研究生院 / 招生网', url:x.gradSite||''},
     {label:'招生公告栏目', url:x.noticeUrl||''},
+    {label:'招生学院官网', url:x.collegeUrl||''},
   ];
+  // 研招网入口：简章详情、本校专属目录（有 catId 时）、公开目录检索页
+  const chsi=[{label:'招生简章 / 章程', url:x.url||''}];
   const major=majorEntryOf(x);
-  if(major) entries.push({label:major.label.replace(' ↗',''), url:major.url});
-  else entries.push({label:'专业目录', url:''});
-  const links=entries.filter(e=>safeUrl(e.url));
-  const missing=entries.filter(e=>!safeUrl(e.url));
-  let html=links.map(e=>`<a href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener">${esc(e.label)} ↗</a>`).join('');
-  if(missing.length){
-    html+=`<span class="task-meta">${missing.map(e=>esc(e.label)).join(' / ')}：暂未找到官方页面</span>`;
-  }
-  return html;
+  if(major) chsi.push({label:'专业目录（本校）', url:major.url});
+  chsi.push({label:'研招网硕士目录检索', url:'https://yz.chsi.com.cn/zsml/'});
+
+  const group=(title,arr)=>{
+    const links=arr.filter(e=>safeUrl(e.url));
+    const miss=arr.filter(e=>!safeUrl(e.url));
+    let h=`<div class="entry-title">${esc(title)}</div><div class="school-links">`;
+    h+=links.map(e=>`<a href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener">${esc(e.label)} ↗</a>`).join('');
+    if(miss.length) h+=`<span class="task-meta">${miss.map(e=>esc(e.label)).join(' / ')}：待核验</span>`;
+    h+='</div>';
+    return h;
+  };
+  return group('校方官方入口',school)+group('研招网入口',chsi);
 }
 
 // 来源网站域名 → 可读名称
@@ -2605,11 +2618,11 @@ function subscribeCloudNewsRealtime(){
   }catch(e){ console.warn('热点 Realtime 订阅失败',e); }
 }
 
-// 运行期间定时检查云端新数据：前端每 10 分钟静默请求一次云端（与后台采集频率、Realtime 推送是三个独立机制）。
-// 失败保留现有热点，不清空、不丢折叠态 / 搜索词 / 分类筛选。
+// 运行期间定时检查云端新数据：前端每 1 分钟静默请求一次云端（与后台采集频率、Realtime 推送是三个独立机制）。
+// 失败保留现有热点，不清空、不丢折叠态 / 搜索词 / 分类筛选；重复条目按指纹去重，不会重复插入。
 function startNewsPolling(){
   if(newsTimer) return;
-  newsTimer=setInterval(()=>{ loadCloudNews({silent:true}); },10*60*1000);
+  newsTimer=setInterval(()=>{ loadCloudNews({silent:true}); },60*1000);
 }
 
 const DAILY_POOL=[
@@ -4638,7 +4651,11 @@ function renderSchools(){
   const rf=document.getElementById('schoolResearchFilter')?.value||'';
   const ef=document.getElementById('schoolExamFilter')?.value||'';
 
-  const regions=[...new Set(db.schools.map(x=>x.region).filter(Boolean))];
+  const regionSet=[...new Set(db.schools.map(x=>(x.region||'').trim()).filter(Boolean))];
+  const regions=regionSet.sort((a,b)=>{
+    const ia=PROV_ORDER.indexOf(a), ib=PROV_ORDER.indexOf(b);
+    return (ia<0?99:ia)-(ib<0?99:ib);
+  });
   const sel=document.getElementById('schoolFilter');
   const old=sel.value;
 
@@ -4680,7 +4697,7 @@ function renderSchools(){
   const matches=x=>{
     const hay=((x.name||'')+' '+(x.region||'')+' '+(x.college||'')+' '+(x.code||'')+' '+(x.degree||'')+' '+(x.major||'')+' '+(x.research||'')+' '+(x.examSubjects||'')+' '+(x.dataYear||'')+' '+(x.note||'')).toLowerCase();
     return hay.includes(q)&&
-      (!f||x.region===f)&&
+      (!f||(x.region||'').trim()===f)&&
       (!tf||tierOf(x)===tf)&&
       (!pf||x.tier===pf)&&
       (!mf||(x.major||'').trim()===mf)&&
@@ -4732,7 +4749,10 @@ function renderSchools(){
     html+=`<div class="group-title">采集候选（${collected.length}）</div>`+list(collected);
   }
   if(!manual.length&&!collected.length){
-    html='<div class="empty">还没有添加院校信息。请以学校官方招生目录为准。</div>';
+    const hasFilter=q||f||tf||pf||mf||rf||ef||schoolFavOnly;
+    html=hasFilter
+      ? '<div class="empty">当前地区 / 专业 / 层次 / 搜索条件下暂无匹配院校。可更换条件或清空搜索词。</div>'
+      : '<div class="empty">还没有添加院校信息。请以学校官方招生目录为准。</div>';
   }
 
   document.getElementById('schoolList').innerHTML=html;
@@ -4795,8 +4815,9 @@ function openSchoolDetail(id){
   const secBasic=sec('学校基本信息',
     fld('所在地',x.region,'待核验')+
     fld('相关学院',x.college,'待核验')+
-    fld('学校官网',x.website,'暂未找到官方页面')+
-    fld('研究生院 / 招生网',x.gradSite,'暂未找到官方页面')+
+    fld('学校官网',x.website,'待核验')+
+    fld('研究生院 / 招生网',x.gradSite,'待核验')+
+    fld('招生学院官网',x.collegeUrl,'待核验')+
     fld('学校层次',schoolTier(x.name).join('/'),'待核验')+
     fld('定位分层(辅助)',x.tier||'未定位','未定位')+
     fld('备注',x.note,'—')
@@ -4844,8 +4865,13 @@ function openSchoolDetail(id){
     ${segHtml}
     <div class="group-title">官方入口</div>
     <div class="school-links" style="margin-top:6px">${schoolEntryLinks(x)}</div>
-    <div class="row" style="margin-top:12px;justify-content:flex-end;gap:8px">
-      <button class="btn gray" onclick="closeModal();openSchool('${x.id}')">✎ 编辑院校信息</button>
+    <div class="row" style="margin-top:12px;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <button class="btn gray" onclick="closeModal()">← 返回院校列表</button>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <button class="btn ${x.favorite?'':'gray'}" onclick="toggleSchoolFav('${x.id}');renderSchools();openSchoolDetail('${x.id}')">${x.favorite?'★ 已收藏':'☆ 收藏'}</button>
+        <button class="btn ${x.compare?'':'gray'}" onclick="toggleSchoolCompare('${x.id}');renderSchools();openSchoolDetail('${x.id}')">${x.compare?'✓ 已加入对比':'加入对比'}</button>
+        <button class="btn gray" onclick="closeModal();openSchool('${x.id}')">✎ 编辑院校信息</button>
+      </div>
     </div>
   `,null);
   document.getElementById('modalSave').style.display='none';
@@ -4929,8 +4955,22 @@ function openSchool(id){
       </div>
     </div>
     <div class="form-field">
-      <label>官方招生链接</label>
+      <label>官方招生链接（研招网简章 / 招生网，必填）</label>
       <input id="sUrl" value="${esc(x.url)}">
+    </div>
+    <div class="form-grid">
+      <div class="form-field">
+        <label>学校官网（选填，已核验再填）</label>
+        <input id="sWebsite" value="${esc(x.website||'')}" placeholder="https://…">
+      </div>
+      <div class="form-field">
+        <label>研究生院 / 招生网（选填）</label>
+        <input id="sGradSite" value="${esc(x.gradSite||'')}" placeholder="https://…">
+      </div>
+    </div>
+    <div class="form-field">
+      <label>招生学院官网（选填）</label>
+      <input id="sCollegeUrl" value="${esc(x.collegeUrl||'')}" placeholder="https://…">
     </div>
     <div class="form-field">
       <label>备注</label>
@@ -4946,7 +4986,9 @@ function openSchool(id){
     </div>
   `,()=>{
     if(!val('sName'))return alert('请填写院校名称');
+    if(!val('sUrl'))return alert('请填写官方招生链接（研招网简章 / 招生网）');
     if(!validLink(val('sUrl')))return alert('官方招生链接格式不正确（http(s):// 或域名短链）');
+    for(const id of ['sWebsite','sGradSite','sCollegeUrl']){ if(!validLink(val(id))) return alert('选填链接格式不正确（http(s):// 或域名短链）'); }
 
     const data={
       id:x.id||uid(),
@@ -4964,6 +5006,9 @@ function openSchool(id){
       dataYear:val('sDataYear'),
       tier:val('sTier'),
       url:val('sUrl'),
+      website:val('sWebsite'),
+      gradSite:val('sGradSite'),
+      collegeUrl:val('sCollegeUrl'),
       note:val('sNote'),
       favorite:document.getElementById('sFav').checked,
       compare:document.getElementById('sCompare').checked,
@@ -5220,6 +5265,7 @@ function normalizeSchoolEntry(raw){
     website:raw.website||'',
     gradSite:raw.grad_site||raw.gradSite||'',
     noticeUrl:raw.notice_url||raw.noticeUrl||'',
+    collegeUrl:raw.college_url||raw.collegeUrl||'',
     note:raw.note||'',
     source_site:raw.source_site||'',
     favorite:!!raw.favorite,
