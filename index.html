@@ -654,7 +654,7 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
     <div class="card">
       <div class="stat-title">待完成任务</div>
       <div class="stat-value" id="statTasks">0</div>
-      <div class="stat-note">等待完成的学习计划</div>
+      <div class="stat-note" id="statTasksMeta">等待完成的学习计划</div>
     </div>
     <div class="card">
       <div class="stat-title">今日专注</div>
@@ -2644,6 +2644,8 @@ function renderOverview(){
   const activeTasks=totalTasks-doneTasks;
 
   document.getElementById('statTasks').textContent=activeTasks;
+  const metaEl=document.getElementById('statTasksMeta');
+  if(metaEl) metaEl.textContent=`共 ${totalTasks} 项 · 已完成 ${doneTasks} · 未完成 ${activeTasks}`;
   document.getElementById('statCourses').textContent=db.courses.length;
   document.getElementById('statResources').textContent=db.resources.length;
 
@@ -2662,16 +2664,22 @@ function renderOverview(){
     if(cdLabel) cdLabel.textContent='初试预计 2027 年 12 月，日期待官方公布';
   }
 
-  const tasks=db.tasks.filter(t=>t.date===today()&&t.status!=='done');
-
-  document.getElementById('todayTasks').innerHTML=tasks.length?
-    tasks.map(t=>`
+  const todayStr=today();
+  const pendingAll=db.tasks.filter(x=>x.status!=='done');
+  const overdue=pendingAll.filter(x=>x.date&&x.date<todayStr).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const todayList=pendingAll.filter(x=>x.date===todayStr);
+  const near=pendingAll.filter(x=>x.date&&x.date>todayStr)
+    .sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,5);
+  const homeTaskItem=x=>`
       <div class="task-item">
-        <div class="task-title">${esc(t.title)}</div>
-        <div class="task-meta">${esc(t.subject)} · 优先级 ${esc(t.priority||'中')} · ${t.date?fmtCN(t.date):'未设日期'}</div>
-      </div>
-    `).join(''):
-    '<div class="empty">今天还没有安排任务</div>';
+        <div class="task-title ${x.date&&x.date<todayStr?'overdue':''}">${esc(x.title)}</div>
+        <div class="task-meta">${esc(x.subject)} · 优先级 ${esc(x.priority||'中')} · ${x.date?fmtCN(x.date):'未设日期'}${x.date&&x.date<todayStr?' · 已逾期':''}</div>
+      </div>`;
+  const homeTaskGroup=(label,list)=>list.length?
+    `<div class="task-meta" style="margin:6px 0 4px">${label}（${list.length}）</div>`+list.map(homeTaskItem).join(''):'';
+  let homeTaskHtml=homeTaskGroup('已逾期',overdue)+homeTaskGroup('今天',todayList)+homeTaskGroup('近期 7 天',near);
+  if(!homeTaskHtml) homeTaskHtml='<div class="empty">今天还没有安排任务</div>';
+  document.getElementById('todayTasks').innerHTML=homeTaskHtml;
 
   document.getElementById('homeCourses').innerHTML=db.courses.length?
     db.courses.slice(0,5).map(c=>{
@@ -3605,6 +3613,64 @@ let segmentStart=0;         // 本段开始时间戳(ms)，0 表示当前未在�
 let remainingSeconds=25*60;
 let currentSession=null;
 
+// ---- 未保存本轮的本地持久化：刷新 / 重开标签后恢复为暂停态，已累计时长不丢失 ----
+const FOCUS_KEY='electrograd_focus_session_v1';
+let focusPersistTick=0;
+
+function persistFocus(){
+  try{
+    if(!currentSession){ localStorage.removeItem(FOCUS_KEY); return; }
+    const snap={
+      mode:timerMode,
+      session:currentSession,
+      accumulated:accumulatedSeconds,
+      remaining:remainingSeconds,
+      elapsed:getElapsed(),
+      running:timerRunning
+    };
+    localStorage.setItem(FOCUS_KEY,JSON.stringify(snap));
+  }catch(e){ console.warn('专注本轮暂存失败',e); }
+}
+
+function clearFocusPersist(){
+  try{ localStorage.removeItem(FOCUS_KEY); }catch(e){}
+}
+
+function restoreFocus(){
+  let snap=null;
+  try{
+    const raw=localStorage.getItem(FOCUS_KEY);
+    if(raw) snap=JSON.parse(raw);
+  }catch(e){ return; }
+  if(!snap||!snap.session) return;
+  timerMode=snap.mode||'pomodoro';
+  currentSession=snap.session;
+  // 恢复为暂停态：页面关闭期间不计入时长；保留关闭前已累计的秒数
+  accumulatedSeconds=Number(snap.elapsed)||Number(snap.accumulated)||0;
+  timerRunning=false;
+  segmentStart=0;
+  remainingSeconds=Number(snap.remaining)||getInitialSeconds();
+
+  const ft=document.getElementById('focusTitle'); if(ft) ft.value=currentSession.title||'';
+  const fs=document.getElementById('focusSubject'); if(fs) fs.value=currentSession.subject||'其他';
+  const fn=document.getElementById('focusNote'); if(fn) fn.value=currentSession.note||'';
+
+  document.querySelectorAll('.timer-modes button').forEach(b=>
+    b.classList.toggle('active',b.dataset.mode===timerMode));
+  const box=document.getElementById('timerCustomBox');
+  if(box) box.style.display=timerMode==='countdown'?'block':'none';
+  const label=document.getElementById('timerLabel');
+  if(label) label.textContent=timerMode==='pomodoro'?'专注时间':timerMode==='countdown'?'自定义倒计时':'累计时间';
+  const start=document.getElementById('timerStart');
+  if(start){ start.textContent='继续专注'; start.onclick=startTimer; }
+  const hint=document.getElementById('timerHint');
+  if(hint) hint.textContent='已恢复未保存的本轮学习，可继续计时或结束并保存。';
+  updateTimerDisplay();
+}
+
+window.addEventListener('beforeunload',persistFocus);
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') persistFocus(); });
+
 function setMode(mode){
   if(timerRunning){
     if(!confirm('切换模式会暂停当前计时，是否继续？'))return;
@@ -3707,6 +3773,7 @@ function startTimer(){
   clearInterval(timerInterval);
   timerInterval=setInterval(tickTimer,250);
   tickTimer();
+  persistFocus();
 }
 
 function tickTimer(){
@@ -3721,6 +3788,9 @@ function tickTimer(){
   }
 
   updateTimerDisplay();
+
+  // 运行中约每 5 秒落盘一次，避免异常退出丢失本轮
+  if(++focusPersistTick>=20){ focusPersistTick=0; persistFocus(); }
 
   if(timerMode!=='stopwatch'&&remainingSeconds<=0){
     finishTimer(false);
@@ -3743,6 +3813,7 @@ function pauseTimer(){
     '已暂停。可以继续计时，或结束并保存本轮。';
 
   updateTimerDisplay();
+  persistFocus();
 }
 
 function finishTimer(manual=false){
@@ -3805,7 +3876,10 @@ function resetTimer(){
   segmentStart=0;
   currentSession=null;
   remainingSeconds=getInitialSeconds();
+  clearFocusPersist();
 
+  const ft=document.getElementById('focusTitle'); if(ft) ft.value='';
+  const fn=document.getElementById('focusNote'); if(fn) fn.value='';
   document.getElementById('timerStart').textContent='开始专注';
   document.getElementById('timerStart').onclick=startTimer;
   document.getElementById('timerHint').textContent=
@@ -4992,7 +5066,14 @@ function importData(event){
         throw new Error('文件格式不正确');
       }
 
-      if(!confirm('导入备份会覆盖当前浏览器中的数据。建议先导出当前数据备份。确定继续吗？')){
+      const countRows=[
+        ['任务',imported.tasks],['课程',imported.courses],['资料',imported.resources],
+        ['日程',imported.events],['招生资讯',imported.infos],['院校',imported.schools],
+        ['专注记录',imported.focusSessions]
+      ].filter(([,v])=>Array.isArray(v));
+      const preview=countRows.map(([k,v])=>`${k} ${v.length} 条`).join('、');
+
+      if(!confirm(`导入备份会覆盖当前浏览器中的数据。恢复前当前数据已自动留存到救援备份，可在「数据概况」中找回。\n\n备份内容预览：${preview}。\n\n确定继续恢复吗？`)){
         event.target.value='';
         return;
       }
@@ -5518,6 +5599,7 @@ ensureDefaultResources();
 ensureDefaultEvents();
 renderAll();
 renderCalendar();
+restoreFocus();
 updateTimerDisplay();
 // SDK 就绪后：先恢复登录会话与云端工作区（已登录则自动加载，未登录保持本地），再拉取公开时政热点
 ensureSupabase().then(()=>{ initAuth(); loadCloudNews(); subscribeCloudNewsRealtime(); startNewsPolling(); });
