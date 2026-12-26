@@ -756,6 +756,12 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
     每门课程可以设置章节进度，并添加多个学习入口。支持 B 站课程、百度网盘、夸克网盘、讲义和其他网页链接。点击资源入口即可打开对应网址。
   </div>
   <div class="section-head"><h3>我的课程</h3></div>
+  <div class="filter-bar">
+    <select id="courseStatusFilter" onchange="renderCourses()">
+      <option value="">全部状态</option>
+      <option>未开始</option><option>学习中</option><option>已完成</option>
+    </select>
+  </div>
   <div class="course-grid" id="courseList"></div>
 </section>
 
@@ -809,6 +815,9 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
     <div class="week-grid" id="weekGrid" style="display:none"></div>
     <div class="day-view" id="dayView" style="display:none"></div>
   </div>
+  <div class="info-box compact">
+    提醒说明：本站为静态页面，不在后台常驻推送；日程需保持页面在浏览器中打开，浏览器系统通知需在浏览器授权后才会出现。初试、报名、复试等节点日期以研招网及目标院校官方公告为准，官方公布前请勿填写猜测日期。
+  </div>
   <div class="section-head"><h3>重要日程列表</h3></div>
   <div class="card" id="eventList"></div>
   <div class="section-head"><h3>初试倒计时设置</h3></div>
@@ -847,6 +856,10 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
           <option>数学</option><option>英语</option><option>政治</option>
           <option>专业课</option><option>其他</option>
         </select>
+      </div>
+      <div class="form-field">
+        <label>关联任务（可选）</label>
+        <select id="focusTask"><option value="">不关联任务</option></select>
       </div>
     </div>
 
@@ -953,9 +966,10 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
     <input id="infoSearch" placeholder="搜索标题 / 备注 / 来源..." oninput="renderInfo()">
     <select id="infoFilter" onchange="renderInfo()">
       <option value="">全部类别</option>
-      <option>招生简章</option><option>专业目录</option><option>考试大纲</option>
-      <option>报录比</option><option>分数线</option><option>复试通知</option>
-      <option>调剂信息</option><option>政策资讯</option><option>其他</option>
+      <option>招生简章</option><option>专业目录</option><option>考试大纲</option><option>初试科目</option>
+      <option>招生计划</option><option>推免名额</option><option>拟录取名单</option><option>报录比</option>
+      <option>分数线</option><option>复试通知</option><option>复试要求</option><option>调剂信息</option>
+      <option>参考书目</option><option>学制学费</option><option>政策资讯</option><option>其他</option>
     </select>
     <select id="infoStatusFilter" onchange="renderInfo()">
       <option value="">全部状态</option>
@@ -2677,7 +2691,7 @@ function renderOverview(){
       </div>`;
   const homeTaskGroup=(label,list)=>list.length?
     `<div class="task-meta" style="margin:6px 0 4px">${label}（${list.length}）</div>`+list.map(homeTaskItem).join(''):'';
-  let homeTaskHtml=homeTaskGroup('已逾期',overdue)+homeTaskGroup('今天',todayList)+homeTaskGroup('近期 7 天',near);
+  let homeTaskHtml=homeTaskGroup('已逾期',overdue)+homeTaskGroup('今天',todayList)+homeTaskGroup('近期',near);
   if(!homeTaskHtml) homeTaskHtml='<div class="empty">今天还没有安排任务</div>';
   document.getElementById('todayTasks').innerHTML=homeTaskHtml;
 
@@ -2911,8 +2925,10 @@ function parseCourseLinks(text){
 }
 
 function renderCourses(){
-  document.getElementById('courseList').innerHTML=db.courses.length?
-    db.courses.map(c=>{
+  const statusFilter=document.getElementById('courseStatusFilter')?.value||'';
+  const visible=db.courses.filter(c=>!statusFilter||(c.status||'未开始')===statusFilter);
+  document.getElementById('courseList').innerHTML=visible.length?
+    visible.map(c=>{
       const percent=c.total?Math.min(100,c.done/c.total*100):0;
       const links=Array.isArray(c.links)?c.links:[];
       const linked=db.tasks.filter(x=>x.courseId===c.id);
@@ -2958,7 +2974,7 @@ function renderCourses(){
         </div>
       `;
     }).join(''):
-    '<div class="card empty">还没有课程，添加你的第一门课程吧。</div>';
+    (db.courses.length?'<div class="card empty">该状态下暂无课程。</div>':'<div class="card empty">还没有课程，添加你的第一门课程吧。</div>');
 }
 
 function openCourse(id,linkOnly=false){
@@ -3654,6 +3670,7 @@ function restoreFocus(){
   const ft=document.getElementById('focusTitle'); if(ft) ft.value=currentSession.title||'';
   const fs=document.getElementById('focusSubject'); if(fs) fs.value=currentSession.subject||'其他';
   const fn=document.getElementById('focusNote'); if(fn) fn.value=currentSession.note||'';
+  fillFocusTaskOptions(currentSession.taskId||'');
 
   document.querySelectorAll('.timer-modes button').forEach(b=>
     b.classList.toggle('active',b.dataset.mode===timerMode));
@@ -3696,6 +3713,16 @@ function setMode(mode){
   document.getElementById('timerLabel').textContent=
     mode==='pomodoro'?'专注时间':
     mode==='countdown'?'自定义倒计时':'累计时间';
+}
+
+function fillFocusTaskOptions(keepId){
+  const sel=document.getElementById('focusTask');
+  if(!sel) return;
+  const cur=keepId!==undefined?keepId:sel.value;
+  const opts=[['','不关联任务'],
+    ...db.tasks.filter(t=>t.status!=='done').map(t=>[t.id,t.title])];
+  sel.innerHTML=opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  if(cur) sel.value=cur;
 }
 
 function getInitialSeconds(){
@@ -3753,6 +3780,7 @@ function startTimer(){
       id:uid(),
       title,
       subject:val('focusSubject'),
+      taskId:val('focusTask')||'',
       note:val('focusNote'),
       mode:timerMode,
       plannedSeconds:getInitialSeconds(),
@@ -3880,6 +3908,7 @@ function resetTimer(){
 
   const ft=document.getElementById('focusTitle'); if(ft) ft.value='';
   const fn=document.getElementById('focusNote'); if(fn) fn.value='';
+  const ftk=document.getElementById('focusTask'); if(ftk) ftk.value='';
   document.getElementById('timerStart').textContent='开始专注';
   document.getElementById('timerStart').onclick=startTimer;
   document.getElementById('timerHint').textContent=
@@ -4111,6 +4140,7 @@ function renderStats(){
 
 function renderFocusStats(){
   const sessions=db.focusSessions||[];
+  fillFocusTaskOptions();
 
   const todaySeconds=sessions.filter(s=>s.date===today())
     .reduce((sum,s)=>sum+(s.durationSeconds||0),0);
@@ -4130,7 +4160,7 @@ function renderFocusStats(){
     (totalSeconds/3600).toFixed(1)+'小时';
 
   document.getElementById('focusHistory').innerHTML=sessions.length?
-    sessions.map(s=>`
+    sessions.map(s=>{ const linkedTask=s.taskId?db.tasks.find(x=>x.id===s.taskId):null; return `
       <div class="list-item">
         <div class="row" style="justify-content:space-between">
           <div style="flex:1;min-width:150px">
@@ -4140,12 +4170,13 @@ function renderFocusStats(){
               ${esc(s.mode==='pomodoro'?'番茄专注':s.mode==='countdown'?'自定义倒计时':'正计时')}
               · ${formatDuration(s.durationSeconds)}
             </div>
+            ${linkedTask?`<div class="task-meta">关联任务：${esc(linkedTask.title)}</div>`:''}
             ${s.note?`<div class="task-meta">备注：${esc(s.note)}</div>`:''}
           </div>
           <button class="btn red small" onclick="deleteFocus('${s.id}')">删除</button>
         </div>
       </div>
-    `).join(''):
+    `;}).join(''):
     '<div class="empty">还没有专注记录。开始第一轮学习吧。</div>';
 }
 
@@ -4272,7 +4303,7 @@ function openInfo(id){
       <div class="form-field">
         <label>信息类别</label>
         <select id="iType">
-          ${['招生简章','专业目录','考试大纲','报录比','分数线','复试通知','调剂信息','政策资讯','其他'].map(v=>
+          ${['招生简章','专业目录','考试大纲','初试科目','招生计划','推免名额','拟录取名单','报录比','分数线','复试通知','复试要求','调剂信息','参考书目','学制学费','政策资讯','其他'].map(v=>
             `<option ${x.type===v?'selected':''}>${v}</option>`
           ).join('')}
         </select>
