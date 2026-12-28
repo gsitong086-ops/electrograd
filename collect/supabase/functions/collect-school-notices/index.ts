@@ -1,0 +1,375 @@
+// Supabase Edge Function：校院级招生通知定时采集（来源表驱动 · 零外部依赖框架）
+// 部署后由定时调度（或手动 invoke）触发。使用 service_role 写入，绕过 RLS。
+//
+// 环境变量（Supabase 平台自动注入）：
+//   SUPABASE_URL                  项目地址（平台注入）
+//   SUPABASE_SERVICE_ROLE_KEY     service_role 密钥（平台注入，仅后端使用）
+//   MANAGEMENT_SECRET             （建议配置）调用方鉴权密钥；配置后请求须带
+//                                 `x-management-secret: <secret>`，否则 401。
+//
+// 与 collect-admission / collect-news 的边界：
+//   - collect-admission 抓研招网国家级栏目；collect-news 抓综合时政；
+//   - 本函数按 admission_sources 登记的院校 / 学院公开入口采集招生简章、专业目录、
+//     考试大纲、复试、调剂、拟录取等校院级通知，写入 admission_school_notices。
+//
+// 采集原则（与既有函数一致）：
+//   - 仅抓官方公开页面；取不到的字段留空，状态置「待核验」，不生成推测数据；
+//   - 按 url + content_hash 去重；内容变化时不静默覆盖（历史版本由既有版本机制保留）；
+//   - 单源失败隔离：某一来源失败不影响其余来源与已有通知；失败写入来源记录与批次；
+//   - method=manual-only 的来源不自动采集，仅保留人工核验入口，不伪造采集成功；
+//   - 本函数不 import 远程 npm 包；PostgREST 直连，兼容离线函数运行时。
+//
+// 数据结构依赖迁移 0017（admission_school_notices / admission_colleges /
+// admission_majors / admission_directions）与 0018（admission_sources）。
+
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ElectroGrad/0.1';
+const SLEEP_MS = 300;
+const FETCH_TIMEOUT_MS = 8000;
+
+const SUPA_URL = (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/$/, '');
+const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+
+function sleep(ms: number) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+function restHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  return {
+    apikey: SERVICE,
+    Authorization: 'Bearer ' + SERVICE,
+    'Content-Type': 'application/json',
+    ...extra,
+  };
+}
+
+async function restGet(table: string, select: string, filter = ''): Promise<Record<string, unknown>[]> {
+  const qs = `select=${encodeURIComponent(select)}` + (filter ? `&${filter}` : '');
+  const r = await fetch(`${SUPA_URL}/rest/v1/${table}?${qs}`, { headers: restHeaders() });
+  if (!r.ok) throw new Error(`${table} GET ${r.status}: ${await r.text()}`);
+  return await r.json();
+}
+
+async function restUpsert(table: string, row: Record<string, unknown>, onConflict: string): Promise<void> {
+  const r = await fetch(`${SUPA_URL}/rest/v1/${table}?on_conflict=${encodeURIComponent(onConflict)}`, {
+    method: 'POST',
+    headers: restHeaders({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
+    body: JSON.stringify(row),
+  });
+  if (!r.ok) throw new Error(`${table} UPSERT ${r.status}: ${await r.text()}`);
+}
+
+async function restPatch(table: string, id: string, patch: Record<string, unknown>): Promise<void> {
+  const r = await fetch(`${SUPA_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: restHeaders({ Prefer: 'return=minimal' }),
+    body: JSON.stringify(patch),
+  });
+  if (!r.ok) throw new Error(`${table} PATCH ${r.status}: ${await r.text()}`);
+}
+
+async function restInsert(table: string, row: Record<string, unknown>): Promise<void> {
+  const r = await fetch(`${SUPA_URL}/rest/v1/${table}`, {
+    method: 'POST',
+    headers: restHeaders({ Prefer: 'return=minimal' }),
+    body: JSON.stringify(row),
+  });
+  if (!r.ok) throw new Error(`${table} INSERT ${r.status}: ${await r.text()}`);
+}
+
+function cleanCell(s: string): string {
+  return String(s || '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&gt;/g, '>')
+    .replace(/&lt;/g, '<')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// 关联 ID 空串转 NULL：外键对空串 '' 会校验为找不到对应院校，空值必须用 NULL
+function nil(v: string | null | undefined): string | null {
+  return v ? v : null;
+}
+
+// 稳定短 id（djb2）
+function hashId(...parts: string[]): string {
+  const data = new TextEncoder().encode(parts.join('|'));
+  let h = 5381;
+  for (let i = 0; i < data.length; i++) h = ((h << 5) + h + data[i]) & 0x7fffffff;
+  return h.toString(16).padStart(8, '0') + parts.length.toString(16);
+}
+
+function contentHash(...parts: string[]): string {
+  const data = new TextEncoder().encode(parts.join('|'));
+  let h = 5381, h2 = 52711;
+  for (let i = 0; i < data.length; i++) {
+    h = ((h << 5) + h + data[i]) & 0x7fffffff;
+    h2 = ((h2 << 6) + h2 + data[i]) & 0x7fffffff;
+  }
+  return h.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+}
+
+// 通知类别识别（关键词命中即归类；未命中归「其他」）
+function classify(title: string): string {
+  const t = String(title || '');
+  if (/简章|招生章程|招生办法/.test(t)) return '招生简章';
+  if (/目录|招生专业|专业学位|招生专业目录/.test(t)) return '专业目录';
+  if (/大纲|参考书目|考试大纲/.test(t)) return '考试大纲';
+  if (/复试|分数线|复试细则|复试录取/.test(t)) return '复试';
+  if (/调剂/.test(t)) return '调剂';
+  if (/拟录取|录取名单|公示名单/.test(t)) return '拟录取';
+  return '其他';
+}
+
+// 届别（入学年份 YYYY）推断：标题在招生语境出现显式年份才取；否则空串，归待核验
+function inferYear(title: string): string {
+  const t = String(title || '');
+  const near = /招生|硕士|研究生|简章|目录|统考|复试|调剂/.test(t);
+  const m = t.match(/20\d{2}/);
+  return m && near ? m[0] : '';
+}
+
+function parseDate(text: string): string | null {
+  const m = String(text || '').match(/(20\d{2})[-/年](\d{1,2})[-/月](\d{1,2})/);
+  if (!m) return null;
+  return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+}
+
+interface NoticeItem {
+  title: string;
+  url: string;
+  summary: string;
+  category: string;
+  publish_date: string | null;
+  data_year: string;
+}
+
+// 通用 HTML 栏目解析：抽取正文链接及其附近日期文本
+function parseHtml(base: string, html: string, selector: string): NoticeItem[] {
+  const out: NoticeItem[] = [];
+  const re = /<a[^>]*href="([^"]+)"[^>]*>([\s\S]{2,120})<\/a>/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(html)) !== null) {
+    const href = m[1];
+    const title = cleanCell(m[2]);
+    if (!title || title.length < 6) continue;
+    // 导航 / 页脚 / 功能链接噪声词（不含招生通知常用措辞）
+    if (/^(首页|更多|登录|注册|登录注册|English|中文版|繁体中文|上一页|下一页|末页|网站地图|联系我们|收藏本站|设为首页|加入收藏|版权所有|关于本站|搜索|机构设置|师资队伍|科研团队|校园生活|校友总会)$/.test(title)) continue;
+    if (/<a\s|\/a>/.test(title)) continue;
+    let url = href;
+    try { url = new URL(href, base).href; } catch { continue; }
+    if (!/^https?:\/\//.test(url)) continue;
+    const date = parseDate(html.slice(Math.max(0, m.index), m.index + 300));
+    out.push({
+      title,
+      url,
+      summary: '',
+      category: classify(title),
+      publish_date: date,
+      data_year: inferYear(title),
+    });
+  }
+  // selector 预留：后续可按站点特定选择器做精细解析；当前通用解析不依赖它。
+  void selector;
+  return out;
+}
+
+// RSS 解析（item / entry 通用）
+function parseRss(html: string, base: string): NoticeItem[] {
+  const out: NoticeItem[] = [];
+  const itemRe = /<item[\s\S]*?<\/item>|<entry[\s\S]*?<\/entry>/g;
+  let im: RegExpExecArray | null;
+  while ((im = itemRe.exec(html)) !== null) {
+    const block = im[0];
+    const title = cleanCell((block.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '');
+    const linkRaw = (block.match(/<link[^>]*href="([^"]+)"/) || block.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || '';
+    const desc = cleanCell((block.match(/<description>([\s\S]*?)<\/description>/) || [])[1] || '');
+    const date = parseDate((block.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || block.match(/<published>([\s\S]*?)<\/published>/) || [])[1] || '');
+    if (!title || !linkRaw) continue;
+    let url = linkRaw;
+    try { url = new URL(linkRaw, base).href; } catch { continue; }
+    out.push({ title, url, summary: desc.slice(0, 200), category: classify(title), publish_date: date, data_year: inferYear(title) });
+  }
+  return out;
+}
+
+async function fetchText(u: string): Promise<string> {
+  let lastErr: unknown = null;
+  for (let i = 0; i < 2; i++) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+      const r = await fetch(u, { headers: { 'User-Agent': UA }, signal: ctrl.signal });
+      clearTimeout(timer);
+      if (r.ok) return await r.text();
+      lastErr = new Error(`HTTP ${r.status}`);
+    } catch (e) {
+      lastErr = e;
+    }
+    await sleep(SLEEP_MS * (i + 1) * 3); // 指数退避
+  }
+  throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
+}
+
+interface SourceRow {
+  id: string;
+  school_id: string | null;
+  college_id: string | null;
+  label: string;
+  method: string;
+  url: string;
+  selector: string;
+  status: string;
+}
+
+Deno.serve(async (req: Request) => {
+  const startedAt = new Date().toISOString();
+
+  const secret = Deno.env.get('MANAGEMENT_SECRET') ?? '';
+  if (secret) {
+    const provided = req.headers.get('x-management-secret') ?? '';
+    if (provided !== secret) {
+      return Response.json({ ok: false, error: '未授权：请在请求头携带正确的 x-management-secret' }, { status: 401 });
+    }
+  }
+
+  let collected = 0, inserted = 0, skipped = 0, sourcesOk = 0, sourcesFailed = 0;
+  const errors: string[] = [];
+
+  const finishRun = async (status: 'running' | 'success' | 'partial' | 'failed', message: string) => {
+    try {
+      await restInsert('collection_runs', {
+        started_at: startedAt,
+        finished_at: new Date().toISOString(),
+        source: 'school-notices',
+        item_count: collected,
+        status,
+        error: message,
+      });
+    } catch (e) {
+      console.error('批次记录写入失败：', e);
+    }
+  };
+
+  try {
+    if (!SUPA_URL || !SERVICE) throw new Error('后端环境变量缺失：SUPABASE_URL / SERVICE_ROLE_KEY');
+
+    let sources: SourceRow[] = [];
+    try {
+      sources = await restGet('admission_sources', 'id,school_id,college_id,label,method,url,selector,status', "status=eq.active");
+    } catch (e) {
+      // 0018 尚未执行时表不存在：框架不崩，记失败并退出，待迁移落地后接入。
+      const msg = `读取来源登记表失败（需先执行迁移 0017/0018）: ${e instanceof Error ? e.message : String(e)}`;
+      errors.push(msg);
+      await finishRun('failed', msg);
+      return Response.json({ ok: false, error: msg }, { status: 500 });
+    }
+
+    for (const src of sources) {
+      try {
+        if (src.method === 'manual-only' || !src.url) {
+          // 暂不自动采集：保持人工核验入口，不伪造成功
+          await restPatch('admission_sources', src.id, { last_checked_at: new Date().toISOString(), last_status: 'manual-only', error: '' });
+          continue;
+        }
+
+        const html = await fetchText(src.url);
+        let items: NoticeItem[] = [];
+        if (src.method === 'rss') {
+          items = parseRss(html, src.url);
+        } else if (src.method === 'api') {
+          // 公开接口适配点：不同站点 JSON schema 差异大，按来源在来源表配置后单独解析；
+          // 未配置解析规则前记 manual-only，不臆造字段。
+          await restPatch('admission_sources', src.id, { last_checked_at: new Date().toISOString(), last_status: 'manual-only', error: 'api 解析规则待配置' });
+          continue;
+        } else if (src.method === 'page-watch') {
+          // 页面更新检测：仅比对整页指纹/标题链接变化，不保证正文解析入库；
+          // 待页面指纹列与变化判定规则落地后再启用，当前不误采为 HTML 通知。
+          await restPatch('admission_sources', src.id, { last_checked_at: new Date().toISOString(), last_status: 'page-watch', error: '页面更新检测规则待落地' });
+          continue;
+        } else {
+          items = parseHtml(src.url, html, src.selector);
+        }
+
+        collected += items.length;
+        let added = 0;
+
+    // 读取现有通知用于去重 / 指纹比对
+        let existing: Record<string, unknown>[] = [];
+        try { existing = await restGet('admission_school_notices', 'id,url,content_hash'); } catch { existing = []; }
+        const existingByUrl = new Map(existing.map((r) => [String(r.url), r]));
+
+        for (const it of items) {
+          const id = hashId('notice', src.school_id, it.url);
+          const hash = contentHash(it.title, it.url, it.category, it.summary);
+          const prev = existingByUrl.get(it.url);
+          if (prev && String(prev.content_hash) === hash) { skipped++; continue; }
+          try {
+            await restUpsert('admission_school_notices', {
+              id,
+              school_id: nil(src.school_id),
+              college_id: nil(src.college_id),
+              major_id: nil(''),
+              title: it.title,
+              category: it.category,
+              publish_date: it.publish_date,
+              url: it.url,
+              summary: it.summary,
+              data_year: it.data_year,
+              source_site: new URL(src.url).hostname,
+              status: '待核验',
+              content_hash: hash,
+              fetched_at: new Date().toISOString(),
+            }, 'id');
+            added++;
+          } catch (e) {
+            errors.push(`${src.label}: ${e instanceof Error ? e.message : String(e)}`);
+          }
+        }
+
+        inserted += added;
+        sourcesOk++;
+        await restPatch('admission_sources', src.id, {
+          last_checked_at: new Date().toISOString(),
+          last_status: 'success',
+          collected_count: added,
+          error: '',
+          updated_at: new Date().toISOString(),
+        });
+      } catch (e) {
+        sourcesFailed++;
+        const msg = `${src.label}: ${e instanceof Error ? e.message : String(e)}`;
+        errors.push(msg);
+        try {
+          await restPatch('admission_sources', src.id, {
+            last_checked_at: new Date().toISOString(),
+            last_status: 'failed',
+            error: String(e instanceof Error ? e.message : String(e)).slice(0, 300),
+            updated_at: new Date().toISOString(),
+          });
+        } catch { /* 来源记录更新失败不阻断其余来源 */ }
+      }
+      await sleep(SLEEP_MS);
+    }
+
+    const status: 'success' | 'partial' = errors.length ? 'partial' : 'success';
+    await finishRun(status, errors.join('; '));
+
+    return Response.json({
+      ok: true,
+      sources: sources.length,
+      sourcesOk,
+      sourcesFailed,
+      collected,
+      inserted,
+      skipped,
+      errors,
+      note: secret ? '' : '未配置 MANAGEMENT_SECRET：当前允许匿名调用，上线前请在环境变量中配置。',
+    });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    await finishRun('failed', message);
+    return Response.json({ ok: false, error: message }, { status: 500 });
+  }
+});
