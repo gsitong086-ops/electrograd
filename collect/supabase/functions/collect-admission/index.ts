@@ -22,6 +22,21 @@ const SOURCE_NAME = '研招网';
 const SOURCE_SITE = 'yz.chsi.com.cn';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ElectroGrad/0.1';
 
+// 校名 → 省份（仅收录已逐校核对、与教育部公开省份口径一致的院校；未收录院校留空待核验，不凭校名猜测）。
+// 该映射用于派生院校候选时回填地区；已存在的非空地区不会被覆盖。
+const SCHOOL_REGION: Record<string, string> = {
+  '上海交通大学': '上海', '上海海洋大学': '上海', '东南大学': '江苏', '中国人民大学': '北京',
+  '中国劳动关系学院': '北京', '中国民航大学': '天津', '中国矿业大学': '江苏', '云南大学': '云南',
+  '兰州大学': '甘肃', '北京大学': '北京', '北京邮电大学': '北京', '华侨大学': '福建',
+  '南京理工大学': '江苏', '厦门大学': '福建', '哈尔滨工业大学': '黑龙江', '哈尔滨理工大学': '黑龙江',
+  '嘉兴大学': '浙江', '四川大学': '四川', '大理大学': '云南', '宁夏大学': '宁夏',
+  '山东大学': '山东', '成都信息工程大学': '四川', '武汉大学': '湖北', '河南大学': '河南',
+  '河南理工大学': '河南', '浙江大学': '浙江', '浙江理工大学': '浙江', '清华大学': '北京',
+  '湖北文理学院': '湖北', '湖南大学': '湖南', '电子科技大学': '四川', '莆田学院': '福建',
+  '西北民族大学': '甘肃', '西安交通大学': '陕西', '西安工程大学': '陕西', '辽宁科技大学': '辽宁',
+  '郑州大学': '河南', '重庆大学': '重庆', '长安大学': '陕西', '集美大学': '福建', '青海大学': '青海',
+};
+
 // 一期稳定静态栏目
 const SECTIONS = [
   { type: '招生简章', path: '/kyzx/zsjz/' },
@@ -389,15 +404,26 @@ Deno.serve(async (req: Request) => {
     }
 
     // 5) 从简章条目派生院校候选；地区 / 专业 / 分数线 / 科目留空待核验，不推测
+    //    先读现有院校，避免 upsert 把已有非空地区 / 状态覆盖为空。
+    let existingSchools: Record<string, unknown>[] = [];
+    try {
+      existingSchools = await restGet('admission_schools', 'id,name,region,region_status');
+    } catch (e) {
+      errors.push(`读取现有院校: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    const existingSchool = new Map<string, Record<string, unknown>>();
+    for (const row of existingSchools) existingSchool.set(String(row.name), row);
+
     const schoolSeen = new Map<string, Record<string, unknown>>();
     for (const it of collected) {
       if (String(it.type) !== '招生简章') continue;
       const name = extractSchoolName(String(it.title || ''));
       if (!name || schoolSeen.has(name)) continue;
+      const mappedRegion = SCHOOL_REGION[name] || '';
       schoolSeen.set(name, {
         id: hashId('school', name),
         name,
-        region: '',
+        region: mappedRegion,
         college: '',
         code: '',
         degree: '',
@@ -409,14 +435,26 @@ Deno.serve(async (req: Request) => {
         data_year: it.data_year || '',
         tier_label: '',
         url: it.url,
-        note: '自动提取自招生简章，地区 / 专业 / 分数线 / 科目待核验',
+        note: mappedRegion ? '自动提取自招生简章，地区按已核对映射回填；专业 / 分数线 / 科目待核验' : '自动提取自招生简章，地区 / 专业 / 分数线 / 科目待核验',
         source_site: SOURCE_SITE,
         fetched_at: new Date().toISOString(),
       });
     }
     for (const school of schoolSeen.values()) {
+      const prev = existingSchool.get(String(school.name));
+      const prevRegion = prev ? String(prev.region ?? '') : '';
+      const body: Record<string, unknown> = { ...school };
+      // 已有非空地区：保留原值，不覆盖；映射命中则写入映射地区与已核验状态
+      if (prevRegion) {
+        body.region = prevRegion;
+        body.region_status = prev ? String(prev.region_status ?? '') : '已核验';
+      } else if (String(school.region)) {
+        body.region_status = '已核验';
+      } else {
+        body.region_status = '待核验';
+      }
       try {
-        await restUpsert('admission_schools', school, 'id');
+        await restUpsert('admission_schools', body, 'id');
         schoolCount++;
       } catch (e) {
         errors.push(e instanceof Error ? e.message : String(e));
