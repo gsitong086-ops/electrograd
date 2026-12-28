@@ -1881,7 +1881,7 @@ async function loadCloudCollection(){
   try{
     const {data:schools,error:schoolErr}=await supabaseClient
       .from('admission_schools')
-      .select('id,name,region,college,code,degree,major,research,quota,score_line,exam_subjects,data_year,tier_label,url,note,source_site,website,grad_site,notice_url,fetched_at')
+      .select('id,name,region,region_status,college,code,degree,major,research,quota,score_line,exam_subjects,data_year,tier_label,url,note,source_site,website,grad_site,notice_url,fetched_at')
       .order('name',{ascending:true})
       .limit(500);
 
@@ -1890,8 +1890,7 @@ async function loadCloudCollection(){
       const cloud=schools.map(c=>{
         const local=byName.get(c.name||'');
         const entry=normalizeSchoolEntry(c);
-        // 云端采集条目地区可能为空：按同名本地种子条目补全省份用于展示归类，不回写云端、不推测新地区
-        if(!(entry.region||'').trim() && local && local.region) entry.region=local.region;
+        // 地区以云端核验结果为准；云端为空即待核验，不用本地种子兜底冒充已核验地区
         return {
           ...entry,
           id:c.id||uid(),
@@ -5299,6 +5298,7 @@ function normalizeSchoolEntry(raw){
     id:raw.id||uid(),
     name:String(raw.name||''),
     region:raw.region||'',
+    regionStatus:raw.region_status||raw.regionStatus||'',
     college:raw.college||'',
     code:raw.code||'',
     degree:raw.degree||'',
