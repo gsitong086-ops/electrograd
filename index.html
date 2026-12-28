@@ -93,6 +93,11 @@ a:hover{text-decoration:underline}
 .news-filters{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
 .news-filters button{border:0;background:#f1f2f6;border-radius:8px;padding:6px 11px;color:#687184;font-size:11.5px;cursor:pointer}
 .news-filters button.active{background:var(--primary);color:#fff;font-weight:700}
+.news-source-status{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px;font-size:11px;color:#687184}
+.news-source-status .src{display:inline-flex;align-items:center;gap:4px;background:#f6f7f9;border:1px solid var(--line);border-radius:8px;padding:4px 9px}
+.news-source-status .src.bad{color:#dc2626;border-color:#f3c2c2;background:#fef3f3}
+.news-source-status .src.ok{color:#16a34a}
+.news-source-status .src .src-name{font-weight:600;color:#333}
 .news-list{display:flex;flex-direction:column;gap:6px}
 .news-item{padding:8px 12px;background:var(--panel2,#f7f7fb);border:1px solid var(--line);border-left:3px solid var(--primary);border-radius:11px}
 .news-item .news-title{font-size:13px;font-weight:700;line-height:1.5}
@@ -645,6 +650,7 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
       <button class="btn gray small" id="newsRefreshBtn" onclick="refreshCloudNews()">⟳ 刷新</button>
       <span class="task-meta" id="newsSyncState"></span>
     </div>
+    <div class="news-source-status" id="newsSourceStatus"></div>
     <div class="news-filters" id="newsFilters"></div>
     <div class="news-list" id="newsList"></div>
     <button class="btn light small" id="newsMoreBtn" style="display:none;margin-top:8px" onclick="toggleNewsMore()">查看更多</button>
@@ -2464,6 +2470,7 @@ let newsTimer=null;
 let newsRealtimeChannel=null;
 let knownNewsIds=new Set();
 let newsNewCount=0;
+let newsRunStats=[];
 
 // 展示口径（考研政治模块）；存量分类值归一映射，避免把旧标签打散
 const NEWS_CATEGORIES=['国内政策会议','国际时政','经济与新质生产力','科技动态','教育科技政策','考研政策'];
@@ -2524,6 +2531,7 @@ async function loadCloudNews(opts={}){
       newsLastFetched=(data[0].fetched_at||'');
     }
     newsLastRefresh=new Date().toISOString();
+    await loadNewsRunStats();
     setNewsState(newsNewCount>0?`有 ${newsNewCount} 条新动态`:'已更新到最新','#16a34a');
     renderOverview();
     renderNewsPanel();
@@ -2538,6 +2546,31 @@ function setNewsState(text,color){
   newsSyncState=text;
   const el=document.getElementById('newsSyncState');
   if(el){ el.textContent=text; el.style.color=color||''; }
+}
+
+// 读取热点采集批次表，聚合各来源最近成功 / 失败次数与成功率；读取失败保留旧统计，不影响热点展示
+async function loadNewsRunStats(){
+  if(!supabaseAvailable||!supabaseClient){ newsRunStats=[]; return; }
+  try{
+    const {data,error}=await supabaseClient
+      .from('hot_news_runs')
+      .select('source,status,collected,inserted,skipped,started_at,error')
+      .order('started_at',{ascending:false})
+      .limit(500);
+    if(error||!Array.isArray(data)) throw new Error(error?error.message:'runs 返回异常');
+    const agg={};
+    for(const r of data){
+      const a=agg[r.source]||{source:r.source,ok:0,fail:0,lastOk:'',lastFail:'',lastErr:'',lastAt:''};
+      if(r.status==='success'){ a.ok++; } else { a.fail++; }
+      if(!a.lastAt||r.started_at>a.lastAt) a.lastAt=r.started_at;
+      if(r.status==='success'){ if(!a.lastOk||r.started_at>a.lastOk) a.lastOk=r.started_at; }
+      else if(!a.lastFail||r.started_at>a.lastFail){ a.lastFail=r.started_at; a.lastErr=(r.error||'').slice(0,60); }
+      agg[r.source]=a;
+    }
+    newsRunStats=Object.values(agg).sort((x,y)=>String(x.source).localeCompare(String(y.source),'zh'));
+  }catch(e){
+    console.warn('热点采集来源状态读取失败，保留现有状态',e);
+  }
 }
 
 function filteredNews(){
@@ -2567,6 +2600,7 @@ function renderNewsPanel(){
   }
 
   const cats=['全部',...NEWS_CATEGORIES];
+  renderNewsSourceStatus();
   if(filters){
     filters.innerHTML=cats.map(c=>{
       const cnt=c==='全部'?cloudNews.length:cloudNews.filter(n=>n.category===c).length;
@@ -2600,6 +2634,22 @@ function renderNewsPanel(){
 
 function setNewsFilter(c){ newsFilter=c; renderNewsPanel(); }
 function toggleNewsMore(){ newsExpanded=!newsExpanded; renderNewsPanel(); }
+
+function fmtRunTime(t){ if(!t) return ''; return t.slice(0,10).replace(/-/g,'/')+' '+t.slice(11,16); }
+// 各来源采集状态：成功率 = 成功批次 / 总批次；有失败且无成功记录标红，展示最近成功 / 失败时间
+function renderNewsSourceStatus(){
+  const box=document.getElementById('newsSourceStatus');
+  if(!box) return;
+  if(!newsRunStats.length){ box.innerHTML=''; return; }
+  box.innerHTML=newsRunStats.map(s=>{
+    const tot=s.ok+s.fail;
+    const rate=tot?Math.round(s.ok/tot*100):0;
+    const cls=(s.fail>0&&s.ok===0)?'bad':(s.fail>0?'bad':'ok');
+    const time=s.lastOk?('最近成功 '+fmtRunTime(s.lastOk)):(s.lastFail?('最近失败 '+fmtRunTime(s.lastFail)):'—');
+    const title=s.fail>0&&s.lastErr?('最近失败：'+s.lastErr):'';
+    return `<span class="src ${cls}" title="${esc(title)}"><span class="src-name">${esc(s.source)}</span> ${s.ok}/${tot}（${rate}%）· ${time}</span>`;
+  }).join('');
+}
 
 // 手动刷新：拉取云端最新热点，失败保留现有数据
 async function refreshCloudNews(){ await loadCloudNews(); }
