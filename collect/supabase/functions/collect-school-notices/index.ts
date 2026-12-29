@@ -155,8 +155,12 @@ function parseHtml(base: string, html: string, selector: string): NoticeItem[] {
     const title = cleanCell(m[2]);
     if (!title || title.length < 6) continue;
     // 导航 / 页脚 / 功能链接噪声词（不含招生通知常用措辞）
-    if (/^(首页|更多|登录|注册|登录注册|English|中文版|繁体中文|上一页|下一页|末页|网站地图|联系我们|收藏本站|设为首页|加入收藏|版权所有|关于本站|搜索|机构设置|师资队伍|科研团队|校园生活|校友总会)$/.test(title)) continue;
+    if (/^(首页|更多|登录|注册|登录注册|English|中文版|繁体中文|上一页|下一页|末页|网站地图|联系我们|收藏本站|设为首页|加入收藏|版权所有|关于本站|搜索|机构设置|院系设置|师资队伍|科研团队|校园生活|校友总会|联系学院|联系招办|导师风采|专家风采|国际交流|奖助学金|平台和项目|信息公开|历年信息|报录比|博士招生|港澳台|招生单位|网站首页|学校简介|学院简介|通知公告)$/.test(title)) continue;
     if (/<a\s|\/a>/.test(title)) continue;
+    // 菜单栏目子串（导航拼接标题）：命中即判为导航，不作为招生通知
+    if (/(联系学院|联系招办|信息公开|导师风采|专家风采|国际交流|奖助学金|平台和项目|历年信息|报录比|博士招生|港澳台招生|院系设置|机构设置)/.test(title)) continue;
+    // 无招生通知语义词且标题较短，判为导航栏目菜单，跳过
+    if (!/(简章|招生章程|招生办法|目录|专业学位|大纲|参考书目|复试|分数线|调剂|拟录取|录取名单|公示|公告|通知|办法|招生|硕士|研究生|统考|推免|报考|成绩|名单|补录)/.test(title) && title.length < 12) continue;
     let url = href;
     try { url = new URL(href, base).href; } catch { continue; }
     if (!/^https?:\/\//.test(url)) continue;

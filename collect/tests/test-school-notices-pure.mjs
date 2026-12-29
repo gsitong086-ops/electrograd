@@ -54,7 +54,19 @@ function contentHash(...parts) {
   return h.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
 }
 
-const NAV_RE = /^(首页|更多|登录|注册|登录注册|English|中文版|繁体中文|上一页|下一页|末页|网站地图|联系我们|收藏本站|设为首页|加入收藏|版权所有|关于本站|搜索|机构设置|师资队伍|科研团队|校园生活|校友总会)$/;
+const NAV_RE = /^(首页|更多|登录|注册|登录注册|English|中文版|繁体中文|上一页|下一页|末页|网站地图|联系我们|收藏本站|设为首页|加入收藏|版权所有|关于本站|搜索|机构设置|院系设置|师资队伍|科研团队|校园生活|校友总会|联系学院|联系招办|导师风采|专家风采|国际交流|奖助学金|平台和项目|信息公开|历年信息|报录比|博士招生|港澳台|招生单位|网站首页|学校简介|学院简介|通知公告)$/;
+const NOTICE_WORD_RE = /简章|招生章程|招生办法|目录|专业学位|大纲|参考书目|复试|分数线|调剂|拟录取|录取名单|公示|公告|通知|办法|招生|硕士|研究生|统考|推免|报考|成绩|名单|补录/;
+
+const NAV_SUB_RE = /联系学院|联系招办|信息公开|导师风采|专家风采|国际交流|奖助学金|平台和项目|历年信息|报录比|博士招生|港澳台招生|院系设置|机构设置/;
+
+// 与 parseHtml 一致的导航/菜单过滤判据
+function isNavOrMenu(title) {
+  if (!title || title.length < 6) return true;
+  if (NAV_RE.test(title)) return true;
+  if (NAV_SUB_RE.test(title)) return true;
+  if (!NOTICE_WORD_RE.test(title) && title.length < 12) return true;
+  return false;
+}
 
 let pass = 0, fail = 0;
 function eq(actual, expected, label) {
@@ -97,6 +109,16 @@ console.log('== 导航噪声过滤 ==');
 });
 ['2028年硕士招生简章', '0854电子信息招生目录', '复试办法公告'].forEach(n => {
   eq(NAV_RE.test(n), false, '保留通知: ' + n);
+});
+
+console.log('== 菜单导航过滤(语义词门槛) ==');
+// 站点菜单/栏目导航：无通知语义词且短，应过滤
+['联系学院 通知公告', '联系我们 联系招办', '导师风采 国际交流', '平台和项目 奖助学金', '信息公开 硕士', '博士 港澳台', '历年信息 报录比'].forEach(n => {
+  eq(isNavOrMenu(n), true, '过滤菜单: ' + n);
+});
+// 真实招生通知：命中语义词，保留
+['2028年硕士研究生招生简章', '0854电子信息招生专业目录', '复试录取工作办法公告', '关于公布2028年硕士拟录取名单的公示'].forEach(n => {
+  eq(isNavOrMenu(n), false, '保留通知: ' + n);
 });
 
 console.log('\n结果: pass=' + pass + ' fail=' + fail);
