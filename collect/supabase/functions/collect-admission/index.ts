@@ -161,9 +161,35 @@ function cleanCell(s: string): string {
     .trim();
 }
 
+// 数据库侧出网 RPC（0020 迁移）：经 pg_net 取页面，绕开 Deno 运行时到部分国内站点的受限链路。
+// 数据库服务器与目标站 DNS/TLS 正常，仅响应偏慢，故 p_timeout 给到 15s。
+async function rpcFetch(u: string): Promise<{ status: number; content: string; error: string }> {
+  const r = await fetch(`${SUPA_URL}/rest/v1/rpc/eg_fetch_html`, {
+    method: 'POST',
+    headers: restHeaders(),
+    body: JSON.stringify({ p_url: u, p_timeout: 15000 }),
+  });
+  if (!r.ok) return { status: r.status, content: '', error: `RPC HTTP ${r.status}` };
+  const j = await r.json();
+  return {
+    status: Number(j?.status_code ?? 0),
+    content: String(j?.content ?? ''),
+    error: String(j?.error_msg ?? ''),
+  };
+}
+
 async function getHtml(u: string): Promise<string> {
   let lastErr: unknown;
   for (let i = 0; i <= MAX_RETRIES; i++) {
+    // 1) 优先数据库侧 pg_net 通道（已验证可达研招网）
+    try {
+      const rpc = await rpcFetch(u);
+      if (rpc.status >= 200 && rpc.status < 300 && rpc.content) return rpc.content;
+      lastErr = new Error(`RPC ${rpc.status}: ${rpc.error}`);
+    } catch (e) {
+      lastErr = e;
+    }
+    // 2) 回退 Deno 直连（保留原 AbortController 超时与退避）
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
     try {
