@@ -92,13 +92,23 @@ function nil(v: string | null | undefined): string | null {
   return v ? v : null;
 }
 
-// 同站判定：域名右起至少两段相同，视为本校多级子域；公共研招网等外站判为不同站
-function sameSiteHost(a: string, b: string): boolean {
-  const pa = a.split('.'), pb = b.split('.');
-  let i = 0;
-  while (i < pa.length && i < pb.length && pa[pa.length - 1 - i] === pb[pb.length - 1 - i]) i++;
-  return i >= 2;
+// 公共二级后缀：edu.cn / gov.cn / com.cn 等双后缀不能只按“右起两段相同”判同站，
+// 否则 .edu.cn 下任意子域都会被误判为本校。先归并到可注册主体域再比较。
+const DUAL_SUFFIX = new Set(['edu', 'gov', 'com', 'org', 'net', 'ac', 'co']);
+
+function registrableHost(host: string): string {
+  const p = String(host || '').toLowerCase().split('.');
+  if (p.length >= 3 && DUAL_SUFFIX.has(p[p.length - 2])) return p.slice(-3).join('.');
+  return p.slice(-2).join('.');
 }
+
+// 同站判定：归并到可注册主体域后相同，视为本校多级子域；公共研招网等外站判为不同站
+function sameSiteHost(a: string, b: string): boolean {
+  return registrableHost(a) === registrableHost(b);
+}
+
+// 与硕士报考无关的公共外站 / 导航门户（学位中心、研招网、学信网等），其首页链接不作为本校通知
+const EXTERNAL_HOST_RE = /(cdgdc\.edu\.cn|chsi\.com\.cn|chsi\.cn|xuexin\.cn|moa\.edu\.cn)/i;
 
 // 稳定短 id（djb2）
 function hashId(...parts: string[]): string {
@@ -163,7 +173,7 @@ function parseHtml(base: string, html: string, selector: string): NoticeItem[] {
     const title = cleanCell(m[2]);
     if (!title || title.length < 6) continue;
     // 导航 / 页脚 / 功能链接噪声词（不含招生通知常用措辞）
-    if (/^(首页|更多|登录|注册|登录注册|English|中文版|繁体中文|上一页|下一页|末页|网站地图|联系我们|收藏本站|设为首页|加入收藏|版权所有|关于本站|搜索|机构设置|院系设置|师资队伍|科研团队|校园生活|校友总会|联系学院|联系招办|导师风采|专家风采|国际交流|奖助学金|平台和项目|信息公开|历年信息|报录比|博士招生|港澳台|招生单位|网站首页|学校简介|学院简介|通知公告)$/.test(title)) continue;
+    if (/^(首页|更多|登录|注册|登录注册|English|中文版|繁体中文|上一页|下一页|末页|网站地图|联系我们|收藏本站|设为首页|加入收藏|版权所有|关于本站|搜索|机构设置|院系设置|师资队伍|科研团队|校园生活|校友总会|联系学院|联系招办|导师风采|专家风采|国际交流|奖助学金|平台和项目|信息公开|历年信息|报录比|博士招生|港澳台|招生单位|网站首页|学校简介|学院简介|通知公告|学位与研究生教育中心|学位中心|中国学位与研究生教育学会)$/.test(title)) continue;
     if (/<a\s|\/a>/.test(title)) continue;
     // 菜单栏目子串（导航拼接标题）：命中即判为导航，不作为招生通知
     if (/(联系学院|联系招办|信息公开|导师风采|专家风采|国际交流|奖助学金|平台和项目|历年信息|报录比|博士招生|港澳台招生|院系设置|机构设置)/.test(title)) continue;
@@ -174,9 +184,10 @@ function parseHtml(base: string, html: string, selector: string): NoticeItem[] {
     let url = href;
     try { url = new URL(href, base).href; } catch { continue; }
     if (!/^https?:\/\//.test(url)) continue;
-    // 外站链接（研招网等非本校域名）不作为本校通知条目；同校多级子域视为同站
+    // 外站链接（研招网、学位中心等非本校域名）不作为本校通知条目；同校多级子域视为同站
     const urlHost = new URL(url).hostname;
     const baseHost = new URL(base).hostname;
+    if (EXTERNAL_HOST_RE.test(urlHost)) continue;
     if (!sameSiteHost(urlHost, baseHost)) continue;
     const date = parseDate(html.slice(Math.max(0, m.index), m.index + 300));
     out.push({
@@ -212,20 +223,48 @@ function parseRss(html: string, base: string): NoticeItem[] {
   return out;
 }
 
-async function fetchText(u: string): Promise<string> {
+// 数据库侧出网 RPC（0020 迁移）：经 pg_net 取页面，绕开 Deno 运行时到部分国内站点的受限链路。
+// 数据库服务器与目标站 DNS/TLS 正常，仅响应偏慢，故 p_timeout 给到 15s。
+async function rpcFetch(u: string): Promise<{ status: number; content: string; error: string }> {
+  const r = await fetch(`${SUPA_URL}/rest/v1/rpc/eg_fetch_html`, {
+    method: 'POST',
+    headers: restHeaders(),
+    body: JSON.stringify({ p_url: u, p_timeout: 15000 }),
+  });
+  if (!r.ok) return { status: r.status, content: '', error: `RPC HTTP ${r.status}` };
+  const j = await r.json();
+  return {
+    status: Number(j?.status_code ?? 0),
+    content: String(j?.content ?? ''),
+    error: String(j?.error_msg ?? ''),
+  };
+}
+
+async function getHtml(u: string): Promise<string> {
   let lastErr: unknown = null;
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i <= 2; i++) {
+    // 1) 优先数据库侧 pg_net 通道（已验证可达研招网等国内站点）
     try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+      const rpc = await rpcFetch(u);
+      if (rpc.status >= 200 && rpc.status < 300 && rpc.content) return rpc.content;
+      lastErr = new Error(`RPC ${rpc.status}: ${rpc.error}`);
+    } catch (e) {
+      lastErr = e;
+    }
+    // 2) 回退 Deno 直连（保留 AbortController 超时与指数退避）
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+    try {
       const r = await fetch(u, { headers: { 'User-Agent': UA }, signal: ctrl.signal });
       clearTimeout(timer);
       if (r.ok) return await r.text();
       lastErr = new Error(`HTTP ${r.status}`);
     } catch (e) {
       lastErr = e;
+    } finally {
+      clearTimeout(timer);
     }
-    await sleep(SLEEP_MS * (i + 1) * 3); // 指数退避
+    if (i < 2) await sleep(SLEEP_MS * (i + 1) * 3); // 指数退避
   }
   throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
 }
@@ -284,6 +323,9 @@ Deno.serve(async (req: Request) => {
       return Response.json({ ok: false, error: msg }, { status: 500 });
     }
 
+    // 跨来源 URL 去重：同一链接（含跨校引用的外站导航页）只入库一次，避免撞 url 唯一约束
+    const seenUrl = new Set<string>();
+
     for (const src of sources) {
       try {
         if (src.method === 'manual-only' || !src.url) {
@@ -292,7 +334,7 @@ Deno.serve(async (req: Request) => {
           continue;
         }
 
-        const html = await fetchText(src.url);
+        const html = await getHtml(src.url);
         let items: NoticeItem[] = [];
         if (src.method === 'rss') {
           items = parseRss(html, src.url);
@@ -317,11 +359,13 @@ Deno.serve(async (req: Request) => {
         let existing: Record<string, unknown>[] = [];
         try { existing = await restGet('admission_school_notices', 'id,url,content_hash'); } catch { existing = []; }
         const existingByUrl = new Map(existing.map((r) => [String(r.url), r]));
+        for (const r of existing) seenUrl.add(String(r.url));
 
         for (const it of items) {
           const id = hashId('notice', src.school_id, it.url);
           const hash = contentHash(it.title, it.url, it.category, it.summary);
           const prev = existingByUrl.get(it.url);
+          if (seenUrl.has(it.url)) { skipped++; continue; }
           if (prev && String(prev.content_hash) === hash) { skipped++; continue; }
           try {
             await restUpsert('admission_school_notices', {
@@ -340,6 +384,7 @@ Deno.serve(async (req: Request) => {
               content_hash: hash,
               fetched_at: new Date().toISOString(),
             }, 'id');
+            seenUrl.add(it.url);
             added++;
           } catch (e) {
             errors.push(`${src.label}: ${e instanceof Error ? e.message : String(e)}`);

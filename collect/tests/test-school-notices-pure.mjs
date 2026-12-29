@@ -73,15 +73,21 @@ function isPhdOnly(title) {
   return /博士/.test(title) && !/硕士/.test(title);
 }
 
-// 同源判定：本校多级子域视为同站，公共研招网/学校主页外链视为外站
+const DUAL_SUFFIX = new Set(['edu', 'gov', 'com', 'org', 'net', 'ac', 'co']);
+function registrableHost(host) {
+  const p = String(host || '').toLowerCase().split('.');
+  if (p.length >= 3 && DUAL_SUFFIX.has(p[p.length - 2])) return p.slice(-3).join('.');
+  return p.slice(-2).join('.');
+}
+// 同源判定：归并到可注册主体域后相同视为同站；edu.cn 双后缀不按右起两段相同误判
 function sameSite(url, base) {
   try {
-    const pa = new URL(url).hostname.split('.'), pb = new URL(base).hostname.split('.');
-    let i = 0;
-    while (i < pa.length && i < pb.length && pa[pa.length - 1 - i] === pb[pb.length - 1 - i]) i++;
-    return i >= 2;
+    return registrableHost(new URL(url).hostname) === registrableHost(new URL(base).hostname);
   } catch { return false; }
 }
+
+// 与硕士报考无关的公共外站 / 导航门户
+const EXTERNAL_HOST_RE = /(cdgdc\.edu\.cn|chsi\.com\.cn|chsi\.cn|xuexin\.cn|moa\.edu\.cn)/i;
 
 let pass = 0, fail = 0;
 function eq(actual, expected, label) {
@@ -145,6 +151,14 @@ console.log('== 同源判定 ==');
 eq(sameSite('https://ga.sjtu.edu.cn/zsgl/ytmgl', 'https://yzb.sjtu.edu.cn/'), true, '同校二级域名同源');
 eq(sameSite('https://yz.chsi.com.cn/kyzx/zsjz/1.html', 'https://yzb.sjtu.edu.cn/'), false, '研招网外链外站');
 eq(sameSite('https://www.whu.edu.cn/index.htm', 'https://wdyz.whu.edu.cn/'), true, '本校主页同源');
+// edu.cn 双后缀：不同主体不能因同属 .edu.cn 误判同站
+eq(sameSite('http://www.cdgdc.edu.cn/', 'https://pgs.ruc.edu.cn/'), false, 'edu.cn 跨主体外站');
+eq(sameSite('https://yzb.seu.edu.cn/zsjz/1.html', 'https://yzb.seu.edu.cn/'), true, '同校 edu.cn 子域同源');
+
+console.log('== 公共外站黑名单 ==');
+eq(EXTERNAL_HOST_RE.test('http://www.cdgdc.edu.cn/'), true, '学位中心拦截');
+eq(EXTERNAL_HOST_RE.test('https://yz.chsi.com.cn/'), true, '研招网拦截');
+eq(EXTERNAL_HOST_RE.test('https://yzb.seu.edu.cn/'), false, '本校研招站保留');
 
 console.log('\n结果: pass=' + pass + ' fail=' + fail);
 process.exit(fail === 0 ? 0 : 1);
