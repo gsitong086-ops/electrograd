@@ -68,6 +68,21 @@ function isNavOrMenu(title) {
   return false;
 }
 
+// 博士条目：仅提博士、未提硕士 → 硕士报考语境下不单列
+function isPhdOnly(title) {
+  return /博士/.test(title) && !/硕士/.test(title);
+}
+
+// 同源判定：本校多级子域视为同站，公共研招网/学校主页外链视为外站
+function sameSite(url, base) {
+  try {
+    const pa = new URL(url).hostname.split('.'), pb = new URL(base).hostname.split('.');
+    let i = 0;
+    while (i < pa.length && i < pb.length && pa[pa.length - 1 - i] === pb[pb.length - 1 - i]) i++;
+    return i >= 2;
+  } catch { return false; }
+}
+
 let pass = 0, fail = 0;
 function eq(actual, expected, label) {
   if (actual === expected) { pass++; console.log('  ok  ' + label); }
@@ -120,6 +135,16 @@ console.log('== 菜单导航过滤(语义词门槛) ==');
 ['2028年硕士研究生招生简章', '0854电子信息招生专业目录', '复试录取工作办法公告', '关于公布2028年硕士拟录取名单的公示'].forEach(n => {
   eq(isNavOrMenu(n), false, '保留通知: ' + n);
 });
+
+console.log('== 博士条目过滤 ==');
+eq(isPhdOnly('武汉大学2027年招收攻读博士学位研究生章程'), true, '博士章程过滤');
+eq(isPhdOnly('各培养单位2027年普通招考选拔博士研究生实施细则'), true, '博士细则过滤');
+eq(isPhdOnly('2027年硕士研究生招生简章（含博士说明）'), false, '含硕士保留');
+
+console.log('== 同源判定 ==');
+eq(sameSite('https://ga.sjtu.edu.cn/zsgl/ytmgl', 'https://yzb.sjtu.edu.cn/'), true, '同校二级域名同源');
+eq(sameSite('https://yz.chsi.com.cn/kyzx/zsjz/1.html', 'https://yzb.sjtu.edu.cn/'), false, '研招网外链外站');
+eq(sameSite('https://www.whu.edu.cn/index.htm', 'https://wdyz.whu.edu.cn/'), true, '本校主页同源');
 
 console.log('\n结果: pass=' + pass + ' fail=' + fail);
 process.exit(fail === 0 ? 0 : 1);

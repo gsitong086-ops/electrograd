@@ -92,6 +92,14 @@ function nil(v: string | null | undefined): string | null {
   return v ? v : null;
 }
 
+// 同站判定：域名右起至少两段相同，视为本校多级子域；公共研招网等外站判为不同站
+function sameSiteHost(a: string, b: string): boolean {
+  const pa = a.split('.'), pb = b.split('.');
+  let i = 0;
+  while (i < pa.length && i < pb.length && pa[pa.length - 1 - i] === pb[pb.length - 1 - i]) i++;
+  return i >= 2;
+}
+
 // 稳定短 id（djb2）
 function hashId(...parts: string[]): string {
   const data = new TextEncoder().encode(parts.join('|'));
@@ -161,9 +169,15 @@ function parseHtml(base: string, html: string, selector: string): NoticeItem[] {
     if (/(联系学院|联系招办|信息公开|导师风采|专家风采|国际交流|奖助学金|平台和项目|历年信息|报录比|博士招生|港澳台招生|院系设置|机构设置)/.test(title)) continue;
     // 无招生通知语义词且标题较短，判为导航栏目菜单，跳过
     if (!/(简章|招生章程|招生办法|目录|专业学位|大纲|参考书目|复试|分数线|调剂|拟录取|录取名单|公示|公告|通知|办法|招生|硕士|研究生|统考|推免|报考|成绩|名单|补录)/.test(title) && title.length < 12) continue;
+    // 博士招生条目：本工具面向硕士报考，标题仅提博士、未提硕士的不单列为通知
+    if (/博士/.test(title) && !/硕士/.test(title)) continue;
     let url = href;
     try { url = new URL(href, base).href; } catch { continue; }
     if (!/^https?:\/\//.test(url)) continue;
+    // 外站链接（研招网等非本校域名）不作为本校通知条目；同校多级子域视为同站
+    const urlHost = new URL(url).hostname;
+    const baseHost = new URL(base).hostname;
+    if (!sameSiteHost(urlHost, baseHost)) continue;
     const date = parseDate(html.slice(Math.max(0, m.index), m.index + 300));
     out.push({
       title,
