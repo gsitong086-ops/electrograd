@@ -33,6 +33,15 @@ function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+// 区分超时中断 / 网络连接失败 / 其他错误，便于在来源记录里定位是链路超时还是 TLS/DNS/被拒
+function classifyFetchErr(e: unknown, channel: string): string {
+  const name = e instanceof Error ? e.name : '';
+  const msg = e instanceof Error ? e.message : String(e);
+  if (name === 'AbortError' || /abort|signal/i.test(msg)) return `${channel} 超时中断（${FETCH_TIMEOUT_MS}ms 未响应）`;
+  if (name === 'TypeError' || /network|fetch failed|dns|tls|econn|socket|certificate/i.test(msg)) return `${channel} 网络连接失败（DNS/TLS/连接被拒）：${msg}`;
+  return `${channel} ${msg}`;
+}
+
 function restHeaders(extra: Record<string, string> = {}): Record<string, string> {
   return {
     apikey: SERVICE,
@@ -247,9 +256,9 @@ async function getHtml(u: string): Promise<string> {
     try {
       const rpc = await rpcFetch(u);
       if (rpc.status >= 200 && rpc.status < 300 && rpc.content) return rpc.content;
-      lastErr = new Error(`RPC ${rpc.status}: ${rpc.error}`);
+      lastErr = new Error(classifyFetchErr(rpc.error || `HTTP ${rpc.status}`, 'RPC'));
     } catch (e) {
-      lastErr = e;
+      lastErr = new Error(classifyFetchErr(e, 'RPC'));
     }
     // 2) 回退 Deno 直连（保留 AbortController 超时与指数退避）
     const ctrl = new AbortController();
@@ -258,9 +267,9 @@ async function getHtml(u: string): Promise<string> {
       const r = await fetch(u, { headers: { 'User-Agent': UA }, signal: ctrl.signal });
       clearTimeout(timer);
       if (r.ok) return await r.text();
-      lastErr = new Error(`HTTP ${r.status}`);
+      lastErr = new Error(`直连 HTTP ${r.status}`);
     } catch (e) {
-      lastErr = e;
+      lastErr = new Error(classifyFetchErr(e, '直连'));
     } finally {
       clearTimeout(timer);
     }

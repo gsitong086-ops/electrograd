@@ -487,6 +487,14 @@ td{color:#536176}
 .stat-row{font-size:14px;margin-bottom:6px}
 .filter-bar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
 .filter-bar input,.filter-bar select{flex:1;min-width:150px}
+.filter-bar input[type=date]{min-width:130px}
+.pager{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:12px;color:#626a79}
+.pager-info{margin-right:auto}
+.pager-btn{padding:5px 10px;border:1px solid #e2e5ea;background:#fff;border-radius:6px;cursor:pointer;color:#444;min-width:32px;text-align:center}
+.pager-btn:hover{border-color:var(--primary);color:var(--primary)}
+.pager-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.pager-btn:disabled{opacity:.4;cursor:not-allowed}
+.pager select{min-width:110px}
 @media(max-width:650px){
   .auth-panel{position:fixed;top:60px;left:12px;right:12px;min-width:0}
   .week-grid{grid-template-columns:1fr}
@@ -993,6 +1001,12 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
       <option value="pending">届别待核验</option>
     </select>
     <select id="infoSourceFilter" onchange="renderInfo()"><option value="">全部来源</option></select>
+    <input type="date" id="infoDateFrom" title="开始日期（含）" onchange="renderInfo()">
+    <input type="date" id="infoDateTo" title="结束日期（含）" onchange="renderInfo()">
+    <select id="infoSort" onchange="renderInfo()">
+      <option value="desc">最新优先</option>
+      <option value="asc">最早优先</option>
+    </select>
     <button class="btn gray small" id="infoFavOnly" onclick="toggleInfoFavOnly()">只看收藏</button>
     <button class="btn gray small" onclick="refreshCloudCollection()">⟳ 刷新云端资讯</button>
   </div>
@@ -1050,22 +1064,24 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
     记录院校、专业方向、研究方向、招生人数、分数线与官方招生链接；未核实字段留空标「待核验」，以学校官方招生目录为准。
   </div>
   <div class="filter-bar">
-    <input id="schoolSearch" placeholder="搜索院校 / 专业 / 研究方向..." oninput="renderSchools()">
-    <select id="schoolFilter" onchange="renderSchools()"><option value="">全部地区</option></select>
-    <select id="schoolTierFilter" onchange="renderSchools()">
+    <input id="schoolSearch" placeholder="搜索院校 / 专业 / 研究方向..." oninput="schoolFilterChanged()">
+    <select id="schoolFilter" onchange="schoolFilterChanged()"><option value="">全部地区</option></select>
+    <select id="schoolTierFilter" onchange="schoolFilterChanged()">
       <option value="">全部层次</option>
       <option value="985">985</option><option value="211">211</option><option value="普通">普通院校</option>
     </select>
-    <select id="schoolPlanFilter" onchange="renderSchools()">
+    <select id="schoolPlanFilter" onchange="schoolFilterChanged()">
       <option value="">全部定位</option>
       <option value="冲刺">冲刺</option><option value="稳妥">稳妥</option><option value="保底">保底</option>
     </select>
-    <select id="schoolMajorFilter" onchange="renderSchools()"><option value="">全部专业方向</option></select>
-    <select id="schoolResearchFilter" onchange="renderSchools()"><option value="">全部研究方向</option></select>
-    <select id="schoolExamFilter" onchange="renderSchools()"><option value="">全部考试科目</option></select>
+    <select id="schoolMajorFilter" onchange="schoolFilterChanged()"><option value="">全部专业方向</option></select>
+    <select id="schoolResearchFilter" onchange="schoolFilterChanged()"><option value="">全部研究方向</option></select>
+    <select id="schoolExamFilter" onchange="schoolFilterChanged()"><option value="">全部考试科目</option></select>
     <button class="btn gray small" id="schoolFavOnly" onclick="toggleSchoolFavOnly()">只看收藏</button>
   </div>
+  <div class="info-box compact" id="schoolCodeNote" style="display:none"></div>
   <div class="card table-wrap" id="schoolList"></div>
+  <div class="pager" id="schoolPager"></div>
   <div id="schoolCompare"></div>
 </section>
 
@@ -1938,6 +1954,7 @@ async function loadCloudCollection(){
         summary:stripHtml(n.summary||''),
         dataYear:n.data_year||'',
         sourceSite:n.source_site||'',
+        source_site:n.source_site||'',
         status:n.status||'待核验',
         fetchedAt:(n.fetched_at||'').slice(0,10)
       }));
@@ -2268,6 +2285,15 @@ function fmtCN(dateStr){
   return `${m[1]}年${Number(m[2])}月${Number(m[3])}日`;
 }
 
+// 日期区间筛选：date 取 YYYY-MM-DD 前缀；无日期条目在设置了日期条件时不命中（不臆造日期）
+function dateInRange(x, from, to){
+  const d=String(x.date||'').slice(0,10);
+  if(!d) return !(from||to);
+  if(from && d<from) return false;
+  if(to && d>to) return false;
+  return true;
+}
+
 function val(id){
   return document.getElementById(id).value.trim();
 }
@@ -2509,10 +2535,12 @@ const pageNames={
   backup:'数据备份与恢复'
 };
 
-// 从专业目录 / 信息搜集跳转到院校库，并按关键词筛选（前端关键词匹配，不硬编码院校—专业映射）
-function gotoSchoolsByKeyword(kw){
+// 从专业目录 / 信息搜集跳转到院校库：优先按专业代码精确匹配；无代码记录时回退名称近似检索并标注待核验
+let schoolCodeFilter='', schoolCodeExact=false;
+function gotoSchoolsByKeyword(kw, code){
   const box=document.getElementById('schoolSearch');
   if(box) box.value=String(kw||'').trim();
+  schoolCodeFilter=String(code||'').trim();
   go('schools');
 }
 
@@ -4366,6 +4394,9 @@ function renderInfo(){
   const sf=document.getElementById('infoStatusFilter')?.value||'';
   const cf=document.getElementById('infoCohortFilter')?.value||'';
   const src=document.getElementById('infoSourceFilter')?.value||'';
+  const dateFrom=document.getElementById('infoDateFrom')?.value||'';
+  const dateTo=document.getElementById('infoDateTo')?.value||'';
+  const infoSort=document.getElementById('infoSort')?.value||'desc';
 
   // 动态填充来源网站选项（保留当前选择）
   const srcSel=document.getElementById('infoSourceFilter');
@@ -4379,16 +4410,19 @@ function renderInfo(){
   const matches=x=>{
     const hay=((x.title||'')+' '+(x.note||'')+' '+(x.source||'')+' '+(x.source_site||'')).toLowerCase();
     if(!hay.includes(q)||(f&&x.type!==f)||(sf&&x.status!==sf)||(src&&sourceKey(x)!==src)||(cf&&cohortOf(x)!==cf)||(infoFavOnly&&!x.favorite)) return false;
+    if(!dateInRange(x,dateFrom,dateTo)) return false;
     if(x.origin==='collected'&&!isRelevantInfo(x)) return false; // 旧库残留的无关采集条目不显示
     return true;
   };
 
-  const sortDesc=(a,b)=>(b.date||'').localeCompare(a.date||'');
-  const manual=db.infos.filter(x=>x.origin!=='collected'&&matches(x)).sort(sortDesc);
-  const collected=db.infos.filter(x=>x.origin==='collected'&&matches(x)).sort(sortDesc);
-  const current=db.infos.filter(x=>matches(x)&&cohortOf(x)==='28').sort(sortDesc);
-  const pending=db.infos.filter(x=>matches(x)&&cohortOf(x)==='pending').sort(sortDesc);
-  const history=db.infos.filter(x=>matches(x)&&['27','hist'].includes(cohortOf(x))).sort(sortDesc);
+  const cmp=infoSort==='asc'
+    ? ((a,b)=>(a.date||'').localeCompare(b.date||''))
+    : ((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const manual=db.infos.filter(x=>x.origin!=='collected'&&matches(x)).sort(cmp);
+  const collected=db.infos.filter(x=>x.origin==='collected'&&matches(x)).sort(cmp);
+  const current=db.infos.filter(x=>matches(x)&&cohortOf(x)==='28').sort(cmp);
+  const pending=db.infos.filter(x=>matches(x)&&cohortOf(x)==='pending').sort(cmp);
+  const history=db.infos.filter(x=>matches(x)&&['27','hist'].includes(cohortOf(x))).sort(cmp);
 
   const item=x=>`
     <div class="list-item">
@@ -4435,8 +4469,8 @@ function renderInfo(){
   // 校院官方通知（只读采集，复用搜索词与届别筛选；与个人录入信息分离）
   const nAll=(db.notices||[]).filter(n=>{
     const hay=((n.title||'')+' '+(n.summary||'')+' '+(noticeSchoolName(n)||'')).toLowerCase();
-    return hay.includes(q)&&(!cf||cohortOf(n)===cf);
-  }).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    return hay.includes(q)&&(!cf||cohortOf(n)===cf)&&(!f||normCat(n.category)===normCat(f))&&(!src||sourceKey(n)===src)&&dateInRange(n,dateFrom,dateTo);
+  }).sort(cmp);
   const n28=nAll.filter(n=>cohortOf(n)==='28');
   const nOld=nAll.filter(n=>['27','hist'].includes(cohortOf(n)));
   const nPending=nAll.filter(n=>cohortOf(n)==='pending');
@@ -4545,12 +4579,53 @@ function openInfo(id){
 ========================= */
 
 let schoolFavOnly=false;
+let schoolPage=1, schoolPageSize=10, schoolFilteredTotal=0;
 
 function toggleSchoolFavOnly(){
   schoolFavOnly=!schoolFavOnly;
   const btn=document.getElementById('schoolFavOnly');
   if(btn) btn.textContent=schoolFavOnly?'取消只看收藏':'只看收藏';
+  schoolPage=1;
   renderSchools();
+}
+
+// 筛选条件变化时重置到第一页；翻页 / 每页条数切换不重置
+function schoolFilterChanged(){ schoolPage=1; renderSchools(); }
+function goSchoolPage(n){
+  const ps=pageSizeOf();
+  const pages=Math.max(1,Math.ceil(schoolFilteredTotal/ps));
+  schoolPage=Math.min(Math.max(1,n),pages);
+  renderSchools();
+}
+function setSchoolPageSize(v){ schoolPageSize=parseInt(v)||10; schoolPage=1; renderSchools(); }
+function pageSizeOf(){ return schoolPageSize===0?1e9:schoolPageSize; }
+
+function pageNumbers(cur,pages){
+  const keep=new Set([1,2,pages-1,pages,cur-1,cur,cur+1].filter(p=>p>=1&&p<=pages));
+  const arr=[...keep].sort((a,b)=>a-b);
+  const out=[];let prev=0;
+  for(const p of arr){ if(p-prev>1) out.push('…'); out.push(p); prev=p; }
+  return out;
+}
+
+function renderSchoolPager(pages){
+  const pager=document.getElementById('schoolPager');
+  if(!pager) return;
+  if(schoolFilteredTotal===0){ pager.innerHTML=''; return; }
+  const nums=pageNumbers(schoolPage,pages).map(n=>n==='…'
+    ? '<span class="pager-btn" style="border:none;cursor:default">…</span>'
+    : `<button class="pager-btn ${n===schoolPage?'active':''}" onclick="goSchoolPage(${n})">${n}</button>`).join('');
+  pager.innerHTML=`
+    <span class="pager-info">共 ${schoolFilteredTotal} 所 · 第 ${schoolPage}/${pages} 页</span>
+    <label>每页 <select onchange="setSchoolPageSize(this.value)">
+      <option value="10" ${schoolPageSize===10?'selected':''}>10</option>
+      <option value="20" ${schoolPageSize===20?'selected':''}>20</option>
+      <option value="50" ${schoolPageSize===50?'selected':''}>50</option>
+      <option value="0" ${schoolPageSize===0?'selected':''}>全部</option>
+    </select></label>
+    <button class="pager-btn" ${schoolPage<=1?'disabled':''} onclick="goSchoolPage(${schoolPage-1})">‹ 上一页</button>
+    ${nums}
+    <button class="pager-btn" ${schoolPage>=pages?'disabled':''} onclick="goSchoolPage(${schoolPage+1})">下一页 ›</button>`;
 }
 
 function toggleSchoolFav(id){
@@ -4695,7 +4770,7 @@ function renderMajorsRef(){
   const list=MAJORS_REF.filter(m=>!q||(m.code+' '+m.name+' '+m.dirs.join(' ')+' '+m.jobs).toLowerCase().includes(q));
   box.innerHTML=list.map(m=>`
     <details class="cat-detail">
-      <summary><span class="cat-code">${esc(m.code)}</span> <span class="cat-name">${esc(m.name)}</span> <span class="tag ${m.kind==='专硕'?'res-type-大纲':'res-type-网课'}">${esc(m.kind)}</span> <button class="cat-jump" data-kw="${esc(m.name)}" onclick="gotoSchoolsByKeyword(this.dataset.kw)">相关院校 →</button></summary>
+      <summary><span class="cat-code">${esc(m.code)}</span> <span class="cat-name">${esc(m.name)}</span> <span class="tag ${m.kind==='专硕'?'res-type-大纲':'res-type-网课'}">${esc(m.kind)}</span> <button class="cat-jump" data-kw="${esc(m.name)}" data-code="${esc(m.code)}" onclick="gotoSchoolsByKeyword(this.dataset.kw,this.dataset.code)">相关院校 →</button></summary>
       <div class="cat-fields">
         <div class="cat-field-row"><span class="cat-code">研究方向</span><span class="cat-name">${m.dirs.map(esc).join('；')}</span></div>
         <div class="cat-field-row"><span class="cat-code">可衔接背景</span><span class="cat-name">${esc(m.link)}</span></div>
@@ -4752,7 +4827,7 @@ function renderCatalog(){
         <span class="cat-code">${esc(code)}</span>
         <span class="cat-name">${esc(name)}</span>
         <span class="tag ${kind==='专硕'?'res-type-大纲':'res-type-网课'}">${kind}</span>
-        <button class="cat-jump" data-kw="${esc(name)}" onclick="gotoSchoolsByKeyword(this.dataset.kw)">相关院校 →</button>
+        <button class="cat-jump" data-kw="${esc(name)}" data-code="${esc(code)}" onclick="gotoSchoolsByKeyword(this.dataset.kw,this.dataset.code)">相关院校 →</button>
         ${note?`<span class="cat-note">${esc(note)}</span>`:''}
         ${detailHtml}
         ${fieldHtml}
@@ -4861,8 +4936,26 @@ function renderSchools(){
       (!schoolFavOnly||x.favorite);
   };
 
-  const manual=db.schools.filter(x=>x.origin!=='collected'&&matches(x));
-  const collected=db.schools.filter(x=>x.origin==='collected'&&isRelevantSchool(x.name)&&matches(x));
+  const baseManual=db.schools.filter(x=>x.origin!=='collected'&&matches(x));
+  const baseCollected=db.schools.filter(x=>x.origin==='collected'&&isRelevantSchool(x.name)&&matches(x));
+  // 专业代码精确匹配：仅当存在带 majorCode 且代码一致的记录时按代码过滤；否则回退名称近似检索并标注待核验
+  const codeMatched=schoolCodeFilter
+    ? [...baseManual,...baseCollected].filter(x=>(x.majorCode||'')===schoolCodeFilter)
+    : [...baseManual,...baseCollected];
+  const useCode=!!schoolCodeFilter && codeMatched.length>0;
+  const manual=useCode?baseManual.filter(x=>(x.majorCode||'')===schoolCodeFilter):baseManual;
+  const collected=useCode?baseCollected.filter(x=>(x.majorCode||'')===schoolCodeFilter):baseCollected;
+  const all=[...manual,...collected];
+  schoolCodeExact=useCode;
+  schoolFilteredTotal=all.length;
+  const ps=pageSizeOf();
+  const pages=Math.max(1,Math.ceil(schoolFilteredTotal/ps));
+  if(schoolPage>pages) schoolPage=pages;
+  if(schoolPage<1) schoolPage=1;
+  const start=(schoolPage-1)*ps;
+  const slice=all.slice(start,start+ps);
+  const pManual=slice.filter(x=>x.origin!=='collected');
+  const pCollected=slice.filter(x=>x.origin==='collected');
 
   const meta=(label,val)=>val?`<span><b>${esc(label)}</b> ${esc(val)}</span>`:`<span><b>${esc(label)}</b> <span class="task-meta">待核验</span></span>`;
   const segTable=x=>{
@@ -4897,20 +4990,34 @@ function renderSchools(){
   const list=arr=>arr.map(card).join('');
 
   let html='';
-  if(manual.length){
-    html+=`<div class="group-title">我的录入（${manual.length}）</div>`+list(manual);
-  }
-  if(collected.length){
-    html+=`<div class="group-title">采集候选（${collected.length}）</div>`+list(collected);
-  }
-  if(!manual.length&&!collected.length){
+  if(schoolFilteredTotal===0){
     const hasFilter=q||f||tf||pf||mf||rf||ef||schoolFavOnly;
     html=hasFilter
       ? '<div class="empty">当前地区 / 专业 / 层次 / 搜索条件下暂无匹配院校。可更换条件或清空搜索词。</div>'
       : '<div class="empty">还没有添加院校信息。请以学校官方招生目录为准。</div>';
+  }else{
+    if(pManual.length){
+      html+=`<div class="group-title">我的录入（${manual.length}）</div>`+list(pManual);
+    }
+    if(pCollected.length){
+      html+=`<div class="group-title">采集候选（${collected.length}）</div>`+list(pCollected);
+    }
+  }
+
+  const codeNote=document.getElementById('schoolCodeNote');
+  if(codeNote){
+    if(schoolCodeFilter){
+      codeNote.style.display='';
+      codeNote.innerHTML=useCode
+        ? `按专业代码 <b>${esc(schoolCodeFilter)}</b> 精确匹配 ${all.length} 所院校。`
+        : `专业代码 <b>${esc(schoolCodeFilter)}</b> 暂无可核验专业代码的开设院校，以下为名称近似检索；院校—专业代码关联待官方目录核验，不构成精确匹配。`;
+    }else{
+      codeNote.style.display='none';
+    }
   }
 
   document.getElementById('schoolList').innerHTML=html;
+  renderSchoolPager(pages);
 
   renderSchoolCompare();
 }
@@ -4989,7 +5096,8 @@ function openSchoolDetail(id){
 
   // C 专业信息
   const secMajor=sec('专业信息',
-    fld('专业代码',x.code,'待核验')+
+    fld('专业代码',x.majorCode,'待核验')+
+    fld('院校代码',x.code,'待核验')+
     fld('专业名称',x.major,'待核验')+
     fld('研究方向',x.research,'待核验')+
     fld('学制',x.degree,'官方暂未公布')+
