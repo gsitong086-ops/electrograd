@@ -210,6 +210,9 @@ td{color:#536176}
 .event-tip a{color:#6258e8;text-decoration:none}
 .school-links{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .school-links a{white-space:nowrap}
+.school-link{border:0;background:none;padding:0;cursor:pointer;color:var(--primary);font-size:12.5px;text-decoration:underline;text-underline-offset:2px}
+.school-link:hover{color:var(--primary-dark,#6258e8)}
+.cat-jump{border:0;background:none;padding:0 4px;cursor:pointer;color:var(--primary);font-size:12px;white-space:nowrap}
 .entry-title{font-size:12px;color:var(--muted);margin:10px 0 4px;font-weight:600}
 .school-card{border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin:10px 0;background:var(--panel);box-shadow:var(--shadow)}
 .sc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1072,9 +1075,9 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
   <div class="card">
     <div class="form-grid">
       <div class="form-field"><label>入学年份（届别）</label><input id="profileYear" value="2028"></div>
-      <div class="form-field"><label>本科专业</label><input id="profileMajor" value="电子科学与技术"></div>
-      <div class="form-field"><label>本科背景</label><input id="profileSchool" value="双非本科"></div>
-      <div class="form-field"><label>目标专业</label><input id="profileTarget" placeholder="例如：电子科学与技术"></div>
+      <div class="form-field"><label>本科专业</label><input id="profileMajor" placeholder="例如：电子科学与技术"></div>
+      <div class="form-field"><label>本科背景</label><input id="profileSchool" placeholder="例如：双非本科 / 211 / 985"></div>
+      <div class="form-field"><label>目标专业</label><input id="profileTarget" placeholder="目标专业尚未确定，可先留空"></div>
       <div class="form-field full"><label>择校考虑因素</label><textarea id="profileNotes" rows="4" placeholder="地区、学校层次、专业实力、就业、考试难度等"></textarea></div>
     </div>
     <p class="task-meta" style="margin:8px 0 0">当前为 28 届（2028 级入学）备考；初试预计 2027 年 12 月，具体日期待官方公布。</p>
@@ -1198,8 +1201,8 @@ const defaults={
   examDate:'',
   profile:{
     year:'2028',
-    major:'电子科学与技术',
-    school:'双非本科',
+    major:'',
+    school:'',
     target:'',
     notes:''
   },
@@ -2333,10 +2336,15 @@ function noticeSchoolName(n){
 
 // 通知条目渲染（只读采集，不可编辑 / 删除个人库）
 function renderNoticeItem(n){
-  const school=noticeSchoolName(n);
+  const linked=db.schools.find(a=>a.id===n.schoolId);
+  const school=linked?linked.name:noticeSchoolName(n);
   const c=cohortOf(n);
   const cohortTag=c==='28'?'<span class="tag blue">28届</span>':c==='27'?'<span class="tag gray">27级</span>':c==='hist'?'<span class="tag gray">往届</span>':'<span class="tag orange">待核验</span>';
   const date=n.date?fmtCN(n.date):'日期待核验';
+  // 能匹配到院校库条目时，校名可点击反向打开院校详情；匹配不到则纯文本，不虚构关联
+  const schoolLabel=linked
+    ? `<button class="dot-btn school-link" title="查看院校详情" onclick="openSchoolDetail('${linked.id}')">${esc(linked.name)}</button>`
+    : esc(school);
   return `
     <div class="list-item">
       <div class="li-main">
@@ -2344,10 +2352,10 @@ function renderNoticeItem(n){
           <span class="li-title-text">${esc(n.title||'未命名通知')}</span>
           <span class="tag blue">${esc(n.category||'其他')}</span>
           ${cohortTag}
-          ${esc(school)!==n.sourceSite?`<span class="tag gray">${esc(school)}</span>`:''}
+          ${linked?`<span class="tag gray">${esc(linked.name)}</span>`:''}
         </div>
         <div class="li-meta">
-          ${esc(school)} · 发布 ${date} · 核验：${esc(statusLabel(n))}
+          ${schoolLabel} · 发布 ${date} · 核验：${esc(statusLabel(n))}
           ${n.fetchedAt?` · 采集于 ${esc(n.fetchedAt)}`:''}
           ${n.url?` · <a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">原文 ↗</a>`:''}
         </div>
@@ -2500,6 +2508,13 @@ const pageNames={
   profile:'择校画像',
   backup:'数据备份与恢复'
 };
+
+// 从专业目录 / 信息搜集跳转到院校库，并按关键词筛选（前端关键词匹配，不硬编码院校—专业映射）
+function gotoSchoolsByKeyword(kw){
+  const box=document.getElementById('schoolSearch');
+  if(box) box.value=String(kw||'').trim();
+  go('schools');
+}
 
 function go(name){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -4680,7 +4695,7 @@ function renderMajorsRef(){
   const list=MAJORS_REF.filter(m=>!q||(m.code+' '+m.name+' '+m.dirs.join(' ')+' '+m.jobs).toLowerCase().includes(q));
   box.innerHTML=list.map(m=>`
     <details class="cat-detail">
-      <summary><span class="cat-code">${esc(m.code)}</span> <span class="cat-name">${esc(m.name)}</span> <span class="tag ${m.kind==='专硕'?'res-type-大纲':'res-type-网课'}">${esc(m.kind)}</span></summary>
+      <summary><span class="cat-code">${esc(m.code)}</span> <span class="cat-name">${esc(m.name)}</span> <span class="tag ${m.kind==='专硕'?'res-type-大纲':'res-type-网课'}">${esc(m.kind)}</span> <button class="cat-jump" data-kw="${esc(m.name)}" onclick="gotoSchoolsByKeyword(this.dataset.kw)">相关院校 →</button></summary>
       <div class="cat-fields">
         <div class="cat-field-row"><span class="cat-code">研究方向</span><span class="cat-name">${m.dirs.map(esc).join('；')}</span></div>
         <div class="cat-field-row"><span class="cat-code">可衔接背景</span><span class="cat-name">${esc(m.link)}</span></div>
@@ -4737,6 +4752,7 @@ function renderCatalog(){
         <span class="cat-code">${esc(code)}</span>
         <span class="cat-name">${esc(name)}</span>
         <span class="tag ${kind==='专硕'?'res-type-大纲':'res-type-网课'}">${kind}</span>
+        <button class="cat-jump" data-kw="${esc(name)}" onclick="gotoSchoolsByKeyword(this.dataset.kw)">相关院校 →</button>
         ${note?`<span class="cat-note">${esc(note)}</span>`:''}
         ${detailHtml}
         ${fieldHtml}
@@ -5000,6 +5016,23 @@ function openSchoolDetail(id){
     ${nOld.length?`<div class="group-title" style="font-size:13px">往届参考（${nOld.length}）</div>`:''}${nOld.map(renderNoticeItem).join('')}
   `:'<div class="group-title">校院招生通知</div><div class="empty">官方暂未公布该校院招生通知，发布后自动更新；具体以研究生院 / 招生网官方公示为准。</div>';
 
+  // 相关招生信息（信息搜集库中标题含校名的条目；按标题关键词匹配，不臆造专业—院校映射）
+  const relatedInfos=(db.infos||[]).filter(i=>i.title&&x.name&&String(i.title).includes(x.name))
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8);
+  const relatedInfoBlock=relatedInfos.length?`
+    <div class="group-title">相关招生信息（${relatedInfos.length}）</div>
+    ${relatedInfos.map(i=>`
+      <div class="list-item">
+        <div class="li-main">
+          <div class="li-title">
+            <button class="school-link" onclick="openInfo('${i.id}')">${esc(i.title)}</button>
+            <span class="tag blue">${esc(i.type||'其他')}</span>
+          </div>
+          <div class="li-meta">发布 ${fmtCN(i.date)} · ${esc(statusLabel(i))}</div>
+        </div>
+      </div>`).join('')}
+  `:'';
+
   // 学院—专业—方向：云端结构化目录尚未回填，预留空态，不填猜测值
   const majorTreeBlock='<div class="group-title">招生学院 / 专业 / 研究方向</div><div class="empty">招生学院、专业与研究方向以官方硕士专业目录为准；目录核验完成后在此按「学院 → 专业 → 方向」展开。当前不替你限定报考专业。</div>';
 
@@ -5015,6 +5048,7 @@ function openSchoolDetail(id){
     ${secMajor}
     ${secHist}
     ${majorTreeBlock}
+    ${relatedInfoBlock}
     ${noticeBlock}
     ${x.tier?`<div class="task-meta" style="margin-top:6px">「${esc(x.tier)}」为本人结合自身水平填写的辅助定位，仅作参考；判断依据见备注 / 分段录取数据，数据年份见「信息年份」。分数、名额等以官方公示为准，本工具不自动确定目标院校。</div>`:''}
     <div class="group-title">复试录取分数段</div>
