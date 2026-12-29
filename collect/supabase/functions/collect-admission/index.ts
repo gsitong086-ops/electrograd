@@ -51,6 +51,9 @@ const NATIONAL_DATE = '2026-02-28';
 
 // 栏目之间的礼貌限速（毫秒），避免对站点造成压力
 const SLEEP_MS = 300;
+// 单源取数超时（毫秒），与 collect-news / collect-school-notices 对齐；避免目标站点挂起导致函数被平台中断
+const FETCH_TIMEOUT_MS = 8000;
+const MAX_RETRIES = 2;
 
 const SUPA_URL = (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/$/, '');
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -159,17 +162,23 @@ function cleanCell(s: string): string {
 }
 
 async function getHtml(u: string): Promise<string> {
-  for (let i = 0; i < 2; i++) {
+  let lastErr: unknown;
+  for (let i = 0; i <= MAX_RETRIES; i++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
     try {
-      const r = await fetch(u, { headers: { 'User-Agent': UA } });
+      const r = await fetch(u, { headers: { 'User-Agent': UA }, signal: ctrl.signal });
+      clearTimeout(timer);
       if (r.ok) return await r.text();
-      if (i === 1) throw new Error(`HTTP ${r.status}`);
+      lastErr = new Error(`HTTP ${r.status}`);
     } catch (e) {
-      if (i === 1) throw e instanceof Error ? e : new Error(String(e));
+      lastErr = e;
+    } finally {
+      clearTimeout(timer);
     }
-    await sleep(SLEEP_MS);
+    if (i < MAX_RETRIES) await sleep(SLEEP_MS * (i + 1) * 3); // 指数退避
   }
-  return '';
+  throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
 }
 
 interface InfoRow {

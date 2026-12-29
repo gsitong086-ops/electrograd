@@ -28,6 +28,25 @@ const verified = {
   '哈尔滨工业大学': { grad: '',                                    yz: 'https://yzb.hit.edu.cn/',           yzNote: '200 标题=哈尔滨工业大学-研究生招生网' },
   '兰州大学':       { grad: '',                                    yz: 'https://yz.lzu.edu.cn/',            yzNote: '200 标题=兰州大学研究生招生信息网' },
   '西南财经大学':   { grad: 'https://graduate.swufe.edu.cn/',    yz: 'https://yz.swufe.edu.cn/',          gradNote: '200 标题=研究生院', yzNote: '200 标题=研究生招生网' },
+  // —— 本轮（2026-12-29）新增脚本访问核验 ——
+  '中国农业大学':   { grad: 'https://gradsch1.cau.edu.cn/',      yz: 'https://yz.cau.edu.cn/',            gradNote: '200 标题=中国农业大学研究生院', yzNote: '200 标题=中国农业大学研究生院 招生' },
+  '对外经济贸易大学': { grad: 'https://gs.uibe.edu.cn/',         yz: '',                                    gradNote: '200 标题动态渲染，公告自报域名' },
+  '中国传媒大学':   { grad: '',                                    yz: 'https://yz.cuc.edu.cn/',            yzNote: '200 研究生招生网，章程自报域名' },
+  '中国矿业大学':   { grad: 'https://gs.cumt.edu.cn/',           yz: 'https://yz.cumt.edu.cn/',           gradNote: '200 标题=中国矿业大学研究生院', yzNote: '200 标题=中国矿业大学研究生招生网' },
+  '云南大学':       { grad: 'http://www.grs.ynu.edu.cn/',        yz: '',                                    gradNote: '200 标题=云南大学研究生院' },
+  '华侨大学':       { grad: 'https://grs.hqu.edu.cn/',           yz: 'http://yjszs.hqu.edu.cn/',          gradNote: '200 标题=华侨大学研究生院', yzNote: '200 标题动态渲染，章程自报域名' },
+  '南京理工大学':   { grad: '',                                    yz: 'https://gs.njust.edu.cn/zsw/',       yzNote: '200 研究生招生网（研究生院兼研招）' },
+  '宁夏大学':       { grad: 'https://graduate.nxu.edu.cn/',       yz: '',                                    gradNote: '200 标题=宁夏大学研究生院' },
+  '长安大学':       { grad: '',                                    yz: 'https://yzb.chd.edu.cn/',            yzNote: '200 研究生招生网' },
+  '集美大学':       { grad: 'https://yjs.jmu.edu.cn/',           yz: 'https://zsb.jmu.edu.cn/yjszs.htm',  gradNote: '200 标题动态渲染，自报域名', yzNote: '200 标题=研究生招生-集美大学招生办公室' },
+  '青海大学':       { grad: 'https://yjs.qhu.edu.cn/',           yz: '',                                    gradNote: '200 标题=青海大学研究生院' },
+  '河南大学':       { grad: 'https://grs.henu.edu.cn/',          yz: '',                                    gradNote: '200 标题=河南大学-研究生院' },
+  '东北林业大学':   { grad: '',                                    yz: 'https://yz.nefu.edu.cn/',           yzNote: '200 标题=东林研究生招生信息网' },
+  '东北财经大学':   { grad: 'https://graduate.dufe.edu.cn/',     yz: '',                                    gradNote: '200 标题=研究生院网站' },
+  '浙江理工大学':   { grad: 'https://gradschool.zstu.edu.cn/',   yz: 'https://gradadmission.zstu.edu.cn/', gradNote: '200 标题=浙江理工大研究生院部门', yzNote: '200 标题动态渲染，自报域名' },
+  '河南理工大学':   { grad: 'https://adge.hpu.edu.cn/',          yz: '',                                    gradNote: '200 标题=河南理工大学研究生院-研究生工作部' },
+  '成都信息工程大学': { grad: 'https://gs.cuit.edu.cn/',          yz: '',                                    gradNote: '200 标题=研究生院（学科建设办公室）' },
+  '辽宁科技大学':   { grad: '',                                    yz: 'https://www.ustl.edu.cn/yjszsw/',    yzNote: '200 标题动态渲染，章程自报域名' },
 };
 
 // 域名来自章程自报但脚本访问被 WAF 412 拦截，待浏览器复核，不计入已核验
