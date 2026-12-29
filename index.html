@@ -1077,7 +1077,14 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
     <select id="schoolMajorFilter" onchange="schoolFilterChanged()"><option value="">全部专业方向</option></select>
     <select id="schoolResearchFilter" onchange="schoolFilterChanged()"><option value="">全部研究方向</option></select>
     <select id="schoolExamFilter" onchange="schoolFilterChanged()"><option value="">全部考试科目</option></select>
+    <select id="schoolSort" onchange="schoolFilterChanged()">
+      <option value="default">默认排序</option>
+      <option value="name">按校名</option>
+      <option value="region">按地区</option>
+      <option value="year">按信息年份</option>
+    </select>
     <button class="btn gray small" id="schoolFavOnly" onclick="toggleSchoolFavOnly()">只看收藏</button>
+    <button class="btn gray small" onclick="resetSchoolFilters()">重置条件</button>
   </div>
   <div class="info-box compact" id="schoolCodeNote" style="display:none"></div>
   <div class="card table-wrap" id="schoolList"></div>
@@ -4591,6 +4598,15 @@ function toggleSchoolFavOnly(){
 
 // 筛选条件变化时重置到第一页；翻页 / 每页条数切换不重置
 function schoolFilterChanged(){ schoolPage=1; renderSchools(); }
+function resetSchoolFilters(){
+  ['schoolSearch','schoolFilter','schoolTierFilter','schoolPlanFilter','schoolMajorFilter','schoolResearchFilter','schoolExamFilter'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
+  const sort=document.getElementById('schoolSort'); if(sort) sort.value='default';
+  schoolFavOnly=false;
+  const fav=document.getElementById('schoolFavOnly'); if(fav) fav.textContent='只看收藏';
+  schoolCodeFilter='';
+  schoolPage=1;
+  renderSchools();
+}
 function goSchoolPage(n){
   const ps=pageSizeOf();
   const pages=Math.max(1,Math.ceil(schoolFilteredTotal/ps));
@@ -4946,6 +4962,13 @@ function renderSchools(){
   const manual=useCode?baseManual.filter(x=>(x.majorCode||'')===schoolCodeFilter):baseManual;
   const collected=useCode?baseCollected.filter(x=>(x.majorCode||'')===schoolCodeFilter):baseCollected;
   const all=[...manual,...collected];
+  const sortVal=document.getElementById('schoolSort')?.value||'default';
+  const sortCmp={
+    name:(a,b)=>(a.name||'').localeCompare(b.name||'','zh-Hans-CN'),
+    region:(a,b)=>(a.region||'').localeCompare(b.region||'','zh-Hans-CN')||(a.name||'').localeCompare(b.name||'','zh-Hans-CN'),
+    year:(a,b)=>String(b.dataYear||'').localeCompare(String(a.dataYear||''))||(a.name||'').localeCompare(b.name||'','zh-Hans-CN')
+  }[sortVal];
+  if(sortCmp) all.sort(sortCmp);
   schoolCodeExact=useCode;
   schoolFilteredTotal=all.length;
   const ps=pageSizeOf();
@@ -5076,6 +5099,7 @@ function openSchoolDetail(id){
   // A 基本信息
   const secBasic=sec('学校基本信息',
     fld('所在地',x.region,'待核验')+
+    fld('地区核验',x.regionStatus,'待核验')+
     fld('相关学院',x.college,'待核验')+
     fld('学校官网',x.website,'待核验')+
     fld('研究生院 / 招生网',x.gradSite,'待核验')+
@@ -5128,15 +5152,17 @@ function openSchoolDetail(id){
   const relatedInfos=(db.infos||[]).filter(i=>i.title&&x.name&&String(i.title).includes(x.name))
     .sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8);
   const relatedInfoBlock=relatedInfos.length?`
-    <div class="group-title">相关招生信息（${relatedInfos.length}）</div>
+    <div class="group-title">相关招生信息（${relatedInfos.length}）<span class="task-meta">标题近似匹配 · 关联待核验</span></div>
+    <div class="info-box compact" style="margin:6px 0">下列仅按标题含校名近似匹配，尚未建立院校主外键关联，可能存在同名或多校混排；具体归属以研究生院 / 招生网官方公示为准。</div>
     ${relatedInfos.map(i=>`
       <div class="list-item">
         <div class="li-main">
           <div class="li-title">
             <button class="school-link" onclick="openInfo('${i.id}')">${esc(i.title)}</button>
             <span class="tag blue">${esc(i.type||'其他')}</span>
+            <span class="tag gray">关联待核验</span>
           </div>
-          <div class="li-meta">发布 ${fmtCN(i.date)} · ${esc(statusLabel(i))}</div>
+          <div class="li-meta">发布 ${fmtCN(i.date)} · ${esc(statusLabel(i))} · 关联待核验</div>
         </div>
       </div>`).join('')}
   `:'';
