@@ -1,0 +1,3279 @@
+{
+  "source": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+  "school_id": "2a29e0e52",
+  "school_code": "10320",
+  "year": "2027",
+  "colleges": [
+    {
+      "id": "clg_5d17e04c",
+      "school_id": "2a29e0e52",
+      "name": "文学院",
+      "code": "001",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 001"
+    },
+    {
+      "id": "clg_0873251b",
+      "school_id": "2a29e0e52",
+      "name": "语言科学与艺术学院",
+      "code": "002",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 002"
+    },
+    {
+      "id": "clg_0413c242",
+      "school_id": "2a29e0e52",
+      "name": "历史文化与公共管理学院",
+      "code": "003",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 003"
+    },
+    {
+      "id": "clg_6652701a",
+      "school_id": "2a29e0e52",
+      "name": "法学院",
+      "code": "004",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 004"
+    },
+    {
+      "id": "clg_752a41a0",
+      "school_id": "2a29e0e52",
+      "name": "马克思主义学院",
+      "code": "005",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 005"
+    },
+    {
+      "id": "clg_47fa3e8e",
+      "school_id": "2a29e0e52",
+      "name": "外国语学院",
+      "code": "006",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 006"
+    },
+    {
+      "id": "clg_3dd539af",
+      "school_id": "2a29e0e52",
+      "name": "教育学部",
+      "code": "007",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 007"
+    },
+    {
+      "id": "clg_03ec5095",
+      "school_id": "2a29e0e52",
+      "name": "数学与统计学院",
+      "code": "008",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 008"
+    },
+    {
+      "id": "clg_60bd6d4f",
+      "school_id": "2a29e0e52",
+      "name": "物理与光电工程学院",
+      "code": "009",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 009"
+    },
+    {
+      "id": "clg_17b53f62",
+      "school_id": "2a29e0e52",
+      "name": "化学与分子工程学院",
+      "code": "010",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 010"
+    },
+    {
+      "id": "clg_6f9d3397",
+      "school_id": "2a29e0e52",
+      "name": "生命科学与食品工程学院",
+      "code": "011",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 011"
+    },
+    {
+      "id": "clg_794039bb",
+      "school_id": "2a29e0e52",
+      "name": "地理与空间信息学院",
+      "code": "012",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 012"
+    },
+    {
+      "id": "clg_29b214a7",
+      "school_id": "2a29e0e52",
+      "name": "体育与健康学院",
+      "code": "013",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 013"
+    },
+    {
+      "id": "clg_050ef219",
+      "school_id": "2a29e0e52",
+      "name": "艺术学部",
+      "code": "014",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 014"
+    },
+    {
+      "id": "clg_75c5900e",
+      "school_id": "2a29e0e52",
+      "name": "商学院",
+      "code": "015",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 015"
+    },
+    {
+      "id": "clg_5dd24a12",
+      "school_id": "2a29e0e52",
+      "name": "人工智能与计算机学院",
+      "code": "016",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 016"
+    },
+    {
+      "id": "clg_234f36bf",
+      "school_id": "2a29e0e52",
+      "name": "机械工程学院",
+      "code": "017",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 017"
+    },
+    {
+      "id": "clg_3acd1d67",
+      "school_id": "2a29e0e52",
+      "name": "电气工程与自动化学院",
+      "code": "018",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 018"
+    },
+    {
+      "id": "clg_5cb35387",
+      "school_id": "2a29e0e52",
+      "name": "未来技术学院",
+      "code": "019",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "江苏师范大学2027硕士目录 · 院系代码 019"
+    }
+  ],
+  "majors": [
+    {
+      "id": "maj_47aee267",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_5d17e04c",
+      "code": "050101",
+      "name": "文艺学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③671文学基础综合 ④831短论写作 | 复试科目：F32美学 | 同等学力加试：T76文学理论 D16现代汉语"
+    },
+    {
+      "id": "maj_60c4003b",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_5d17e04c",
+      "code": "050103",
+      "name": "汉语言文字学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③672汉语基础综合 ④831短论写作 | 复试科目：F117语言学概论 | 同等学力加试：T81中国古代文学 D83中国现当代文学"
+    },
+    {
+      "id": "maj_11cabbc0",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_5d17e04c",
+      "code": "050104",
+      "name": "中国古典文献学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③671文学基础综合 ④831短论写作 | 复试科目：F34古典文献学 | 同等学力加试：T76文学理论 D16现代汉语"
+    },
+    {
+      "id": "maj_6494bc60",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_5d17e04c",
+      "code": "050105",
+      "name": "中国古代文学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③671文学基础综合 ④831短论写作 | 复试科目：F118中国古代文学 | 同等学力加试：T76文学理论 D16现代汉语"
+    },
+    {
+      "id": "maj_22edaae3",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_5d17e04c",
+      "code": "050106",
+      "name": "中国现当代文学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③671文学基础综合 ④831短论写作 | 复试科目：F119中国现当代文学 | 同等学力加试：T76文学理论 D16现代汉语"
+    },
+    {
+      "id": "maj_65518dd4",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_5d17e04c",
+      "code": "050108",
+      "name": "比较文学与世界文学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③671文学基础综合 ④831短论写作 | 复试科目：F120比较文学与世界文学 | 同等学力加试：T76文学理论 D16现代汉语"
+    },
+    {
+      "id": "maj_441b1cb3",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_5d17e04c",
+      "code": "130100",
+      "name": "艺术学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③640艺术学基础知识 ④831短论写作 | 复试科目：F37艺术理论 | 同等学力加试：T18艺术鉴赏 D18艺术评论（写作）"
+    },
+    {
+      "id": "maj_66631198",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_5d17e04c",
+      "code": "045103",
+      "name": "学科教学（语文）",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③333教育综合 ④832语文基础综合 | 复试科目：F83语文教学论 | 同等学力加试：T07课程论 D06教育社会学"
+    },
+    {
+      "id": "maj_7e2d1b6b",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_5d17e04c",
+      "code": "135400",
+      "name": "戏剧与影视",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③635影视基础 ④831短论写作 | 复试科目：F38戏剧与影视作品解读 | 同等学力加试：T76文学理论 D16现代汉语"
+    },
+    {
+      "id": "maj_35ea2e6d",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_0873251b",
+      "code": "050102",
+      "name": "语言学及应用语言学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③636现代汉语 ④836语言学概论 | 复试科目：F39语言学理论基础与写作 | 同等学力加试：T20中国文学基础 D20外国文学与文学理论基础"
+    },
+    {
+      "id": "maj_7913aeba",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_0873251b",
+      "code": "050103",
+      "name": "汉语言文字学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③636现代汉语 ④837古代汉语 | 复试科目：F39语言学理论基础与写作 | 同等学力加试：T20中国文学基础 D20外国文学与文学理论基础"
+    },
+    {
+      "id": "maj_23db605f",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_0873251b",
+      "code": "050107",
+      "name": "中国少数民族语言文学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③636现代汉语 ④836语言学概论 | 复试科目：F39语言学理论基础与写作 | 同等学力加试：T20中国文学基础 D20外国文学与文学理论基础"
+    },
+    {
+      "id": "maj_149a4852",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_0873251b",
+      "code": "130100",
+      "name": "艺术学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③640艺术学基础知识 ④898广播电视艺术基础 | 复试科目：F42播音主持常识与写作 | 同等学力加试：T54语言学概论 D75播音主持语音与发声"
+    },
+    {
+      "id": "maj_6f7bdae5",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_0873251b",
+      "code": "045300",
+      "name": "国际中文教育",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③354汉语基础 ④445汉语国际教育基础 | 复试科目：F43语言习得理论基础与写作 | 同等学力加试：T20中国文学基础 D20外国文学与文学理论基础"
+    },
+    {
+      "id": "maj_498c424a",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_0873251b",
+      "code": "135400",
+      "name": "戏剧与影视",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③640艺术学基础知识 ④898广播电视艺术基础 | 复试科目：F42播音主持常识与写作 | 同等学力加试：T54语言学概论 D75播音主持语音与发声"
+    },
+    {
+      "id": "maj_37691312",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_0413c242",
+      "code": "060100",
+      "name": "考古学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③644考古学综合 | 复试科目：F47考古文物与博物馆学专题 | 同等学力加试：T22中国历史文选 D22中国通史"
+    },
+    {
+      "id": "maj_0531b924",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_0413c242",
+      "code": "060200",
+      "name": "中国史",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③313-历史学专业基础 | 复试科目：F48中国通史专题 | 同等学力加试：T23史学概论 D23历史文献学"
+    },
+    {
+      "id": "maj_6e382cf9",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_0413c242",
+      "code": "060300",
+      "name": "世界史",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③313-历史学专业基础 | 复试科目：F49世界文明史专题 | 同等学力加试：T23史学概论 D24西方史学史"
+    },
+    {
+      "id": "maj_57d9a9b9",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_0413c242",
+      "code": "120401",
+      "name": "行政管理",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③668公共管理学 ④887政治学 | 复试科目：F06公共政策 | 同等学力加试：T78公共行政学 D02管理心理学"
+    },
+    {
+      "id": "maj_73c378f6",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_0413c242",
+      "code": "1204Z1",
+      "name": "公共政策",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③668公共管理学 ④887政治学 | 复试科目：F06公共政策 | 同等学力加试：T78公共行政学 D02管理心理学"
+    },
+    {
+      "id": "maj_29cb3c14",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_0413c242",
+      "code": "1204Z2",
+      "name": "应急管理",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③668公共管理学 ④887政治学 | 复试科目：F06公共政策 | 同等学力加试：T78公共行政学 D02管理心理学"
+    },
+    {
+      "id": "maj_25ffb43b",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_0413c242",
+      "code": "035200",
+      "name": "社会工作",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③331社会工作原理 ④437社会工作实务 | 复试科目：F55社会工作专业综合 | 同等学力加试：T55社会工作原理 D55社会调查方法"
+    },
+    {
+      "id": "maj_797e580c",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_0413c242",
+      "code": "045109",
+      "name": "学科教学（历史）",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③333教育综合 ④844中国通史（教） | 复试科目：F86历史教学论 | 同等学力加试：T07课程论 D06教育社会学"
+    },
+    {
+      "id": "maj_7048b116",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_0413c242",
+      "code": "065100",
+      "name": "博物馆",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③348文博综合 | 复试科目：F121考古学通论 | 同等学力加试：T22中国历史文选 D81中国古代史"
+    },
+    {
+      "id": "maj_6baeeac3",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_0413c242",
+      "code": "125200",
+      "name": "公共管理（MPA）",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①199管理类综合能力 ②204英语（二） | 复试科目：F78政治理论与公共管理学 | 同等学力加试：T78公共行政学 D02管理心理学"
+    },
+    {
+      "id": "maj_2043d663",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_6652701a",
+      "code": "030100",
+      "name": "法学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③612法学综合1（宪法、行政法） ④812法学综合2（民法总则、刑法总论） | 复试科目：F21法理学 | 同等学力加试：T48诉讼法 D48国际法"
+    },
+    {
+      "id": "maj_6535eb6d",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_6652701a",
+      "code": "035102",
+      "name": "法律（法学）",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③397法律硕士专业基础（法学） ④497法律硕士综合（法学） | 复试科目：F21法理学 | 同等学力加试：T48诉讼法 D48国际法"
+    },
+    {
+      "id": "maj_18542850",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_6652701a",
+      "code": "035101",
+      "name": "法律（非法学）",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③398法律硕士专业基础（非法学） ④498法律硕士综合（非法学） | 复试科目：F21法理学 | 同等学力加试：T48诉讼法 D48国际法"
+    },
+    {
+      "id": "maj_40f9e8a6",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_752a41a0",
+      "code": "010100",
+      "name": "哲学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③611哲学简论 ④811哲学综合 | 复试科目：F01马克思主义哲学原理 | 同等学力加试：T01马克思主义哲学原著选读 D01现代西方哲学"
+    },
+    {
+      "id": "maj_2b14b60a",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_752a41a0",
+      "code": "030500",
+      "name": "马克思主义理论",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③613中国化马克思主义概论 ④813马克思主义基本原理 | 复试科目：F132马克思主义发展史 | 同等学力加试：T05思想道德与法治 D89马克思主义经典著作选读"
+    },
+    {
+      "id": "maj_1da09ab4",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_752a41a0",
+      "code": "045102",
+      "name": "学科教学（思政）",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③333教育综合 ④813马克思主义基本原理 | 复试科目：F81思想政治教育学原理 | 同等学力加试：T74教育学原理 D74伦理学"
+    },
+    {
+      "id": "maj_55392fb3",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_47fa3e8e",
+      "code": "050201",
+      "name": "英语语言文学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②202俄语、203日语、241西班牙语（自命题）任选一门 ③641英语基础 ④841英语写作与翻译 | 复试科目：F45英语语言文学基础知识 | 同等学力加试：T70英语词汇与语法 D70英语听力与口语"
+    },
+    {
+      "id": "maj_41932805",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_47fa3e8e",
+      "code": "050211",
+      "name": "外国语言学及应用语言学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②202俄语、203日语、241西班牙语（自命题）任选一门 ③641英语基础 ④841英语写作与翻译 | 复试科目：F45英语语言文学基础知识 | 同等学力加试：T70英语词汇与语法 D70英语听力与口语"
+    },
+    {
+      "id": "maj_79627675",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_47fa3e8e",
+      "code": "050205",
+      "name": "日语语言文学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③643日语基础 ④843日语翻译与写作 | 复试科目：F46日语语言文学基础知识 | 同等学力加试：T71日语词汇与语法 D71日语听力与口语"
+    },
+    {
+      "id": "maj_17f21537",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_47fa3e8e",
+      "code": "050202",
+      "name": "俄语语言文学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③645俄语基础 ④845俄语翻译与写作 | 复试科目：F28俄语语言文学基础知识 | 同等学力加试：T72俄语词汇与语法 D72俄语听力与口语"
+    },
+    {
+      "id": "maj_2e2da844",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_47fa3e8e",
+      "code": "0502J1",
+      "name": "国别与区域研究",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一）、202俄语、203日语、241西班牙语（自命题）任选一门 ③673国别与区域研究概论 ④889国际关系概论 | 复试科目：F126国别与区域研究综合 | 同等学力加试：1.词汇与语法(四选一) T70英语词汇与语法 T71日语词汇与语法 T72俄语词汇与语法 T80西班牙语词汇与语法 2.听力与口语(四选一) D70英语听力与口语 D71日语听力与口语 D72俄语听力与口语 D80西班牙语听力与口语"
+    },
+    {
+      "id": "maj_28df5b08",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_47fa3e8e",
+      "code": "055100",
+      "name": "翻译",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②211翻译硕士（英语） ③357翻译基础（英语） ④448汉语写作与百科知识 | 复试科目：F84翻译理论与实践 | 同等学力加试：T70英语词汇与语法 D70英语听力与口语"
+    },
+    {
+      "id": "maj_3907eb98",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_47fa3e8e",
+      "code": "045108",
+      "name": "学科教学（英语）",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③333教育综合 ④841英语写作与翻译 | 复试科目：F85外语教学基础 | 同等学力加试：T07课程论 D06教育社会学"
+    },
+    {
+      "id": "maj_27f7e00d",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3dd539af",
+      "code": "040101",
+      "name": "教育学原理",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③311教育学专业基础 | 复试科目：F08教育哲学 | 同等学力加试：T83教育与心理测量 D06教育社会学"
+    },
+    {
+      "id": "maj_5d4b2a2c",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3dd539af",
+      "code": "040102",
+      "name": "课程与教学论",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③311教育学专业基础 | 复试科目：F18教学论 | 同等学力加试：T83教育与心理测量 D06教育社会学"
+    },
+    {
+      "id": "maj_0a97b6ae",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3dd539af",
+      "code": "040103",
+      "name": "教育史",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③311教育学专业基础 | 复试科目：F101中国留学史 | 同等学力加试：T83教育与心理测量 D06教育社会学"
+    },
+    {
+      "id": "maj_33ef746c",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3dd539af",
+      "code": "040106",
+      "name": "高等教育学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③311教育学专业基础 | 复试科目：F10高等教育学 | 同等学力加试：T83教育与心理测量 D06教育社会学"
+    },
+    {
+      "id": "maj_31558211",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3dd539af",
+      "code": "040108",
+      "name": "职业技术教育学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③311教育学专业基础 | 复试科目：F11职业技术教育学 | 同等学力加试：T83教育与心理测量 D06教育社会学"
+    },
+    {
+      "id": "maj_5b1aba2d",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3dd539af",
+      "code": "040109",
+      "name": "特殊教育学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③311教育学专业基础 | 复试科目：F07特殊教育学 | 同等学力加试：T83教育与心理测量 D06教育社会学"
+    },
+    {
+      "id": "maj_085dee21",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3dd539af",
+      "code": "0401Z1",
+      "name": "教师教育学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③311教育学专业基础 | 复试科目：F115教师教育政策 | 同等学力加试：T83教育与心理测量 D06教育社会学"
+    },
+    {
+      "id": "maj_793ff552",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3dd539af",
+      "code": "040200",
+      "name": "心理学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③312心理学专业基础 | 复试科目：F14发展与教育心理学 | 同等学力加试：T83教育与心理测量 D06教育社会学"
+    },
+    {
+      "id": "maj_4c9a080d",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3dd539af",
+      "code": "078401",
+      "name": "教育技术学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③629C程序设计 ④824教学系统设计 | 复试科目：F24教育技术前沿 | 同等学力加试：T12Web开发 D12影视制作"
+    },
+    {
+      "id": "maj_69fa36de",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3dd539af",
+      "code": "045101",
+      "name": "教育管理",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③333教育综合 ④826发展心理学 | 复试科目：F23教育管理学 | 同等学力加试：T83教育与心理测量 D06教育社会学"
+    },
+    {
+      "id": "maj_4c704797",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3dd539af",
+      "code": "045114",
+      "name": "现代教育技术",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③333教育综合 ④824教学系统设计 | 复试科目：F24教育技术前沿 | 同等学力加试：T12Web开发 D12影视制作"
+    },
+    {
+      "id": "maj_636d486c",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3dd539af",
+      "code": "045115",
+      "name": "小学教育",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③333教育综合 ④826发展心理学 | 复试科目：F18教学论 | 同等学力加试：T83教育与心理测量 D06教育社会学"
+    },
+    {
+      "id": "maj_5e2dfe96",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3dd539af",
+      "code": "045116",
+      "name": "心理健康教育",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③333教育综合 ④826发展心理学 | 复试科目：F15心理咨询与治疗 | 同等学力加试：T83教育与心理测量 D06教育社会学"
+    },
+    {
+      "id": "maj_24590106",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3dd539af",
+      "code": "045118",
+      "name": "学前教育",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③333教育综合 ④826发展心理学 | 复试科目：F09学前教育学 | 同等学力加试：T83教育与心理测量 D06教育社会学"
+    },
+    {
+      "id": "maj_41edb358",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3dd539af",
+      "code": "045120",
+      "name": "职业技术教育",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③333教育综合 ④826发展心理学 | 复试科目：F11职业技术教育学 | 同等学力加试：T83教育与心理测量 D06教育社会学"
+    },
+    {
+      "id": "maj_776e7177",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3dd539af",
+      "code": "045400",
+      "name": "应用心理",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③347心理学专业综合 | 复试科目：F15心理咨询与治疗 | 同等学力加试：T83教育与心理测量 D06教育社会学"
+    },
+    {
+      "id": "maj_7997a8dd",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_03ec5095",
+      "code": "070101",
+      "name": "基础数学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③647数学分析 ④847高等代数 | 复试科目：F52常微分方程； F54概率论与数理统计。 （任选一门） | 同等学力加试：T26复变函数 D26实变函数"
+    },
+    {
+      "id": "maj_1cebb1fb",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_03ec5095",
+      "code": "070102",
+      "name": "计算数学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③647数学分析 ④847高等代数 | 复试科目：F52常微分方程； F54概率论与数理统计。 （任选一门） | 同等学力加试：T26复变函数 D26实变函数"
+    },
+    {
+      "id": "maj_3215713a",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_03ec5095",
+      "code": "070103",
+      "name": "概率论与数理统计",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③647数学分析 ④847高等代数 | 复试科目：F52常微分方程； F54概率论与数理统计。 （任选一门） | 同等学力加试：T26复变函数 D26实变函数"
+    },
+    {
+      "id": "maj_2a4f9770",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_03ec5095",
+      "code": "070104",
+      "name": "应用数学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③647数学分析 ④847高等代数 | 复试科目：F52常微分方程； F54概率论与数理统计。 （任选一门） | 同等学力加试：T26复变函数 D26实变函数"
+    },
+    {
+      "id": "maj_54c22d6c",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_03ec5095",
+      "code": "070105",
+      "name": "运筹学与控制论",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③647数学分析 ④847高等代数 | 复试科目：F52常微分方程； F54概率论与数理统计。 （任选一门） | 同等学力加试：T26复变函数 D26实变函数"
+    },
+    {
+      "id": "maj_6976b387",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_03ec5095",
+      "code": "071400",
+      "name": "统计学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③647数学分析 ④847高等代数 | 复试科目：F54概率论与数理统计 | 同等学力加试：T26复变函数 D26实变函数"
+    },
+    {
+      "id": "maj_06521c62",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_03ec5095",
+      "code": "025200",
+      "name": "应用统计",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③303数学（三） ④432统计学 | 复试科目：F54概率论与数理统计 | 同等学力加试：T61概率论 D61数理统计"
+    },
+    {
+      "id": "maj_547a64a6",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_03ec5095",
+      "code": "045104",
+      "name": "学科教学（数学）",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③333教育综合 ④846高等数学 | 复试科目：F87数学教学论 | 同等学力加试：T07课程论 D06教育社会学"
+    },
+    {
+      "id": "maj_3e8f063e",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_60bd6d4f",
+      "code": "080300",
+      "name": "光学工程",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③301数学（一） ④848普通物理（力学、电磁学） | 复试科目：F57专业英语（物理） | 同等学力加试：T28光学 D27电动力学"
+    },
+    {
+      "id": "maj_5ef6c87a",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_60bd6d4f",
+      "code": "070201",
+      "name": "理论物理",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③648量子力学 ④848普通物理（力学、电磁学） | 复试科目：F57专业英语（物理） | 同等学力加试：T27高等数学 D27电动力学"
+    },
+    {
+      "id": "maj_45593284",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_60bd6d4f",
+      "code": "070205",
+      "name": "凝聚态物理",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③648量子力学 ④848普通物理（力学、电磁学） | 复试科目：F57专业英语（物理） | 同等学力加试：T27高等数学 D27电动力学"
+    },
+    {
+      "id": "maj_1aba2808",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_60bd6d4f",
+      "code": "070207",
+      "name": "光学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③649光学 ④848普通物理（力学、电磁学） | 复试科目：F57专业英语（物理） | 同等学力加试：T27高等数学 D27电动力学"
+    },
+    {
+      "id": "maj_7573e7b7",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_60bd6d4f",
+      "code": "085402",
+      "name": "通信工程（含宽带网络、移动通信等）",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③302数学（二） ④850信号系统与数字电路 | 复试科目：F57专业英语（物理） | 同等学力加试：T50模拟电子技术 D50电路分析"
+    },
+    {
+      "id": "maj_7e92d51e",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_60bd6d4f",
+      "code": "085408",
+      "name": "光电信息工程",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③302数学（二） ④848普通物理（力学、电磁学） | 复试科目：F57专业英语（物理） | 同等学力加试：T28光学 D27电动力学"
+    },
+    {
+      "id": "maj_3262ba3c",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_60bd6d4f",
+      "code": "045105",
+      "name": "学科教学（物理）",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③333教育综合 ④848普通物理（力学、电磁学） | 复试科目：F69物理教学论 | 同等学力加试：T07课程论 D06教育社会学"
+    },
+    {
+      "id": "maj_74bbb016",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_17b53f62",
+      "code": "070300",
+      "name": "化学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③651无机化学 ④851有机化学 | 复试科目：F58专业英语（化学） | 同等学力加试：T30分析化学 D30物理化学"
+    },
+    {
+      "id": "maj_71d86dc6",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_17b53f62",
+      "code": "045106",
+      "name": "学科教学（化学）",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③333教育综合 ④849基础化学 | 复试科目：F89化学教学论 | 同等学力加试：T30分析化学 D30物理化学"
+    },
+    {
+      "id": "maj_12164baf",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_6f9d3397",
+      "code": "071000",
+      "name": "生物学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③654生物化学A ④854细胞生物学 | 复试科目：F65专业英语(生物) | 同等学力加试：T35普通生物学 D35生态学"
+    },
+    {
+      "id": "maj_20a77e0b",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_6f9d3397",
+      "code": "0710J1",
+      "name": "生物安全与健康",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③654生物化学A ④854细胞生物学 | 复试科目：F65专业英语(生物) | 同等学力加试：T35普通生物学 D35生态学"
+    },
+    {
+      "id": "maj_7d2573e0",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_6f9d3397",
+      "code": "071300",
+      "name": "生态学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③655生态学 ④853普通生物学 | 复试科目：F65专业英语(生物) | 同等学力加试：T36细胞生物学 D36生物化学"
+    },
+    {
+      "id": "maj_4ba8c22a",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_6f9d3397",
+      "code": "045107",
+      "name": "学科教学（生物）",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③333教育综合 ④853普通生物学 | 复试科目：F63生物教学论 | 同等学力加试：T07课程论 D06教育社会学"
+    },
+    {
+      "id": "maj_1177429e",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_794039bb",
+      "code": "070501",
+      "name": "自然地理学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③303数学（三） ④879地理学基础 | 复试科目：F60环境学概论 | 同等学力加试：T33中国地理 D33世界地理"
+    },
+    {
+      "id": "maj_4c903ce0",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_794039bb",
+      "code": "070502",
+      "name": "人文地理学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③303数学（三） ④879地理学基础 | 复试科目：F61区域分析与规划 | 同等学力加试：T33中国地理 D33世界地理"
+    },
+    {
+      "id": "maj_360bfccf",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_794039bb",
+      "code": "070503",
+      "name": "地图学与地理信息系统",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③303数学（三） ④895遥感概论 | 复试科目：F112地理信息系统原理 | 同等学力加试：T33中国地理 D33世界地理"
+    },
+    {
+      "id": "maj_217a3b49",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_794039bb",
+      "code": "081601",
+      "name": "大地测量学与测量工程",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③301数学（一） ④828测量学 | 复试科目：F64专业英语（测绘） | 同等学力加试：T34GNSS原理及应用 D34工程测量学"
+    },
+    {
+      "id": "maj_69c0d417",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_794039bb",
+      "code": "081602",
+      "name": "摄影测量与遥感",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③301数学（一） ④828测量学 | 复试科目：F64专业英语（测绘） | 同等学力加试：T34GNSS原理及应用 D34工程测量学"
+    },
+    {
+      "id": "maj_294d7458",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_794039bb",
+      "code": "081603",
+      "name": "地图制图学与地理信息工程",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③301数学（一） ④828测量学 | 复试科目：F64专业英语（测绘） | 同等学力加试：T34GNSS原理及应用 D34工程测量学"
+    },
+    {
+      "id": "maj_5020a0ba",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_794039bb",
+      "code": "0816J1",
+      "name": "低空技术与工程",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③301数学（一） ④828测量学 | 复试科目：F64专业英语（测绘） | 同等学力加试：T34GNSS原理及应用 D34工程测量学"
+    },
+    {
+      "id": "maj_40c13ad9",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_794039bb",
+      "code": "083300",
+      "name": "城乡规划学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③639城市规划原理 ④880建筑学基础（自命题） | 复试科目：F19城市规划相关知识 | 同等学力加试：T62区域分析与规划 D62建筑学概论"
+    },
+    {
+      "id": "maj_3ea0ffa0",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_794039bb",
+      "code": "085401",
+      "name": "新一代电子信息技术（含量子技术等）",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③302数学（二） ④895遥感概论 | 复试科目：F112地理信息系统原理 | 同等学力加试：T34GNSS原理及应用 D34工程测量学"
+    },
+    {
+      "id": "maj_1fb1d034",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_794039bb",
+      "code": "045110",
+      "name": "学科教学（地理）",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③333教育综合 ④879地理学基础 | 复试科目：F90地理教学论 | 同等学力加试：T07课程论 D06教育社会学"
+    },
+    {
+      "id": "maj_22051938",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_29b214a7",
+      "code": "040300",
+      "name": "体育学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③630体育学科基础综合 | 复试科目：F29体育科研方法 F00运动技能考察 | 同等学力加试：T14运动解剖学 D14体育课程与教学论"
+    },
+    {
+      "id": "maj_3ba54cb1",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_29b214a7",
+      "code": "045201",
+      "name": "体育教学",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③346体育综合 | 复试科目：F29体育科研方法 F00运动技能考察 | 同等学力加试：T14运动解剖学 D14体育课程与教学论"
+    },
+    {
+      "id": "maj_42995f0c",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_29b214a7",
+      "code": "045202",
+      "name": "运动训练",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③346体育综合 | 复试科目：F29体育科研方法 F00运动技能考察 | 同等学力加试：T14运动解剖学 D14体育课程与教学论"
+    },
+    {
+      "id": "maj_5c6f0e95",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_050ef219",
+      "code": "050300",
+      "name": "新闻传播学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③334新闻与传播专业综合能力 ④440新闻与传播专业基础 | 复试科目：F103命题写作 | 同等学力加试：T63中外新闻传播史 D41传播学概论"
+    },
+    {
+      "id": "maj_04aeffa2",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_050ef219",
+      "code": "130100",
+      "name": "艺术学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③640艺术学基础知识 ④856影视创作分析 | 复试科目：F71影视类命题创作 | 同等学力加试：T41文艺理论与美学基础 D41传播学概论"
+    },
+    {
+      "id": "maj_260994f4",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_050ef219",
+      "code": "140300",
+      "name": "设计学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③640艺术学基础知识 ④869中国工艺美术史 | 复试科目：F100专业论文 | 同等学力加试：T69艺术概论 D53设计史"
+    },
+    {
+      "id": "maj_0bff8aeb",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_050ef219",
+      "code": "055200",
+      "name": "新闻与传播",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③334新闻与传播专业综合能力 ④440新闻与传播专业基础 | 复试科目：F103命题写作 | 同等学力加试：T63中外新闻传播史 D41传播学概论"
+    },
+    {
+      "id": "maj_2a659a5c",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_050ef219",
+      "code": "135200",
+      "name": "音乐",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③640艺术学基础知识 ④884音乐论文写作 | 复试科目：F136专业综合考核 | 同等学力加试：T43中西方音乐史 D43音乐作品分析"
+    },
+    {
+      "id": "maj_2a6f5c4c",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_050ef219",
+      "code": "135300",
+      "name": "舞蹈",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③640艺术学基础知识 ④885舞蹈作品分析 | 复试科目：F136专业综合考核 | 同等学力加试：T44中外舞蹈史                                  D73舞蹈教育学基础"
+    },
+    {
+      "id": "maj_6841359a",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_050ef219",
+      "code": "135400",
+      "name": "戏剧与影视",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③640艺术学基础知识 ④899影视制作基础 | 复试科目：F71影视类命题创作 | 同等学力加试：T41文艺理论与美学基础 D41传播学概论"
+    },
+    {
+      "id": "maj_51f04ed7",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_050ef219",
+      "code": "135600",
+      "name": "美术与书法",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③640艺术学基础知识 ④911素描人物组合（3小时） | 复试科目：F105专业创作 | 同等学力加试：T69艺术概论 D45中国美术史"
+    },
+    {
+      "id": "maj_3d5acec4",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_050ef219",
+      "code": "135700",
+      "name": "设计",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③640艺术学基础知识 ④912创新思维与设计实践（3小时） | 复试科目：F77专业设计 | 同等学力加试：T69艺术概论 D53设计史"
+    },
+    {
+      "id": "maj_2e27a7b5",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_75c5900e",
+      "code": "020202",
+      "name": "区域经济学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③303数学（三） ④816西方经济学 | 复试科目：F129计量经济学 | 同等学力加试：T03统计学 D77金融学"
+    },
+    {
+      "id": "maj_010d2d83",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_75c5900e",
+      "code": "020204",
+      "name": "金融学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③303数学（三） ④816西方经济学 | 复试科目：F129计量经济学 | 同等学力加试：T03统计学 D77金融学"
+    },
+    {
+      "id": "maj_45d006a5",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_75c5900e",
+      "code": "020205",
+      "name": "产业经济学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③303数学（三） ④816西方经济学 | 复试科目：F129计量经济学 | 同等学力加试：T03统计学 D77金融学"
+    },
+    {
+      "id": "maj_0b7b2b62",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_75c5900e",
+      "code": "120100",
+      "name": "管理科学与工程",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③303数学（三） ④817管理学 | 复试科目：F114西方经济学 | 同等学力加试：T03统计学 D04宏观经济学"
+    },
+    {
+      "id": "maj_5657b39e",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_75c5900e",
+      "code": "120201",
+      "name": "会计学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③303数学（三） ④817管理学 | 复试科目：F114西方经济学 | 同等学力加试：T03统计学 D04宏观经济学"
+    },
+    {
+      "id": "maj_5633fd60",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_75c5900e",
+      "code": "120202",
+      "name": "企业管理",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③303数学（三） ④817管理学 | 复试科目：F114西方经济学 | 同等学力加试：T03统计学 D04宏观经济学"
+    },
+    {
+      "id": "maj_2b6b0482",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_75c5900e",
+      "code": "120203",
+      "name": "旅游管理",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③303数学（三） ④817管理学 | 复试科目：F114西方经济学 | 同等学力加试：T03统计学 D04宏观经济学"
+    },
+    {
+      "id": "maj_2777e347",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_75c5900e",
+      "code": "1202Z1",
+      "name": "物流管理",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③303数学（三） ④817管理学 | 复试科目：F114西方经济学 | 同等学力加试：T03统计学 D04宏观经济学"
+    },
+    {
+      "id": "maj_4e4ecdeb",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_75c5900e",
+      "code": "025100",
+      "name": "金融",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③396经济类综合能力 ④431金融学综合 | 复试科目：F114西方经济学 | 同等学力加试：T03统计学 D04宏观经济学"
+    },
+    {
+      "id": "maj_1ddd32cb",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_75c5900e",
+      "code": "125300",
+      "name": "会计",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①199管理类综合能力 ②204英语（二） | 复试科目：F26会计与财务综合 | 同等学力加试：T57财务分析 D57审计学"
+    },
+    {
+      "id": "maj_70560d66",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_75c5900e",
+      "code": "125400",
+      "name": "旅游管理",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①199管理类综合能力 ②204英语（二） | 复试科目：F30旅游概论 | 同等学力加试：T25旅游地理学 D25旅游经济学"
+    },
+    {
+      "id": "maj_3c831ed3",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_5dd24a12",
+      "code": "087100",
+      "name": "管理科学与工程",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③301数学（一） ④408计算机学科专业基础 | 复试科目：F25管理信息系统F116程序设计（上机考） F106运筹学 （三门任选一门） | 同等学力加试：T13数据库概论 D60计算机操作系统"
+    },
+    {
+      "id": "maj_243cb0e1",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_5dd24a12",
+      "code": "140500",
+      "name": "智能科学与技术",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③302数学（二） ④408计算机学科专业基础 | 复试科目：F116程序设计（上机考） | 同等学力加试：T90离散数学 D60计算机操作系统"
+    },
+    {
+      "id": "maj_0cfc9fa9",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_5dd24a12",
+      "code": "085404",
+      "name": "计算机技术",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③302数学（二） ④408计算机学科专业基础 | 复试科目：F116程序设计（上机考） | 同等学力加试：T60软件工程 D60计算机操作系统"
+    },
+    {
+      "id": "maj_59d13340",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_5dd24a12",
+      "code": "085410",
+      "name": "人工智能",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③302数学（二） ④408计算机学科专业基础 | 复试科目：F116程序设计（上机考） | 同等学力加试：T60软件工程 D60计算机操作系统"
+    },
+    {
+      "id": "maj_389c34b6",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_234f36bf",
+      "code": "080200",
+      "name": "机械工程",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③301数学（一） ④858机械原理 | 复试科目：F66工程测试技术基础 | 同等学力加试：T37机械设计 D37机械优化设计"
+    },
+    {
+      "id": "maj_48c9d538",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_234f36bf",
+      "code": "135700",
+      "name": "设计",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③640艺术学基础知识 ④902专业设计基础（3小时） | 复试科目：F91专业综合设计 | 同等学力加试：T38素描 D38色彩"
+    },
+    {
+      "id": "maj_77eb65d9",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_234f36bf",
+      "code": "085407",
+      "name": "仪器仪表工程",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③302数学（二） ④894电子技术基础 | 复试科目：F130单片机原理及接口技术 | 同等学力加试：T37机械设计 D37机械优化设计"
+    },
+    {
+      "id": "maj_6caff177",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3acd1d67",
+      "code": "140500",
+      "name": "智能科学与技术",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③301数学（一） ④861电工原理 | 复试科目：F133 嵌入式系统原理及应用 | 同等学力加试：T90离散数学 D91自动控制原理"
+    },
+    {
+      "id": "maj_6bfd239a",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3acd1d67",
+      "code": "085406",
+      "name": "控制工程",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③302数学（二） ④861电工原理 | 复试科目：F133 嵌入式系统原理及应用 | 同等学力加试：T39 电力拖动自动控制系统 D39 电力电子技术及应用"
+    },
+    {
+      "id": "maj_464e4316",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_3acd1d67",
+      "code": "085410",
+      "name": "人工智能",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②204英语（二） ③302数学（二） ④861电工原理 | 复试科目：F133 嵌入式系统原理及应用 | 同等学力加试：T90离散数学 D90深度学习"
+    },
+    {
+      "id": "maj_78070326",
+      "school_id": "2a29e0e52",
+      "college_id": "clg_5cb35387",
+      "code": "077300",
+      "name": "材料科学与工程",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "http://yjszs.jsnu.edu.cn/6f/a1/c8964a421793/page.htm",
+      "note": "初试科目：①101思想政治理论 ②201英语（一） ③651无机化学 ④839物理化学 | 复试科目：F58专业英语（化学） | 同等学力加试：T30分析化学 D30物理化学"
+    }
+  ],
+  "directions": [
+    {
+      "id": "dir_2d53c116",
+      "major_id": "maj_47aee267",
+      "name": "文学理论研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_6aed7619",
+      "major_id": "maj_47aee267",
+      "name": "美学研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_6f02ac97",
+      "major_id": "maj_47aee267",
+      "name": "审美文化学研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_26fa89fd",
+      "major_id": "maj_47aee267",
+      "name": "文体学研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_667ecff0",
+      "major_id": "maj_47aee267",
+      "name": "网络文艺理论与评论",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_2bba998d",
+      "major_id": "maj_60c4003b",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_48d3dc55",
+      "major_id": "maj_11cabbc0",
+      "name": "文学文献研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_736b3e43",
+      "major_id": "maj_11cabbc0",
+      "name": "古籍文献整理研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5e2d63ad",
+      "major_id": "maj_6494bc60",
+      "name": "中国古代诗词研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_6a7ab92a",
+      "major_id": "maj_6494bc60",
+      "name": "中国古代小说研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_4cdfc74b",
+      "major_id": "maj_6494bc60",
+      "name": "中国古代戏曲研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5816f55c",
+      "major_id": "maj_6494bc60",
+      "name": "中国古代散文研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_37a4b0c2",
+      "major_id": "maj_22edaae3",
+      "name": "现代文学研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_6f73a032",
+      "major_id": "maj_22edaae3",
+      "name": "当代文学研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_3fd19cd8",
+      "major_id": "maj_22edaae3",
+      "name": "世界华文文学研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_71729f6e",
+      "major_id": "maj_22edaae3",
+      "name": "网络文学研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_109d7eb3",
+      "major_id": "maj_65518dd4",
+      "name": "中外文学关系研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_3b75ebc5",
+      "major_id": "maj_65518dd4",
+      "name": "英语文学、理论与中英文化关系研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_299980d5",
+      "major_id": "maj_65518dd4",
+      "name": "东亚汉文学史及东亚汉学研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_34866ed5",
+      "major_id": "maj_65518dd4",
+      "name": "跨艺术与文化研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_76c5afe5",
+      "major_id": "maj_441b1cb3",
+      "name": "艺术理论",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0364e703",
+      "major_id": "maj_66631198",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0364e703",
+      "major_id": "maj_66631198",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_4487099d",
+      "major_id": "maj_7e2d1b6b",
+      "name": "影视文学创作",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_783633ef",
+      "major_id": "maj_35ea2e6d",
+      "name": "理论语言学(含英汉语言对比)",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_188b3ca6",
+      "major_id": "maj_35ea2e6d",
+      "name": "神经语言学（含分子语言学）",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_50dd52de",
+      "major_id": "maj_35ea2e6d",
+      "name": "工程语言学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_321fc103",
+      "major_id": "maj_35ea2e6d",
+      "name": "播音语言学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5f918170",
+      "major_id": "maj_35ea2e6d",
+      "name": "语言习得研究(含对外汉语教学)",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_06f266e6",
+      "major_id": "maj_35ea2e6d",
+      "name": "社会语言学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_612eff3f",
+      "major_id": "maj_35ea2e6d",
+      "name": "机器语言能力",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_11b2f198",
+      "major_id": "maj_7913aeba",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_69ebbd86",
+      "major_id": "maj_23db605f",
+      "name": "侗台语研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_1ab4979f",
+      "major_id": "maj_23db605f",
+      "name": "藏缅语研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_129ebf2a",
+      "major_id": "maj_23db605f",
+      "name": "南亚语研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_52d0f9f8",
+      "major_id": "maj_23db605f",
+      "name": "满汉对音与近代语音史研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5f1a8850",
+      "major_id": "maj_149a4852",
+      "name": "播音主持艺术",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0e9cae5c",
+      "major_id": "maj_149a4852",
+      "name": "手语播音与主持",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_1e7125af",
+      "major_id": "maj_6f7bdae5",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_51ce254b",
+      "major_id": "maj_498c424a",
+      "name": "播音与主持艺术",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_18a7466d",
+      "major_id": "maj_498c424a",
+      "name": "手语播音与主持",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0c5c8ba1",
+      "major_id": "maj_37691312",
+      "name": "先秦考古",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_6710bba8",
+      "major_id": "maj_37691312",
+      "name": "秦汉至宋元明考古",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_6d25e144",
+      "major_id": "maj_37691312",
+      "name": "科技考古与文物保护",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_7fa764c8",
+      "major_id": "maj_0531b924",
+      "name": "中国古代史",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_7058910d",
+      "major_id": "maj_0531b924",
+      "name": "中国近现代史",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5ec2a8c3",
+      "major_id": "maj_0531b924",
+      "name": "中国历史文献学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_3f0f8900",
+      "major_id": "maj_0531b924",
+      "name": "中国专门史（区域史）",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_27bb8751",
+      "major_id": "maj_6e382cf9",
+      "name": "世界上古中古史",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_36c68011",
+      "major_id": "maj_6e382cf9",
+      "name": "世界近现代史",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_3a81c769",
+      "major_id": "maj_6e382cf9",
+      "name": "世界专门史",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_4fa3bcd9",
+      "major_id": "maj_57d9a9b9",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_2e2f8406",
+      "major_id": "maj_73c378f6",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0addce66",
+      "major_id": "maj_29cb3c14",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_253acecf",
+      "major_id": "maj_25ffb43b",
+      "name": "社会服务机构管理",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_27e4d025",
+      "major_id": "maj_25ffb43b",
+      "name": "社会工作与社区发展",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_63613b84",
+      "major_id": "maj_25ffb43b",
+      "name": "高级临床社会工作",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_3b961d47",
+      "major_id": "maj_797e580c",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_3b961d47",
+      "major_id": "maj_797e580c",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_2314cea6",
+      "major_id": "maj_7048b116",
+      "name": "博物馆藏品",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_31daab6e",
+      "major_id": "maj_7048b116",
+      "name": "博物馆教育服务",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_757b72df",
+      "major_id": "maj_7048b116",
+      "name": "博物馆资源拓展",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0e5e1fd9",
+      "major_id": "maj_6baeeac3",
+      "name": "政府管理",
+      "data_year": "2027",
+      "note": "学习方式：非全日制 | 学制：3"
+    },
+    {
+      "id": "dir_7936e2a5",
+      "major_id": "maj_6baeeac3",
+      "name": "公共部门人力资源管理",
+      "data_year": "2027",
+      "note": "学习方式：非全日制 | 学制：3"
+    },
+    {
+      "id": "dir_1e12d2d5",
+      "major_id": "maj_6baeeac3",
+      "name": "社会政策与社会治理",
+      "data_year": "2027",
+      "note": "学习方式：非全日制 | 学制：3"
+    },
+    {
+      "id": "dir_4ec7e655",
+      "major_id": "maj_6baeeac3",
+      "name": "公共危机管理",
+      "data_year": "2027",
+      "note": "学习方式：非全日制 | 学制：3"
+    },
+    {
+      "id": "dir_7d3607d7",
+      "major_id": "maj_2043d663",
+      "name": "法学理论",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_7bd475a5",
+      "major_id": "maj_2043d663",
+      "name": "宪法学与行政法学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_17ae7411",
+      "major_id": "maj_2043d663",
+      "name": "民商法学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_3f65d1e8",
+      "major_id": "maj_2043d663",
+      "name": "刑法学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5df004ce",
+      "major_id": "maj_2043d663",
+      "name": "国际法学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_36d0d6ba",
+      "major_id": "maj_2043d663",
+      "name": "教育法学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_4c96564f",
+      "major_id": "maj_6535eb6d",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_26f5325c",
+      "major_id": "maj_18542850",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_637607a4",
+      "major_id": "maj_40f9e8a6",
+      "name": "马克思主义哲学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_6be60077",
+      "major_id": "maj_40f9e8a6",
+      "name": "中国哲学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_54a82acd",
+      "major_id": "maj_40f9e8a6",
+      "name": "外国哲学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_162db149",
+      "major_id": "maj_40f9e8a6",
+      "name": "科学技术哲学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_4a3699a8",
+      "major_id": "maj_2b14b60a",
+      "name": "马克思主义基本原理",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_1b23b69b",
+      "major_id": "maj_2b14b60a",
+      "name": "马克思主义中国化研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5958aa55",
+      "major_id": "maj_2b14b60a",
+      "name": "思想政治教育",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_4a471943",
+      "major_id": "maj_2b14b60a",
+      "name": "中国近现代史基本问题研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_7265c5d1",
+      "major_id": "maj_1da09ab4",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_7265c5d1",
+      "major_id": "maj_1da09ab4",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_59079dcd",
+      "major_id": "maj_55392fb3",
+      "name": "英美文学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_331af6ef",
+      "major_id": "maj_55392fb3",
+      "name": "英语语言学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_28bb124c",
+      "major_id": "maj_41932805",
+      "name": "英语语言学及应用语言学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5de3cb82",
+      "major_id": "maj_41932805",
+      "name": "翻译研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_563a903b",
+      "major_id": "maj_79627675",
+      "name": "日语语言学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_37894254",
+      "major_id": "maj_79627675",
+      "name": "日本文学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_2074329f",
+      "major_id": "maj_17f21537",
+      "name": "俄语语言学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_7f81e079",
+      "major_id": "maj_2e2da844",
+      "name": "东欧中亚研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_1e349e88",
+      "major_id": "maj_2e2da844",
+      "name": "澳大利亚及南太平洋地区研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_286a653d",
+      "major_id": "maj_2e2da844",
+      "name": "拉丁美洲研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0dc6eaa8",
+      "major_id": "maj_2e2da844",
+      "name": "“一带一路”综合研究",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_3ce74f62",
+      "major_id": "maj_28df5b08",
+      "name": "英语笔译",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_36387132",
+      "major_id": "maj_28df5b08",
+      "name": "英语口译",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_7add3d46",
+      "major_id": "maj_3907eb98",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_4835ce2a",
+      "major_id": "maj_27f7e00d",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0d7c8dc3",
+      "major_id": "maj_5d4b2a2c",
+      "name": "课程与教学原理",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_68268550",
+      "major_id": "maj_5d4b2a2c",
+      "name": "学科课程与教学论（语文、数学）",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_1e3b0e7a",
+      "major_id": "maj_0a97b6ae",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_636707f0",
+      "major_id": "maj_33ef746c",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_31ab9455",
+      "major_id": "maj_31558211",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_345718dd",
+      "major_id": "maj_5b1aba2d",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_33b9b3c9",
+      "major_id": "maj_085dee21",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_73b0fbe5",
+      "major_id": "maj_793ff552",
+      "name": "基础心理学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_309a9f89",
+      "major_id": "maj_793ff552",
+      "name": "发展与教育心理学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_474d1f95",
+      "major_id": "maj_793ff552",
+      "name": "应用心理学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_33ad1c72",
+      "major_id": "maj_4c9a080d",
+      "name": "教育信息化理论与实践",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_460e9357",
+      "major_id": "maj_4c9a080d",
+      "name": "数字学习资源与环境",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_220c6026",
+      "major_id": "maj_4c9a080d",
+      "name": "信息化教学创新",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5c735836",
+      "major_id": "maj_4c9a080d",
+      "name": "智能教育",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_301d9e63",
+      "major_id": "maj_69fa36de",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：非全日制 | 学制：3"
+    },
+    {
+      "id": "dir_090fbbb4",
+      "major_id": "maj_4c704797",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_31963c23",
+      "major_id": "maj_636d486c",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_31963c23",
+      "major_id": "maj_636d486c",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0f5df285",
+      "major_id": "maj_5e2dfe96",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5d3f0f16",
+      "major_id": "maj_24590106",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5d3f0f16",
+      "major_id": "maj_24590106",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_78a7004b",
+      "major_id": "maj_41edb358",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_75885f1a",
+      "major_id": "maj_776e7177",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_1d44ee7e",
+      "major_id": "maj_7997a8dd",
+      "name": "代数学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_48dc6538",
+      "major_id": "maj_7997a8dd",
+      "name": "分析学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_1a59e081",
+      "major_id": "maj_7997a8dd",
+      "name": "几何与拓扑学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0d73e57f",
+      "major_id": "maj_1cebb1fb",
+      "name": "微分方程数值解",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_61902567",
+      "major_id": "maj_1cebb1fb",
+      "name": "数值代数",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_170a06b2",
+      "major_id": "maj_1cebb1fb",
+      "name": "智能计算",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0c156ee8",
+      "major_id": "maj_3215713a",
+      "name": "随机分析及其应用",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_6003ac93",
+      "major_id": "maj_3215713a",
+      "name": "数理统计及其应用",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_2978d364",
+      "major_id": "maj_2a4f9770",
+      "name": "偏微分方程",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_05178790",
+      "major_id": "maj_2a4f9770",
+      "name": "微分方程与动力系统",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_1e1633d5",
+      "major_id": "maj_2a4f9770",
+      "name": "数学物理",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_1309ed87",
+      "major_id": "maj_54c22d6c",
+      "name": "图论及其应用",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_167f420b",
+      "major_id": "maj_54c22d6c",
+      "name": "组合数学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_36812c67",
+      "major_id": "maj_54c22d6c",
+      "name": "控制论及其应用",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_71353730",
+      "major_id": "maj_6976b387",
+      "name": "数理统计学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_7ce08f13",
+      "major_id": "maj_6976b387",
+      "name": "数据科学与统计应用",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_50024327",
+      "major_id": "maj_6976b387",
+      "name": "统计机器学习",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_75929589",
+      "major_id": "maj_6976b387",
+      "name": "随机计算",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5279c3a4",
+      "major_id": "maj_06521c62",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_73f7afbd",
+      "major_id": "maj_547a64a6",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_29024ed6",
+      "major_id": "maj_3e8f063e",
+      "name": "光电子信息处理技术",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_159e5f39",
+      "major_id": "maj_3e8f063e",
+      "name": "先进激光技术与应用",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_51753ebb",
+      "major_id": "maj_3e8f063e",
+      "name": "微纳结构材料与器件",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0395683a",
+      "major_id": "maj_3e8f063e",
+      "name": "光学功能材料与器件",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_752d6e88",
+      "major_id": "maj_5ef6c87a",
+      "name": "非线性物理",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_60aece42",
+      "major_id": "maj_5ef6c87a",
+      "name": "粒子物理与核物理",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_654b8b83",
+      "major_id": "maj_5ef6c87a",
+      "name": "量子信息和量子计算",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_7623a17e",
+      "major_id": "maj_45593284",
+      "name": "功能材料设计与性能调控",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_6984a2fa",
+      "major_id": "maj_45593284",
+      "name": "低维材料结构与物性",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_71142100",
+      "major_id": "maj_45593284",
+      "name": "自旋电子材料与器件",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0561fc1f",
+      "major_id": "maj_1aba2808",
+      "name": "生物光子学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_18dcf948",
+      "major_id": "maj_1aba2808",
+      "name": "光电子信息处理",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0143cd9b",
+      "major_id": "maj_1aba2808",
+      "name": "激光技术（含非线性光学）",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_404b1686",
+      "major_id": "maj_7573e7b7",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_2ee592b1",
+      "major_id": "maj_7e92d51e",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5c6cc981",
+      "major_id": "maj_3262ba3c",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5e2f203a",
+      "major_id": "maj_74bbb016",
+      "name": "合成化学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_1b624984",
+      "major_id": "maj_74bbb016",
+      "name": "催化与表界面化学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_2f528358",
+      "major_id": "maj_74bbb016",
+      "name": "新型功能材料",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_50eb0edc",
+      "major_id": "maj_74bbb016",
+      "name": "化学测量学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5e404d12",
+      "major_id": "maj_71d86dc6",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_4cdb630c",
+      "major_id": "maj_12164baf",
+      "name": "植物学（药食资源植物的开发与利用）",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_76989af9",
+      "major_id": "maj_12164baf",
+      "name": "动物学（动物细胞与分子生物学）",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_3a20be40",
+      "major_id": "maj_12164baf",
+      "name": "微生物学（微生物资源开发与利用）",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_4564a8b2",
+      "major_id": "maj_12164baf",
+      "name": "生物信息与计算生物学（遗传与基因组学）",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_59e274af",
+      "major_id": "maj_12164baf",
+      "name": "生物化学与分子生物学（健康与疾病的生化与分子机制）",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_78c82283",
+      "major_id": "maj_20a77e0b",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_73f9163c",
+      "major_id": "maj_7d2573e0",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_37a37fb2",
+      "major_id": "maj_4ba8c22a",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_37a37fb2",
+      "major_id": "maj_4ba8c22a",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0dda31ff",
+      "major_id": "maj_1177429e",
+      "name": "地表过程与全球变化",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_59ab838e",
+      "major_id": "maj_1177429e",
+      "name": "环境演变与生态修复",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_6708b713",
+      "major_id": "maj_4c903ce0",
+      "name": "经济地理与区域发展",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_716c229b",
+      "major_id": "maj_4c903ce0",
+      "name": "城镇化与空间规划",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_4915b689",
+      "major_id": "maj_4c903ce0",
+      "name": "地域文化与旅游开发",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_050b7068",
+      "major_id": "maj_360bfccf",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_7d65a1d8",
+      "major_id": "maj_217a3b49",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_696a9a9d",
+      "major_id": "maj_69c0d417",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_37bbfff6",
+      "major_id": "maj_294d7458",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_7eac7d36",
+      "major_id": "maj_5020a0ba",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_4645ed44",
+      "major_id": "maj_40c13ad9",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_49fab183",
+      "major_id": "maj_3ea0ffa0",
+      "name": "导航定位",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_57981d0b",
+      "major_id": "maj_3ea0ffa0",
+      "name": "遥感遥测",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_06fcfaa1",
+      "major_id": "maj_3ea0ffa0",
+      "name": "地理信息工程",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_32021380",
+      "major_id": "maj_1fb1d034",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_32021380",
+      "major_id": "maj_1fb1d034",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_6d0f811c",
+      "major_id": "maj_22051938",
+      "name": "体育人文社会学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_6fc67e47",
+      "major_id": "maj_22051938",
+      "name": "运动人体科学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_25d63e96",
+      "major_id": "maj_22051938",
+      "name": "体育教育训练学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5f4f8eb2",
+      "major_id": "maj_22051938",
+      "name": "民族传统体育学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_6ea06470",
+      "major_id": "maj_3ba54cb1",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_2ccd83a1",
+      "major_id": "maj_42995f0c",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_492d072e",
+      "major_id": "maj_5c6f0e95",
+      "name": "新闻学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_1af450cc",
+      "major_id": "maj_5c6f0e95",
+      "name": "传播学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5442dcfc",
+      "major_id": "maj_04aeffa2",
+      "name": "影视与数智文化产业",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_7836d4c1",
+      "major_id": "maj_04aeffa2",
+      "name": "音乐学（音乐教育学研究；中国传统音乐研究； 音乐表演实践与理论研究）",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_333c5219",
+      "major_id": "maj_04aeffa2",
+      "name": "舞蹈学（舞蹈教育学研究；汉乐舞研究）",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_45c63b2d",
+      "major_id": "maj_04aeffa2",
+      "name": "美术学（美术理论研究、中国画研究、西方绘画研究）",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5866ad4a",
+      "major_id": "maj_04aeffa2",
+      "name": "书法学",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_3dc00453",
+      "major_id": "maj_260994f4",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_607b99ea",
+      "major_id": "maj_0bff8aeb",
+      "name": "融媒体新闻传播",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_03bfbf51",
+      "major_id": "maj_0bff8aeb",
+      "name": "广告与品牌营销传播",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_6ba2a73b",
+      "major_id": "maj_0bff8aeb",
+      "name": "视频创作与传播",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_643bcb78",
+      "major_id": "maj_2a659a5c",
+      "name": "作曲",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_14c11574",
+      "major_id": "maj_2a659a5c",
+      "name": "声乐表演",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_12ce561c",
+      "major_id": "maj_2a659a5c",
+      "name": "键盘演奏",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_795df40a",
+      "major_id": "maj_2a659a5c",
+      "name": "乐器演奏",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_49afb980",
+      "major_id": "maj_2a659a5c",
+      "name": "音乐教育",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_73b72016",
+      "major_id": "maj_2a6f5c4c",
+      "name": "舞蹈编导",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0263134c",
+      "major_id": "maj_6841359a",
+      "name": "视听节目创作",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_2beb6204",
+      "major_id": "maj_51f04ed7",
+      "name": "中国画",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0a77d282",
+      "major_id": "maj_51f04ed7",
+      "name": "绘画（油画、水彩·粉画、版画）",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_3c4642dc",
+      "major_id": "maj_51f04ed7",
+      "name": "美术教育",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5bb83b59",
+      "major_id": "maj_51f04ed7",
+      "name": "书法",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_2beb6204",
+      "major_id": "maj_51f04ed7",
+      "name": "中国画",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0a77d282",
+      "major_id": "maj_51f04ed7",
+      "name": "绘画（油画、水彩·粉画、版画）",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_3c4642dc",
+      "major_id": "maj_51f04ed7",
+      "name": "美术教育",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5bb83b59",
+      "major_id": "maj_51f04ed7",
+      "name": "书法",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_59e1f0a4",
+      "major_id": "maj_3d5acec4",
+      "name": "视觉传达设计与品牌传播",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_03ebbe3d",
+      "major_id": "maj_3d5acec4",
+      "name": "环境设计",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_481dda39",
+      "major_id": "maj_3d5acec4",
+      "name": "装饰艺术设计",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_68446af8",
+      "major_id": "maj_3d5acec4",
+      "name": "文化创意产品设计",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_596acaaa",
+      "major_id": "maj_2e27a7b5",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_25cc4a91",
+      "major_id": "maj_010d2d83",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_60e384b4",
+      "major_id": "maj_45d006a5",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_52083b23",
+      "major_id": "maj_0b7b2b62",
+      "name": "管理系统工程",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_2f3b5b0c",
+      "major_id": "maj_0b7b2b62",
+      "name": "物流管理与工程",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_2a87cfc1",
+      "major_id": "maj_0b7b2b62",
+      "name": "工业工程与项目管理",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_4455c045",
+      "major_id": "maj_5657b39e",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_3e95d19c",
+      "major_id": "maj_5633fd60",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_52024e15",
+      "major_id": "maj_2b6b0482",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5c13d7f5",
+      "major_id": "maj_2777e347",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_4e4cf85b",
+      "major_id": "maj_4e4ecdeb",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_04170ac2",
+      "major_id": "maj_1ddd32cb",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_04170ac2",
+      "major_id": "maj_1ddd32cb",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5f269617",
+      "major_id": "maj_70560d66",
+      "name": "旅游规划与目的地管理",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_04c104b6",
+      "major_id": "maj_70560d66",
+      "name": "旅游文化创意与旅游企业发展",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_5f269617",
+      "major_id": "maj_70560d66",
+      "name": "旅游规划与目的地管理",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_04c104b6",
+      "major_id": "maj_70560d66",
+      "name": "旅游文化创意与旅游企业发展",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_144c18c8",
+      "major_id": "maj_3c831ed3",
+      "name": "管理科学与复杂网络",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_779e0224",
+      "major_id": "maj_3c831ed3",
+      "name": "数据科学与智能信息系统",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_0ba19e43",
+      "major_id": "maj_243cb0e1",
+      "name": "人工智能理论",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_09f6f7cc",
+      "major_id": "maj_243cb0e1",
+      "name": "人工智能应用",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_67785f70",
+      "major_id": "maj_0cfc9fa9",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_276ec6a8",
+      "major_id": "maj_59d13340",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_50e095f3",
+      "major_id": "maj_389c34b6",
+      "name": "机械制造及其自动化",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_2adba41f",
+      "major_id": "maj_389c34b6",
+      "name": "机械电子工程",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_62a29ea3",
+      "major_id": "maj_389c34b6",
+      "name": "智能装备与机器人",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_217ea8a7",
+      "major_id": "maj_48c9d538",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_2674b818",
+      "major_id": "maj_77eb65d9",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_72422b79",
+      "major_id": "maj_6caff177",
+      "name": "智能系统与工程",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_1f887cdc",
+      "major_id": "maj_6bfd239a",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_7682868c",
+      "major_id": "maj_464e4316",
+      "name": "不区分研究方向",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_7c2b07fd",
+      "major_id": "maj_78070326",
+      "name": "新能源及催化材料",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_4cc7132a",
+      "major_id": "maj_78070326",
+      "name": "生物功能材料",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    },
+    {
+      "id": "dir_519667d9",
+      "major_id": "maj_78070326",
+      "name": "氢能",
+      "data_year": "2027",
+      "note": "学习方式：全日制 | 学制：3"
+    }
+  ]
+}
