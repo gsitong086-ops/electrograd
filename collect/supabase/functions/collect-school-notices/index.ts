@@ -377,22 +377,37 @@ Deno.serve(async (req: Request) => {
           if (seenUrl.has(it.url)) { skipped++; continue; }
           if (prev && String(prev.content_hash) === hash) { skipped++; continue; }
           try {
-            await restUpsert('admission_school_notices', {
-              id,
-              school_id: nil(src.school_id),
-              college_id: nil(src.college_id),
-              major_id: nil(''),
-              title: it.title,
-              category: it.category,
-              publish_date: it.publish_date,
-              url: it.url,
-              summary: it.summary,
-              data_year: it.data_year,
-              source_site: new URL(src.url).hostname,
-              status: '待核验',
-              content_hash: hash,
-              fetched_at: new Date().toISOString(),
-            }, 'id');
+            if (prev) {
+              // 已存在（按 url 命中唯一约束）：走 PATCH 更新可变字段，保留既有 school_id / college_id 归属，
+              // 不再按主键 upsert，避免与 url 唯一约束冲突产生 409（23505 重复 url）。
+              await restPatch('admission_school_notices', String(prev.id), {
+                title: it.title,
+                category: it.category,
+                summary: it.summary,
+                publish_date: it.publish_date,
+                data_year: it.data_year,
+                source_site: new URL(src.url).hostname,
+                content_hash: hash,
+                fetched_at: new Date().toISOString(),
+              });
+            } else {
+              await restInsert('admission_school_notices', {
+                id,
+                school_id: nil(src.school_id),
+                college_id: nil(src.college_id),
+                major_id: nil(''),
+                title: it.title,
+                category: it.category,
+                publish_date: it.publish_date,
+                url: it.url,
+                summary: it.summary,
+                data_year: it.data_year,
+                source_site: new URL(src.url).hostname,
+                status: '待核验',
+                content_hash: hash,
+                fetched_at: new Date().toISOString(),
+              });
+            }
             seenUrl.add(it.url);
             added++;
           } catch (e) {
