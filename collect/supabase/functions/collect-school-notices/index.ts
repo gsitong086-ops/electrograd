@@ -24,7 +24,14 @@
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ElectroGrad/0.1';
 const SLEEP_MS = 300;
-const FETCH_TIMEOUT_MS = 8000;
+// 单源取数：数据库侧 pg_net 通道与 Deno 直连分别设超时，避免目标站挂起拖住整批
+const RPC_TIMEOUT_MS = 10000;
+const FETCH_TIMEOUT_MS = 6000;
+// 单源最大尝试次数（首轮 + 重试）；超出即判该源失败，隔离到错误记录，不拖累其余来源
+const MAX_ATTEMPTS = 2;
+// 批次整体墙钟预算（毫秒）：超限后剩余来源标记为“预算内未处理”，主动收尾并写终态，
+// 避免长任务被运行时硬终止而导致 finishRun 不执行、批次记录缺失。
+const BUDGET_MS = 110000;
 
 const SUPA_URL = (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/$/, '');
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -83,6 +90,29 @@ async function restInsert(table: string, row: Record<string, unknown>): Promise<
     body: JSON.stringify(row),
   });
   if (!r.ok) throw new Error(`${table} INSERT ${r.status}: ${await r.text()}`);
+}
+
+// 插入批次 running 记录并回读 run_id，供结束/异常时 PATCH 同一行终态
+async function restInsertRun(row: Record<string, unknown>): Promise<string> {
+  const r = await fetch(`${SUPA_URL}/rest/v1/collection_runs`, {
+    method: 'POST',
+    headers: restHeaders({ Prefer: 'return=representation' }),
+    body: JSON.stringify(row),
+  });
+  if (!r.ok) throw new Error(`collection_runs INSERT ${r.status}: ${await r.text()}`);
+  const body = await r.json();
+  const rec = Array.isArray(body) ? body[0] : body;
+  return String(rec?.run_id ?? '');
+}
+
+// 按 run_id PATCH 批次终态（collection_runs 主键为 run_id，非 id）
+async function restPatchRun(runId: string, patch: Record<string, unknown>): Promise<void> {
+  const r = await fetch(`${SUPA_URL}/rest/v1/collection_runs?run_id=eq.${encodeURIComponent(runId)}`, {
+    method: 'PATCH',
+    headers: restHeaders({ Prefer: 'return=minimal' }),
+    body: JSON.stringify(patch),
+  });
+  if (!r.ok) throw new Error(`collection_runs PATCH ${r.status}: ${await r.text()}`);
 }
 
 function cleanCell(s: string): string {
@@ -238,7 +268,7 @@ async function rpcFetch(u: string): Promise<{ status: number; content: string; e
   const r = await fetch(`${SUPA_URL}/rest/v1/rpc/eg_fetch_html`, {
     method: 'POST',
     headers: restHeaders(),
-    body: JSON.stringify({ p_url: u, p_timeout: 15000 }),
+    body: JSON.stringify({ p_url: u, p_timeout: RPC_TIMEOUT_MS }),
   });
   if (!r.ok) return { status: r.status, content: '', error: `RPC HTTP ${r.status}` };
   const j = await r.json();
@@ -251,7 +281,7 @@ async function rpcFetch(u: string): Promise<{ status: number; content: string; e
 
 async function getHtml(u: string): Promise<string> {
   let lastErr: unknown = null;
-  for (let i = 0; i <= 2; i++) {
+  for (let i = 0; i < MAX_ATTEMPTS; i++) {
     // 1) 优先数据库侧 pg_net 通道（已验证可达研招网等国内站点）
     try {
       const rpc = await rpcFetch(u);
@@ -273,7 +303,7 @@ async function getHtml(u: string): Promise<string> {
     } finally {
       clearTimeout(timer);
     }
-    if (i < 2) await sleep(SLEEP_MS * (i + 1) * 3); // 指数退避
+    if (i < MAX_ATTEMPTS - 1) await sleep(SLEEP_MS * (i + 1) * 3); // 指数退避
   }
   throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
 }
@@ -291,6 +321,7 @@ interface SourceRow {
 
 Deno.serve(async (req: Request) => {
   const startedAt = new Date().toISOString();
+  const batchStart = Date.now();
 
   const secret = Deno.env.get('MANAGEMENT_SECRET') ?? '';
   if (secret) {
@@ -300,26 +331,51 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  let collected = 0, inserted = 0, skipped = 0, sourcesOk = 0, sourcesFailed = 0;
+  let collected = 0, inserted = 0, skipped = 0, sourcesOk = 0, sourcesFailed = 0, sourcesSkipped = 0;
   const errors: string[] = [];
+  let runId = '';
 
-  const finishRun = async (status: 'running' | 'success' | 'partial' | 'failed', message: string) => {
-    try {
-      await restInsert('collection_runs', {
-        started_at: startedAt,
-        finished_at: new Date().toISOString(),
-        source: 'school-notices',
-        item_count: collected,
-        status,
-        error: message,
-      });
-    } catch (e) {
-      console.error('批次记录写入失败：', e);
+  // 终态落库：开始先建 running 行，结束/异常 PATCH 同一行；写入失败重试一次并把错误带回返回，不再静默吞掉。
+  const finishRun = async (status: 'running' | 'success' | 'partial' | 'failed', message: string, count: number) => {
+    if (!runId) return;
+    const patch = {
+      finished_at: new Date().toISOString(),
+      status,
+      item_count: count,
+      error: message.slice(0, 2000),
+    };
+    let lastErr: unknown = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        await restPatchRun(runId, patch);
+        return;
+      } catch (e) {
+        lastErr = e;
+        console.error('批次终态写入失败（尝试 ' + (attempt + 1) + '）：', e);
+        if (attempt === 0) await sleep(200);
+      }
     }
+    errors.push(`批次记录终态写入失败: ${lastErr instanceof Error ? lastErr.message : String(lastErr)}`);
   };
 
   try {
     if (!SUPA_URL || !SERVICE) throw new Error('后端环境变量缺失：SUPABASE_URL / SERVICE_ROLE_KEY');
+
+    // 批次开始即落 running 记录：即使后续被运行时终止，库内也能看到未完成批次，而非记录缺失。
+    try {
+      runId = await restInsertRun({
+        started_at: startedAt,
+        finished_at: null,
+        source: 'school-notices',
+        item_count: 0,
+        status: 'running',
+        error: '',
+      });
+    } catch (e) {
+      const msg = `批次 running 记录写入失败: ${e instanceof Error ? e.message : String(e)}`;
+      errors.push(msg);
+      return Response.json({ ok: false, error: msg, errors }, { status: 500 });
+    }
 
     let sources: SourceRow[] = [];
     try {
@@ -328,14 +384,38 @@ Deno.serve(async (req: Request) => {
       // 0018 尚未执行时表不存在：框架不崩，记失败并退出，待迁移落地后接入。
       const msg = `读取来源登记表失败（需先执行迁移 0017/0018）: ${e instanceof Error ? e.message : String(e)}`;
       errors.push(msg);
-      await finishRun('failed', msg);
+      await finishRun('failed', msg, collected);
       return Response.json({ ok: false, error: msg }, { status: 500 });
     }
 
+    // 批次开始一次性读取现有通知用于去重 / 指纹比对；不在每个来源循环内重复拉全表。
+    let existing: Record<string, unknown>[] = [];
+    try { existing = await restGet('admission_school_notices', 'id,url,content_hash'); } catch { existing = []; }
+    const existingByUrl = new Map(existing.map((r) => [String(r.url), r]));
+
     // 跨来源 URL 去重：同一链接（含跨校引用的外站导航页）只入库一次，避免撞 url 唯一约束
     const seenUrl = new Set<string>();
+    for (const r of existing) seenUrl.add(String(r.url));
 
+    let budgetExhausted = false;
     for (const src of sources) {
+      // 墙钟预算检查：超限后剩余来源不再硬跑，标记为预算内未处理并主动收尾写终态。
+      if (!budgetExhausted && Date.now() - batchStart > BUDGET_MS) {
+        budgetExhausted = true;
+        errors.push(`批次墙钟预算 ${BUDGET_MS}ms 内未处理全部来源`);
+      }
+      if (budgetExhausted) {
+        sourcesSkipped++;
+        try {
+          await restPatch('admission_sources', src.id, {
+            last_checked_at: new Date().toISOString(),
+            last_status: 'skipped-budget',
+            error: '批次墙钟预算内未处理，等待下一批次',
+            updated_at: new Date().toISOString(),
+          });
+        } catch { /* 来源记录更新失败不阻断收尾 */ }
+        continue;
+      }
       try {
         if (src.method === 'manual-only' || !src.url) {
           // 暂不自动采集：保持人工核验入口，不伪造成功
@@ -363,12 +443,6 @@ Deno.serve(async (req: Request) => {
 
         collected += items.length;
         let added = 0;
-
-    // 读取现有通知用于去重 / 指纹比对
-        let existing: Record<string, unknown>[] = [];
-        try { existing = await restGet('admission_school_notices', 'id,url,content_hash'); } catch { existing = []; }
-        const existingByUrl = new Map(existing.map((r) => [String(r.url), r]));
-        for (const r of existing) seenUrl.add(String(r.url));
 
         for (const it of items) {
           const id = hashId('notice', src.school_id, it.url);
@@ -441,13 +515,14 @@ Deno.serve(async (req: Request) => {
     }
 
     const status: 'success' | 'partial' = errors.length ? 'partial' : 'success';
-    await finishRun(status, errors.join('; '));
+    await finishRun(status, errors.join('; '), collected);
 
     return Response.json({
       ok: true,
       sources: sources.length,
       sourcesOk,
       sourcesFailed,
+      sourcesSkipped,
       collected,
       inserted,
       skipped,
@@ -456,7 +531,7 @@ Deno.serve(async (req: Request) => {
     });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
-    await finishRun('failed', message);
+    await finishRun('failed', message, collected);
     return Response.json({ ok: false, error: message }, { status: 500 });
   }
 });

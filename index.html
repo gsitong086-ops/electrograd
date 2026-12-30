@@ -1219,6 +1219,9 @@ const defaults={
   infos:[],
   schools:[],
   notices:[],
+  colleges:[],
+  majors:[],
+  directions:[],
   focusSessions:[],
   trashed:[],
   examDate:'',
@@ -1974,10 +1977,36 @@ async function loadCloudCollection(){
     db.notices=db.notices||[];
   }
 
+  // 招生学院 / 专业 / 研究方向结构化目录只读拉取：表为空或无权限时保留空态，不伪造目录；
+  // 数据须来自官方硕士招生目录并标注 data_year；2028 级未公布的院校不在此回填 2027 往届数据。
+  try{
+    const [colRes, majRes, dirRes]=await Promise.all([
+      supabaseClient.from('admission_colleges').select('id,school_id,name,code,source_site,status,note').limit(500),
+      supabaseClient.from('admission_majors').select('id,school_id,college_id,code,name,degree,data_year,source_site,status,note').limit(500),
+      supabaseClient.from('admission_directions').select('id,major_id,name,data_year,status').limit(1000),
+    ]);
+    db.colleges=(!colRes.error&&Array.isArray(colRes.data))?colRes.data.map(c=>({
+      id:c.id||uid(), schoolId:c.school_id||'', name:c.name||'', code:c.code||'',
+      sourceSite:c.source_site||'', status:c.status||'待核验', note:c.note||''
+    })):[];
+    db.majors=(!majRes.error&&Array.isArray(majRes.data))?majRes.data.map(m=>({
+      id:m.id||uid(), schoolId:m.school_id||'', collegeId:m.college_id||'', code:m.code||'',
+      name:m.name||'', degree:m.degree||'', dataYear:m.data_year||'',
+      sourceSite:m.source_site||'', status:m.status||'待核验', note:m.note||''
+    })):[];
+    db.directions=(!dirRes.error&&Array.isArray(dirRes.data))?dirRes.data.map(d=>({
+      id:d.id||uid(), majorId:d.major_id||'', name:d.name||'', dataYear:d.data_year||'', status:d.status||'待核验'
+    })):[];
+  }catch(e){
+    console.warn('云端结构化目录读取失败，回退空目录',e);
+    db.colleges=db.colleges||[]; db.majors=db.majors||[]; db.directions=db.directions||[];
+  }
+
   // 合并结果落本地；登录态下随 workspace 同步上传，未登录仅本地留存
   try{
     const persist=JSON.parse(JSON.stringify(db));
     delete persist.notices; // 只读采集通知不进个人本地库 / workspace
+    delete persist.colleges; delete persist.majors; delete persist.directions; // 只读结构化目录不进个人本地库 / workspace
     localStorage.setItem(KEY,JSON.stringify(persist));
   }catch(_){}
   cloudLocalDirty=true;
@@ -2471,6 +2500,50 @@ function cohortOf(x){
 function cohortLabel(x){
   const c=cohortOf(x);
   return c==='28'?'28届':c==='27'?'27级(往届)':c==='hist'?'往届':'待核验';
+}
+
+// 院校详情：学院 → 专业 → 研究方向 层级渲染（数据来自云端 admission_colleges/majors/directions，只读）
+function renderMajorTree(schoolId){
+  const colleges=(db.colleges||[]).filter(c=>c.schoolId===schoolId);
+  const majors=(db.majors||[]).filter(m=>m.schoolId===schoolId);
+  const directions=db.directions||[];
+  const byCol=new Map();
+  const uncollected=[];
+  majors.forEach(m=>{
+    if(m.collegeId){
+      const arr=byCol.get(m.collegeId)||[]; arr.push(m); byCol.set(m.collegeId,arr);
+    } else uncollected.push(m);
+  });
+  const dirsByMajor=new Map();
+  directions.forEach(d=>{
+    const arr=dirsByMajor.get(d.majorId)||[]; arr.push(d); dirsByMajor.set(d.majorId,arr);
+  });
+  const renderMajor=m=>{
+    const dirs=dirsByMajor.get(m.id)||[];
+    const dirHtml=dirs.length?`<div class="cat-field-row"><span class="cat-code">研究方向</span><span class="cat-name">${dirs.map(d=>esc(d.name)).join('；')}</span></div>`:'';
+    return `<div class="cat-row">
+      <span class="cat-code">${esc(m.code||'—')}</span>
+      <span class="cat-name">${esc(m.name||'未命名专业')}</span>
+      ${m.degree?`<span class="tag ${m.degree==='专硕'?'res-type-大纲':'res-type-网课'}">${esc(m.degree)}</span>`:''}
+      <span class="task-meta">${esc(cohortLabel(m))}</span>
+      ${dirHtml}
+    </div>`;
+  };
+  const groups=colleges.map(c=>{
+    const ms=byCol.get(c.id)||[];
+    return `<details class="cat-detail" open>
+      <summary><span class="cat-name">${esc(c.name)}</span>${c.code?`<span class="cat-code">${esc(c.code)}</span>`:''}<span class="task-meta">${ms.length} 个专业</span></summary>
+      <div class="cat-fields">${ms.map(renderMajor).join('')||'<div class="empty">该院系暂无专业目录条目</div>'}</div>
+    </details>`;
+  }).join('');
+  const uncolHtml=uncollected.length?`<details class="cat-detail" open><summary><span class="cat-name">其他院系</span></summary><div class="cat-fields">${uncollected.map(renderMajor).join('')}</div></details>`:'';
+  const hasData=colleges.length||majors.length;
+  if(!hasData){
+    return `<div class="group-title">招生学院 / 专业 / 研究方向</div><div class="empty">招生学院、专业与研究方向以官方硕士专业目录为准；目录核验完成后在此按「学院 → 专业 → 方向」展开。当前不替你限定报考专业。</div>`;
+  }
+  const has28=majors.some(m=>cohortOf(m)==='28');
+  const pending28=has28?'':'<div class="empty">2028 级官方硕士专业目录尚未公布；下方为往届 / 待核验条目，不冒充 2028 届目录。</div>';
+  return `<div class="group-title">招生学院 / 专业 / 研究方向（${majors.length} 专业）</div>${pending28}${groups}${uncolHtml}`;
 }
 // 核验状态口径：存量「已核验」按「已发布」展示；其余状态原样保留。
 function statusLabel(x){
@@ -4944,8 +5017,13 @@ function renderSchools(){
     if(t.includes('211'))return '211';
     return '普通';
   };
+  // 云端结构化目录（三表）关联到本校的专业名称 / 代码 / 学位 / 年份，并入检索文本，支持按专业名称、代码筛选
+  const majorTextOf=sid=>{
+    const ms=(db.majors||[]).filter(m=>m.schoolId===sid);
+    return ms.map(m=>(m.name+' '+m.code+' '+m.degree+' '+m.dataYear)).join(' ');
+  };
   const matches=x=>{
-    const hay=((x.name||'')+' '+(x.region||'')+' '+(x.college||'')+' '+(x.code||'')+' '+(x.degree||'')+' '+(x.major||'')+' '+(x.research||'')+' '+(x.examSubjects||'')+' '+(x.dataYear||'')+' '+(x.note||'')).toLowerCase();
+    const hay=((x.name||'')+' '+(x.region||'')+' '+(x.college||'')+' '+(x.code||'')+' '+(x.degree||'')+' '+(x.major||'')+' '+(x.research||'')+' '+(x.examSubjects||'')+' '+(x.dataYear||'')+' '+(x.note||'')+' '+majorTextOf(x.id)).toLowerCase();
     return hay.includes(q)&&
       (!f||(x.region||'').trim()===f)&&
       (!tf||tierOf(x)===tf)&&
@@ -5175,8 +5253,8 @@ function openSchoolDetail(id){
     }).join('')}
   `:'';
 
-  // 学院—专业—方向：云端结构化目录尚未回填，预留空态，不填猜测值
-  const majorTreeBlock='<div class="group-title">招生学院 / 专业 / 研究方向</div><div class="empty">招生学院、专业与研究方向以官方硕士专业目录为准；目录核验完成后在此按「学院 → 专业 → 方向」展开。当前不替你限定报考专业。</div>';
+  // 学院—专业—方向：云端结构化目录（colleges/majors/directions）层级渲染；空表时显示待公布口径
+  const majorTreeBlock=renderMajorTree(x.id);
 
   modal('院校详情',`
     <div class="sd-head">
