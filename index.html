@@ -5235,8 +5235,9 @@ function openSchoolDetail(id){
     fld('备注',x.note,'—')
   );
 
-  // B 招生信息（28 届口径）
-  const secAdmit=sec('招生信息（2028 届）',
+  // B 招生信息：标题按该校届别口径区分，避免往届数据被当作 2028 届
+  const admitTitle=cohortOf(x)==='28'?'招生信息（2028 届）':'招生信息（往届参考 · 非 28 届口径）';
+  const secAdmit=sec(admitTitle,
     fld('初试科目',x.examSubjects,'官方暂未公布')+
     fld('招生计划 / 统考名额',x.quota,'官方暂未公布')+
     fld('推免人数','','官方暂未公布')+

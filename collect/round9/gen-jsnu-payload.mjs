@@ -40,8 +40,10 @@ for (const m of parsed.majors) {
     code: m.code, name: m.name, degree: m.degree, data_year: year,
     source_site: sourceSite, note: noteParts.join(' | '),
   });
-  for (const d of m.directions) {
-    const dirId = 'dir_' + h8(majId, d);
+  for (let di = 0; di < m.directions.length; di++) {
+    const d = m.directions[di];
+    // 方向 id 用 major_id + 序号，避免 8 位哈希碰撞导致同一 major 下 id 重复
+    const dirId = 'dir_' + majId + '_' + di;
     const dnote = [m.study && '学习方式：' + m.study, m.years && '学制：' + m.years].filter(Boolean).join(' | ');
     directions.push({ id: dirId, major_id: majId, name: d, data_year: year, note: dnote });
   }

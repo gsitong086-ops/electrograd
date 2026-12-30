@@ -1470,1806 +1470,1806 @@
   ],
   "directions": [
     {
-      "id": "dir_2d53c116",
+      "id": "dir_maj_47aee267_0",
       "major_id": "maj_47aee267",
       "name": "文学理论研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_6aed7619",
+      "id": "dir_maj_47aee267_1",
       "major_id": "maj_47aee267",
       "name": "美学研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_6f02ac97",
+      "id": "dir_maj_47aee267_2",
       "major_id": "maj_47aee267",
       "name": "审美文化学研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_26fa89fd",
+      "id": "dir_maj_47aee267_3",
       "major_id": "maj_47aee267",
       "name": "文体学研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_667ecff0",
+      "id": "dir_maj_47aee267_4",
       "major_id": "maj_47aee267",
       "name": "网络文艺理论与评论",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_2bba998d",
+      "id": "dir_maj_60c4003b_0",
       "major_id": "maj_60c4003b",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_48d3dc55",
+      "id": "dir_maj_11cabbc0_0",
       "major_id": "maj_11cabbc0",
       "name": "文学文献研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_736b3e43",
+      "id": "dir_maj_11cabbc0_1",
       "major_id": "maj_11cabbc0",
       "name": "古籍文献整理研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5e2d63ad",
+      "id": "dir_maj_6494bc60_0",
       "major_id": "maj_6494bc60",
       "name": "中国古代诗词研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_6a7ab92a",
+      "id": "dir_maj_6494bc60_1",
       "major_id": "maj_6494bc60",
       "name": "中国古代小说研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_4cdfc74b",
+      "id": "dir_maj_6494bc60_2",
       "major_id": "maj_6494bc60",
       "name": "中国古代戏曲研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5816f55c",
+      "id": "dir_maj_6494bc60_3",
       "major_id": "maj_6494bc60",
       "name": "中国古代散文研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_37a4b0c2",
+      "id": "dir_maj_22edaae3_0",
       "major_id": "maj_22edaae3",
       "name": "现代文学研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_6f73a032",
+      "id": "dir_maj_22edaae3_1",
       "major_id": "maj_22edaae3",
       "name": "当代文学研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_3fd19cd8",
+      "id": "dir_maj_22edaae3_2",
       "major_id": "maj_22edaae3",
       "name": "世界华文文学研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_71729f6e",
+      "id": "dir_maj_22edaae3_3",
       "major_id": "maj_22edaae3",
       "name": "网络文学研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_109d7eb3",
+      "id": "dir_maj_65518dd4_0",
       "major_id": "maj_65518dd4",
       "name": "中外文学关系研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_3b75ebc5",
+      "id": "dir_maj_65518dd4_1",
       "major_id": "maj_65518dd4",
       "name": "英语文学、理论与中英文化关系研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_299980d5",
+      "id": "dir_maj_65518dd4_2",
       "major_id": "maj_65518dd4",
       "name": "东亚汉文学史及东亚汉学研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_34866ed5",
+      "id": "dir_maj_65518dd4_3",
       "major_id": "maj_65518dd4",
       "name": "跨艺术与文化研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_76c5afe5",
+      "id": "dir_maj_441b1cb3_0",
       "major_id": "maj_441b1cb3",
       "name": "艺术理论",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0364e703",
+      "id": "dir_maj_66631198_0",
       "major_id": "maj_66631198",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0364e703",
+      "id": "dir_maj_66631198_1",
       "major_id": "maj_66631198",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_4487099d",
+      "id": "dir_maj_7e2d1b6b_0",
       "major_id": "maj_7e2d1b6b",
       "name": "影视文学创作",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_783633ef",
+      "id": "dir_maj_35ea2e6d_0",
       "major_id": "maj_35ea2e6d",
       "name": "理论语言学(含英汉语言对比)",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_188b3ca6",
+      "id": "dir_maj_35ea2e6d_1",
       "major_id": "maj_35ea2e6d",
       "name": "神经语言学（含分子语言学）",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_50dd52de",
+      "id": "dir_maj_35ea2e6d_2",
       "major_id": "maj_35ea2e6d",
       "name": "工程语言学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_321fc103",
+      "id": "dir_maj_35ea2e6d_3",
       "major_id": "maj_35ea2e6d",
       "name": "播音语言学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5f918170",
+      "id": "dir_maj_35ea2e6d_4",
       "major_id": "maj_35ea2e6d",
       "name": "语言习得研究(含对外汉语教学)",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_06f266e6",
+      "id": "dir_maj_35ea2e6d_5",
       "major_id": "maj_35ea2e6d",
       "name": "社会语言学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_612eff3f",
+      "id": "dir_maj_35ea2e6d_6",
       "major_id": "maj_35ea2e6d",
       "name": "机器语言能力",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_11b2f198",
+      "id": "dir_maj_7913aeba_0",
       "major_id": "maj_7913aeba",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_69ebbd86",
+      "id": "dir_maj_23db605f_0",
       "major_id": "maj_23db605f",
       "name": "侗台语研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_1ab4979f",
+      "id": "dir_maj_23db605f_1",
       "major_id": "maj_23db605f",
       "name": "藏缅语研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_129ebf2a",
+      "id": "dir_maj_23db605f_2",
       "major_id": "maj_23db605f",
       "name": "南亚语研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_52d0f9f8",
+      "id": "dir_maj_23db605f_3",
       "major_id": "maj_23db605f",
       "name": "满汉对音与近代语音史研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5f1a8850",
+      "id": "dir_maj_149a4852_0",
       "major_id": "maj_149a4852",
       "name": "播音主持艺术",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0e9cae5c",
+      "id": "dir_maj_149a4852_1",
       "major_id": "maj_149a4852",
       "name": "手语播音与主持",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_1e7125af",
+      "id": "dir_maj_6f7bdae5_0",
       "major_id": "maj_6f7bdae5",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_51ce254b",
+      "id": "dir_maj_498c424a_0",
       "major_id": "maj_498c424a",
       "name": "播音与主持艺术",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_18a7466d",
+      "id": "dir_maj_498c424a_1",
       "major_id": "maj_498c424a",
       "name": "手语播音与主持",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0c5c8ba1",
+      "id": "dir_maj_37691312_0",
       "major_id": "maj_37691312",
       "name": "先秦考古",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_6710bba8",
+      "id": "dir_maj_37691312_1",
       "major_id": "maj_37691312",
       "name": "秦汉至宋元明考古",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_6d25e144",
+      "id": "dir_maj_37691312_2",
       "major_id": "maj_37691312",
       "name": "科技考古与文物保护",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_7fa764c8",
+      "id": "dir_maj_0531b924_0",
       "major_id": "maj_0531b924",
       "name": "中国古代史",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_7058910d",
+      "id": "dir_maj_0531b924_1",
       "major_id": "maj_0531b924",
       "name": "中国近现代史",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5ec2a8c3",
+      "id": "dir_maj_0531b924_2",
       "major_id": "maj_0531b924",
       "name": "中国历史文献学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_3f0f8900",
+      "id": "dir_maj_0531b924_3",
       "major_id": "maj_0531b924",
       "name": "中国专门史（区域史）",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_27bb8751",
+      "id": "dir_maj_6e382cf9_0",
       "major_id": "maj_6e382cf9",
       "name": "世界上古中古史",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_36c68011",
+      "id": "dir_maj_6e382cf9_1",
       "major_id": "maj_6e382cf9",
       "name": "世界近现代史",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_3a81c769",
+      "id": "dir_maj_6e382cf9_2",
       "major_id": "maj_6e382cf9",
       "name": "世界专门史",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_4fa3bcd9",
+      "id": "dir_maj_57d9a9b9_0",
       "major_id": "maj_57d9a9b9",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_2e2f8406",
+      "id": "dir_maj_73c378f6_0",
       "major_id": "maj_73c378f6",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0addce66",
+      "id": "dir_maj_29cb3c14_0",
       "major_id": "maj_29cb3c14",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_253acecf",
+      "id": "dir_maj_25ffb43b_0",
       "major_id": "maj_25ffb43b",
       "name": "社会服务机构管理",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_27e4d025",
+      "id": "dir_maj_25ffb43b_1",
       "major_id": "maj_25ffb43b",
       "name": "社会工作与社区发展",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_63613b84",
+      "id": "dir_maj_25ffb43b_2",
       "major_id": "maj_25ffb43b",
       "name": "高级临床社会工作",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_3b961d47",
+      "id": "dir_maj_797e580c_0",
       "major_id": "maj_797e580c",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_3b961d47",
+      "id": "dir_maj_797e580c_1",
       "major_id": "maj_797e580c",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_2314cea6",
+      "id": "dir_maj_7048b116_0",
       "major_id": "maj_7048b116",
       "name": "博物馆藏品",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_31daab6e",
+      "id": "dir_maj_7048b116_1",
       "major_id": "maj_7048b116",
       "name": "博物馆教育服务",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_757b72df",
+      "id": "dir_maj_7048b116_2",
       "major_id": "maj_7048b116",
       "name": "博物馆资源拓展",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0e5e1fd9",
+      "id": "dir_maj_6baeeac3_0",
       "major_id": "maj_6baeeac3",
       "name": "政府管理",
       "data_year": "2027",
       "note": "学习方式：非全日制 | 学制：3"
     },
     {
-      "id": "dir_7936e2a5",
+      "id": "dir_maj_6baeeac3_1",
       "major_id": "maj_6baeeac3",
       "name": "公共部门人力资源管理",
       "data_year": "2027",
       "note": "学习方式：非全日制 | 学制：3"
     },
     {
-      "id": "dir_1e12d2d5",
+      "id": "dir_maj_6baeeac3_2",
       "major_id": "maj_6baeeac3",
       "name": "社会政策与社会治理",
       "data_year": "2027",
       "note": "学习方式：非全日制 | 学制：3"
     },
     {
-      "id": "dir_4ec7e655",
+      "id": "dir_maj_6baeeac3_3",
       "major_id": "maj_6baeeac3",
       "name": "公共危机管理",
       "data_year": "2027",
       "note": "学习方式：非全日制 | 学制：3"
     },
     {
-      "id": "dir_7d3607d7",
+      "id": "dir_maj_2043d663_0",
       "major_id": "maj_2043d663",
       "name": "法学理论",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_7bd475a5",
+      "id": "dir_maj_2043d663_1",
       "major_id": "maj_2043d663",
       "name": "宪法学与行政法学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_17ae7411",
+      "id": "dir_maj_2043d663_2",
       "major_id": "maj_2043d663",
       "name": "民商法学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_3f65d1e8",
+      "id": "dir_maj_2043d663_3",
       "major_id": "maj_2043d663",
       "name": "刑法学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5df004ce",
+      "id": "dir_maj_2043d663_4",
       "major_id": "maj_2043d663",
       "name": "国际法学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_36d0d6ba",
+      "id": "dir_maj_2043d663_5",
       "major_id": "maj_2043d663",
       "name": "教育法学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_4c96564f",
+      "id": "dir_maj_6535eb6d_0",
       "major_id": "maj_6535eb6d",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_26f5325c",
+      "id": "dir_maj_18542850_0",
       "major_id": "maj_18542850",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_637607a4",
+      "id": "dir_maj_40f9e8a6_0",
       "major_id": "maj_40f9e8a6",
       "name": "马克思主义哲学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_6be60077",
+      "id": "dir_maj_40f9e8a6_1",
       "major_id": "maj_40f9e8a6",
       "name": "中国哲学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_54a82acd",
+      "id": "dir_maj_40f9e8a6_2",
       "major_id": "maj_40f9e8a6",
       "name": "外国哲学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_162db149",
+      "id": "dir_maj_40f9e8a6_3",
       "major_id": "maj_40f9e8a6",
       "name": "科学技术哲学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_4a3699a8",
+      "id": "dir_maj_2b14b60a_0",
       "major_id": "maj_2b14b60a",
       "name": "马克思主义基本原理",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_1b23b69b",
+      "id": "dir_maj_2b14b60a_1",
       "major_id": "maj_2b14b60a",
       "name": "马克思主义中国化研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5958aa55",
+      "id": "dir_maj_2b14b60a_2",
       "major_id": "maj_2b14b60a",
       "name": "思想政治教育",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_4a471943",
+      "id": "dir_maj_2b14b60a_3",
       "major_id": "maj_2b14b60a",
       "name": "中国近现代史基本问题研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_7265c5d1",
+      "id": "dir_maj_1da09ab4_0",
       "major_id": "maj_1da09ab4",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_7265c5d1",
+      "id": "dir_maj_1da09ab4_1",
       "major_id": "maj_1da09ab4",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_59079dcd",
+      "id": "dir_maj_55392fb3_0",
       "major_id": "maj_55392fb3",
       "name": "英美文学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_331af6ef",
+      "id": "dir_maj_55392fb3_1",
       "major_id": "maj_55392fb3",
       "name": "英语语言学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_28bb124c",
+      "id": "dir_maj_41932805_0",
       "major_id": "maj_41932805",
       "name": "英语语言学及应用语言学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5de3cb82",
+      "id": "dir_maj_41932805_1",
       "major_id": "maj_41932805",
       "name": "翻译研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_563a903b",
+      "id": "dir_maj_79627675_0",
       "major_id": "maj_79627675",
       "name": "日语语言学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_37894254",
+      "id": "dir_maj_79627675_1",
       "major_id": "maj_79627675",
       "name": "日本文学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_2074329f",
+      "id": "dir_maj_17f21537_0",
       "major_id": "maj_17f21537",
       "name": "俄语语言学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_7f81e079",
+      "id": "dir_maj_2e2da844_0",
       "major_id": "maj_2e2da844",
       "name": "东欧中亚研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_1e349e88",
+      "id": "dir_maj_2e2da844_1",
       "major_id": "maj_2e2da844",
       "name": "澳大利亚及南太平洋地区研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_286a653d",
+      "id": "dir_maj_2e2da844_2",
       "major_id": "maj_2e2da844",
       "name": "拉丁美洲研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0dc6eaa8",
+      "id": "dir_maj_2e2da844_3",
       "major_id": "maj_2e2da844",
       "name": "“一带一路”综合研究",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_3ce74f62",
+      "id": "dir_maj_28df5b08_0",
       "major_id": "maj_28df5b08",
       "name": "英语笔译",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_36387132",
+      "id": "dir_maj_28df5b08_1",
       "major_id": "maj_28df5b08",
       "name": "英语口译",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_7add3d46",
+      "id": "dir_maj_3907eb98_0",
       "major_id": "maj_3907eb98",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_4835ce2a",
+      "id": "dir_maj_27f7e00d_0",
       "major_id": "maj_27f7e00d",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0d7c8dc3",
+      "id": "dir_maj_5d4b2a2c_0",
       "major_id": "maj_5d4b2a2c",
       "name": "课程与教学原理",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_68268550",
+      "id": "dir_maj_5d4b2a2c_1",
       "major_id": "maj_5d4b2a2c",
       "name": "学科课程与教学论（语文、数学）",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_1e3b0e7a",
+      "id": "dir_maj_0a97b6ae_0",
       "major_id": "maj_0a97b6ae",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_636707f0",
+      "id": "dir_maj_33ef746c_0",
       "major_id": "maj_33ef746c",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_31ab9455",
+      "id": "dir_maj_31558211_0",
       "major_id": "maj_31558211",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_345718dd",
+      "id": "dir_maj_5b1aba2d_0",
       "major_id": "maj_5b1aba2d",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_33b9b3c9",
+      "id": "dir_maj_085dee21_0",
       "major_id": "maj_085dee21",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_73b0fbe5",
+      "id": "dir_maj_793ff552_0",
       "major_id": "maj_793ff552",
       "name": "基础心理学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_309a9f89",
+      "id": "dir_maj_793ff552_1",
       "major_id": "maj_793ff552",
       "name": "发展与教育心理学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_474d1f95",
+      "id": "dir_maj_793ff552_2",
       "major_id": "maj_793ff552",
       "name": "应用心理学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_33ad1c72",
+      "id": "dir_maj_4c9a080d_0",
       "major_id": "maj_4c9a080d",
       "name": "教育信息化理论与实践",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_460e9357",
+      "id": "dir_maj_4c9a080d_1",
       "major_id": "maj_4c9a080d",
       "name": "数字学习资源与环境",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_220c6026",
+      "id": "dir_maj_4c9a080d_2",
       "major_id": "maj_4c9a080d",
       "name": "信息化教学创新",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5c735836",
+      "id": "dir_maj_4c9a080d_3",
       "major_id": "maj_4c9a080d",
       "name": "智能教育",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_301d9e63",
+      "id": "dir_maj_69fa36de_0",
       "major_id": "maj_69fa36de",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：非全日制 | 学制：3"
     },
     {
-      "id": "dir_090fbbb4",
+      "id": "dir_maj_4c704797_0",
       "major_id": "maj_4c704797",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_31963c23",
+      "id": "dir_maj_636d486c_0",
       "major_id": "maj_636d486c",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_31963c23",
+      "id": "dir_maj_636d486c_1",
       "major_id": "maj_636d486c",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0f5df285",
+      "id": "dir_maj_5e2dfe96_0",
       "major_id": "maj_5e2dfe96",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5d3f0f16",
+      "id": "dir_maj_24590106_0",
       "major_id": "maj_24590106",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5d3f0f16",
+      "id": "dir_maj_24590106_1",
       "major_id": "maj_24590106",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_78a7004b",
+      "id": "dir_maj_41edb358_0",
       "major_id": "maj_41edb358",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_75885f1a",
+      "id": "dir_maj_776e7177_0",
       "major_id": "maj_776e7177",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_1d44ee7e",
+      "id": "dir_maj_7997a8dd_0",
       "major_id": "maj_7997a8dd",
       "name": "代数学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_48dc6538",
+      "id": "dir_maj_7997a8dd_1",
       "major_id": "maj_7997a8dd",
       "name": "分析学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_1a59e081",
+      "id": "dir_maj_7997a8dd_2",
       "major_id": "maj_7997a8dd",
       "name": "几何与拓扑学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0d73e57f",
+      "id": "dir_maj_1cebb1fb_0",
       "major_id": "maj_1cebb1fb",
       "name": "微分方程数值解",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_61902567",
+      "id": "dir_maj_1cebb1fb_1",
       "major_id": "maj_1cebb1fb",
       "name": "数值代数",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_170a06b2",
+      "id": "dir_maj_1cebb1fb_2",
       "major_id": "maj_1cebb1fb",
       "name": "智能计算",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0c156ee8",
+      "id": "dir_maj_3215713a_0",
       "major_id": "maj_3215713a",
       "name": "随机分析及其应用",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_6003ac93",
+      "id": "dir_maj_3215713a_1",
       "major_id": "maj_3215713a",
       "name": "数理统计及其应用",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_2978d364",
+      "id": "dir_maj_2a4f9770_0",
       "major_id": "maj_2a4f9770",
       "name": "偏微分方程",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_05178790",
+      "id": "dir_maj_2a4f9770_1",
       "major_id": "maj_2a4f9770",
       "name": "微分方程与动力系统",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_1e1633d5",
+      "id": "dir_maj_2a4f9770_2",
       "major_id": "maj_2a4f9770",
       "name": "数学物理",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_1309ed87",
+      "id": "dir_maj_54c22d6c_0",
       "major_id": "maj_54c22d6c",
       "name": "图论及其应用",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_167f420b",
+      "id": "dir_maj_54c22d6c_1",
       "major_id": "maj_54c22d6c",
       "name": "组合数学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_36812c67",
+      "id": "dir_maj_54c22d6c_2",
       "major_id": "maj_54c22d6c",
       "name": "控制论及其应用",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_71353730",
+      "id": "dir_maj_6976b387_0",
       "major_id": "maj_6976b387",
       "name": "数理统计学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_7ce08f13",
+      "id": "dir_maj_6976b387_1",
       "major_id": "maj_6976b387",
       "name": "数据科学与统计应用",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_50024327",
+      "id": "dir_maj_6976b387_2",
       "major_id": "maj_6976b387",
       "name": "统计机器学习",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_75929589",
+      "id": "dir_maj_6976b387_3",
       "major_id": "maj_6976b387",
       "name": "随机计算",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5279c3a4",
+      "id": "dir_maj_06521c62_0",
       "major_id": "maj_06521c62",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_73f7afbd",
+      "id": "dir_maj_547a64a6_0",
       "major_id": "maj_547a64a6",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_29024ed6",
+      "id": "dir_maj_3e8f063e_0",
       "major_id": "maj_3e8f063e",
       "name": "光电子信息处理技术",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_159e5f39",
+      "id": "dir_maj_3e8f063e_1",
       "major_id": "maj_3e8f063e",
       "name": "先进激光技术与应用",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_51753ebb",
+      "id": "dir_maj_3e8f063e_2",
       "major_id": "maj_3e8f063e",
       "name": "微纳结构材料与器件",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0395683a",
+      "id": "dir_maj_3e8f063e_3",
       "major_id": "maj_3e8f063e",
       "name": "光学功能材料与器件",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_752d6e88",
+      "id": "dir_maj_5ef6c87a_0",
       "major_id": "maj_5ef6c87a",
       "name": "非线性物理",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_60aece42",
+      "id": "dir_maj_5ef6c87a_1",
       "major_id": "maj_5ef6c87a",
       "name": "粒子物理与核物理",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_654b8b83",
+      "id": "dir_maj_5ef6c87a_2",
       "major_id": "maj_5ef6c87a",
       "name": "量子信息和量子计算",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_7623a17e",
+      "id": "dir_maj_45593284_0",
       "major_id": "maj_45593284",
       "name": "功能材料设计与性能调控",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_6984a2fa",
+      "id": "dir_maj_45593284_1",
       "major_id": "maj_45593284",
       "name": "低维材料结构与物性",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_71142100",
+      "id": "dir_maj_45593284_2",
       "major_id": "maj_45593284",
       "name": "自旋电子材料与器件",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0561fc1f",
+      "id": "dir_maj_1aba2808_0",
       "major_id": "maj_1aba2808",
       "name": "生物光子学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_18dcf948",
+      "id": "dir_maj_1aba2808_1",
       "major_id": "maj_1aba2808",
       "name": "光电子信息处理",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0143cd9b",
+      "id": "dir_maj_1aba2808_2",
       "major_id": "maj_1aba2808",
       "name": "激光技术（含非线性光学）",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_404b1686",
+      "id": "dir_maj_7573e7b7_0",
       "major_id": "maj_7573e7b7",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_2ee592b1",
+      "id": "dir_maj_7e92d51e_0",
       "major_id": "maj_7e92d51e",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5c6cc981",
+      "id": "dir_maj_3262ba3c_0",
       "major_id": "maj_3262ba3c",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5e2f203a",
+      "id": "dir_maj_74bbb016_0",
       "major_id": "maj_74bbb016",
       "name": "合成化学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_1b624984",
+      "id": "dir_maj_74bbb016_1",
       "major_id": "maj_74bbb016",
       "name": "催化与表界面化学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_2f528358",
+      "id": "dir_maj_74bbb016_2",
       "major_id": "maj_74bbb016",
       "name": "新型功能材料",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_50eb0edc",
+      "id": "dir_maj_74bbb016_3",
       "major_id": "maj_74bbb016",
       "name": "化学测量学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5e404d12",
+      "id": "dir_maj_71d86dc6_0",
       "major_id": "maj_71d86dc6",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_4cdb630c",
+      "id": "dir_maj_12164baf_0",
       "major_id": "maj_12164baf",
       "name": "植物学（药食资源植物的开发与利用）",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_76989af9",
+      "id": "dir_maj_12164baf_1",
       "major_id": "maj_12164baf",
       "name": "动物学（动物细胞与分子生物学）",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_3a20be40",
+      "id": "dir_maj_12164baf_2",
       "major_id": "maj_12164baf",
       "name": "微生物学（微生物资源开发与利用）",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_4564a8b2",
+      "id": "dir_maj_12164baf_3",
       "major_id": "maj_12164baf",
       "name": "生物信息与计算生物学（遗传与基因组学）",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_59e274af",
+      "id": "dir_maj_12164baf_4",
       "major_id": "maj_12164baf",
       "name": "生物化学与分子生物学（健康与疾病的生化与分子机制）",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_78c82283",
+      "id": "dir_maj_20a77e0b_0",
       "major_id": "maj_20a77e0b",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_73f9163c",
+      "id": "dir_maj_7d2573e0_0",
       "major_id": "maj_7d2573e0",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_37a37fb2",
+      "id": "dir_maj_4ba8c22a_0",
       "major_id": "maj_4ba8c22a",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_37a37fb2",
+      "id": "dir_maj_4ba8c22a_1",
       "major_id": "maj_4ba8c22a",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0dda31ff",
+      "id": "dir_maj_1177429e_0",
       "major_id": "maj_1177429e",
       "name": "地表过程与全球变化",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_59ab838e",
+      "id": "dir_maj_1177429e_1",
       "major_id": "maj_1177429e",
       "name": "环境演变与生态修复",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_6708b713",
+      "id": "dir_maj_4c903ce0_0",
       "major_id": "maj_4c903ce0",
       "name": "经济地理与区域发展",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_716c229b",
+      "id": "dir_maj_4c903ce0_1",
       "major_id": "maj_4c903ce0",
       "name": "城镇化与空间规划",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_4915b689",
+      "id": "dir_maj_4c903ce0_2",
       "major_id": "maj_4c903ce0",
       "name": "地域文化与旅游开发",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_050b7068",
+      "id": "dir_maj_360bfccf_0",
       "major_id": "maj_360bfccf",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_7d65a1d8",
+      "id": "dir_maj_217a3b49_0",
       "major_id": "maj_217a3b49",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_696a9a9d",
+      "id": "dir_maj_69c0d417_0",
       "major_id": "maj_69c0d417",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_37bbfff6",
+      "id": "dir_maj_294d7458_0",
       "major_id": "maj_294d7458",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_7eac7d36",
+      "id": "dir_maj_5020a0ba_0",
       "major_id": "maj_5020a0ba",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_4645ed44",
+      "id": "dir_maj_40c13ad9_0",
       "major_id": "maj_40c13ad9",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_49fab183",
+      "id": "dir_maj_3ea0ffa0_0",
       "major_id": "maj_3ea0ffa0",
       "name": "导航定位",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_57981d0b",
+      "id": "dir_maj_3ea0ffa0_1",
       "major_id": "maj_3ea0ffa0",
       "name": "遥感遥测",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_06fcfaa1",
+      "id": "dir_maj_3ea0ffa0_2",
       "major_id": "maj_3ea0ffa0",
       "name": "地理信息工程",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_32021380",
+      "id": "dir_maj_1fb1d034_0",
       "major_id": "maj_1fb1d034",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_32021380",
+      "id": "dir_maj_1fb1d034_1",
       "major_id": "maj_1fb1d034",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_6d0f811c",
+      "id": "dir_maj_22051938_0",
       "major_id": "maj_22051938",
       "name": "体育人文社会学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_6fc67e47",
+      "id": "dir_maj_22051938_1",
       "major_id": "maj_22051938",
       "name": "运动人体科学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_25d63e96",
+      "id": "dir_maj_22051938_2",
       "major_id": "maj_22051938",
       "name": "体育教育训练学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5f4f8eb2",
+      "id": "dir_maj_22051938_3",
       "major_id": "maj_22051938",
       "name": "民族传统体育学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_6ea06470",
+      "id": "dir_maj_3ba54cb1_0",
       "major_id": "maj_3ba54cb1",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_2ccd83a1",
+      "id": "dir_maj_42995f0c_0",
       "major_id": "maj_42995f0c",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_492d072e",
+      "id": "dir_maj_5c6f0e95_0",
       "major_id": "maj_5c6f0e95",
       "name": "新闻学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_1af450cc",
+      "id": "dir_maj_5c6f0e95_1",
       "major_id": "maj_5c6f0e95",
       "name": "传播学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5442dcfc",
+      "id": "dir_maj_04aeffa2_0",
       "major_id": "maj_04aeffa2",
       "name": "影视与数智文化产业",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_7836d4c1",
+      "id": "dir_maj_04aeffa2_1",
       "major_id": "maj_04aeffa2",
       "name": "音乐学（音乐教育学研究；中国传统音乐研究； 音乐表演实践与理论研究）",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_333c5219",
+      "id": "dir_maj_04aeffa2_2",
       "major_id": "maj_04aeffa2",
       "name": "舞蹈学（舞蹈教育学研究；汉乐舞研究）",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_45c63b2d",
+      "id": "dir_maj_04aeffa2_3",
       "major_id": "maj_04aeffa2",
       "name": "美术学（美术理论研究、中国画研究、西方绘画研究）",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5866ad4a",
+      "id": "dir_maj_04aeffa2_4",
       "major_id": "maj_04aeffa2",
       "name": "书法学",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_3dc00453",
+      "id": "dir_maj_260994f4_0",
       "major_id": "maj_260994f4",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_607b99ea",
+      "id": "dir_maj_0bff8aeb_0",
       "major_id": "maj_0bff8aeb",
       "name": "融媒体新闻传播",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_03bfbf51",
+      "id": "dir_maj_0bff8aeb_1",
       "major_id": "maj_0bff8aeb",
       "name": "广告与品牌营销传播",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_6ba2a73b",
+      "id": "dir_maj_0bff8aeb_2",
       "major_id": "maj_0bff8aeb",
       "name": "视频创作与传播",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_643bcb78",
+      "id": "dir_maj_2a659a5c_0",
       "major_id": "maj_2a659a5c",
       "name": "作曲",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_14c11574",
+      "id": "dir_maj_2a659a5c_1",
       "major_id": "maj_2a659a5c",
       "name": "声乐表演",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_12ce561c",
+      "id": "dir_maj_2a659a5c_2",
       "major_id": "maj_2a659a5c",
       "name": "键盘演奏",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_795df40a",
+      "id": "dir_maj_2a659a5c_3",
       "major_id": "maj_2a659a5c",
       "name": "乐器演奏",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_49afb980",
+      "id": "dir_maj_2a659a5c_4",
       "major_id": "maj_2a659a5c",
       "name": "音乐教育",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_73b72016",
+      "id": "dir_maj_2a6f5c4c_0",
       "major_id": "maj_2a6f5c4c",
       "name": "舞蹈编导",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0263134c",
+      "id": "dir_maj_6841359a_0",
       "major_id": "maj_6841359a",
       "name": "视听节目创作",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_2beb6204",
+      "id": "dir_maj_51f04ed7_0",
       "major_id": "maj_51f04ed7",
       "name": "中国画",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0a77d282",
+      "id": "dir_maj_51f04ed7_1",
       "major_id": "maj_51f04ed7",
       "name": "绘画（油画、水彩·粉画、版画）",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_3c4642dc",
+      "id": "dir_maj_51f04ed7_2",
       "major_id": "maj_51f04ed7",
       "name": "美术教育",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5bb83b59",
+      "id": "dir_maj_51f04ed7_3",
       "major_id": "maj_51f04ed7",
       "name": "书法",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_2beb6204",
+      "id": "dir_maj_51f04ed7_4",
       "major_id": "maj_51f04ed7",
       "name": "中国画",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0a77d282",
+      "id": "dir_maj_51f04ed7_5",
       "major_id": "maj_51f04ed7",
       "name": "绘画（油画、水彩·粉画、版画）",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_3c4642dc",
+      "id": "dir_maj_51f04ed7_6",
       "major_id": "maj_51f04ed7",
       "name": "美术教育",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5bb83b59",
+      "id": "dir_maj_51f04ed7_7",
       "major_id": "maj_51f04ed7",
       "name": "书法",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_59e1f0a4",
+      "id": "dir_maj_3d5acec4_0",
       "major_id": "maj_3d5acec4",
       "name": "视觉传达设计与品牌传播",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_03ebbe3d",
+      "id": "dir_maj_3d5acec4_1",
       "major_id": "maj_3d5acec4",
       "name": "环境设计",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_481dda39",
+      "id": "dir_maj_3d5acec4_2",
       "major_id": "maj_3d5acec4",
       "name": "装饰艺术设计",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_68446af8",
+      "id": "dir_maj_3d5acec4_3",
       "major_id": "maj_3d5acec4",
       "name": "文化创意产品设计",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_596acaaa",
+      "id": "dir_maj_2e27a7b5_0",
       "major_id": "maj_2e27a7b5",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_25cc4a91",
+      "id": "dir_maj_010d2d83_0",
       "major_id": "maj_010d2d83",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_60e384b4",
+      "id": "dir_maj_45d006a5_0",
       "major_id": "maj_45d006a5",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_52083b23",
+      "id": "dir_maj_0b7b2b62_0",
       "major_id": "maj_0b7b2b62",
       "name": "管理系统工程",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_2f3b5b0c",
+      "id": "dir_maj_0b7b2b62_1",
       "major_id": "maj_0b7b2b62",
       "name": "物流管理与工程",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_2a87cfc1",
+      "id": "dir_maj_0b7b2b62_2",
       "major_id": "maj_0b7b2b62",
       "name": "工业工程与项目管理",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_4455c045",
+      "id": "dir_maj_5657b39e_0",
       "major_id": "maj_5657b39e",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_3e95d19c",
+      "id": "dir_maj_5633fd60_0",
       "major_id": "maj_5633fd60",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_52024e15",
+      "id": "dir_maj_2b6b0482_0",
       "major_id": "maj_2b6b0482",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5c13d7f5",
+      "id": "dir_maj_2777e347_0",
       "major_id": "maj_2777e347",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_4e4cf85b",
+      "id": "dir_maj_4e4ecdeb_0",
       "major_id": "maj_4e4ecdeb",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_04170ac2",
+      "id": "dir_maj_1ddd32cb_0",
       "major_id": "maj_1ddd32cb",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_04170ac2",
+      "id": "dir_maj_1ddd32cb_1",
       "major_id": "maj_1ddd32cb",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5f269617",
+      "id": "dir_maj_70560d66_0",
       "major_id": "maj_70560d66",
       "name": "旅游规划与目的地管理",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_04c104b6",
+      "id": "dir_maj_70560d66_1",
       "major_id": "maj_70560d66",
       "name": "旅游文化创意与旅游企业发展",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_5f269617",
+      "id": "dir_maj_70560d66_2",
       "major_id": "maj_70560d66",
       "name": "旅游规划与目的地管理",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_04c104b6",
+      "id": "dir_maj_70560d66_3",
       "major_id": "maj_70560d66",
       "name": "旅游文化创意与旅游企业发展",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_144c18c8",
+      "id": "dir_maj_3c831ed3_0",
       "major_id": "maj_3c831ed3",
       "name": "管理科学与复杂网络",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_779e0224",
+      "id": "dir_maj_3c831ed3_1",
       "major_id": "maj_3c831ed3",
       "name": "数据科学与智能信息系统",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_0ba19e43",
+      "id": "dir_maj_243cb0e1_0",
       "major_id": "maj_243cb0e1",
       "name": "人工智能理论",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_09f6f7cc",
+      "id": "dir_maj_243cb0e1_1",
       "major_id": "maj_243cb0e1",
       "name": "人工智能应用",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_67785f70",
+      "id": "dir_maj_0cfc9fa9_0",
       "major_id": "maj_0cfc9fa9",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_276ec6a8",
+      "id": "dir_maj_59d13340_0",
       "major_id": "maj_59d13340",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_50e095f3",
+      "id": "dir_maj_389c34b6_0",
       "major_id": "maj_389c34b6",
       "name": "机械制造及其自动化",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_2adba41f",
+      "id": "dir_maj_389c34b6_1",
       "major_id": "maj_389c34b6",
       "name": "机械电子工程",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_62a29ea3",
+      "id": "dir_maj_389c34b6_2",
       "major_id": "maj_389c34b6",
       "name": "智能装备与机器人",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_217ea8a7",
+      "id": "dir_maj_48c9d538_0",
       "major_id": "maj_48c9d538",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_2674b818",
+      "id": "dir_maj_77eb65d9_0",
       "major_id": "maj_77eb65d9",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_72422b79",
+      "id": "dir_maj_6caff177_0",
       "major_id": "maj_6caff177",
       "name": "智能系统与工程",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_1f887cdc",
+      "id": "dir_maj_6bfd239a_0",
       "major_id": "maj_6bfd239a",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_7682868c",
+      "id": "dir_maj_464e4316_0",
       "major_id": "maj_464e4316",
       "name": "不区分研究方向",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_7c2b07fd",
+      "id": "dir_maj_78070326_0",
       "major_id": "maj_78070326",
       "name": "新能源及催化材料",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_4cc7132a",
+      "id": "dir_maj_78070326_1",
       "major_id": "maj_78070326",
       "name": "生物功能材料",
       "data_year": "2027",
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_519667d9",
+      "id": "dir_maj_78070326_2",
       "major_id": "maj_78070326",
       "name": "氢能",
       "data_year": "2027",
