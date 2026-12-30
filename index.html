@@ -1077,6 +1077,13 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
     <select id="schoolMajorFilter" onchange="schoolFilterChanged()"><option value="">全部专业方向</option></select>
     <select id="schoolResearchFilter" onchange="schoolFilterChanged()"><option value="">全部研究方向</option></select>
     <select id="schoolExamFilter" onchange="schoolFilterChanged()"><option value="">全部考试科目</option></select>
+    <select id="schoolCohortFilter" onchange="schoolFilterChanged()">
+      <option value="">全部届别</option>
+      <option value="28">28届（2028级）</option>
+      <option value="27">27级（2027级·往届）</option>
+      <option value="hist">更早往届（2026及以前）</option>
+      <option value="pending">届别待核验</option>
+    </select>
     <select id="schoolSort" onchange="schoolFilterChanged()">
       <option value="default">默认排序</option>
       <option value="name">按校名</option>
@@ -1871,7 +1878,9 @@ function updateSyncStatus(message,color='#999'){
 
 // 云端采集信息只读拉取：表不存在 / 无权限 / 断网时静默回退本地，不报错阻塞
 async function loadCloudCollection(){
-  if(!supabaseAvailable || !cloudSyncUserId) return;
+  // 公开采集目录（院校 / 资讯 / 通知 / 结构化专业目录）走 anon 只读，未登录也可加载；
+  // 仅个人工作台（任务、课程、资料、日程、专注记录）绑定登录账号。
+  if(!supabaseAvailable) return;
   try{
     const {data,error}=await supabaseClient
       .from('admission_infos')
@@ -2014,8 +2023,7 @@ async function loadCloudCollection(){
 
 async function refreshCloudCollection(){
   if(!supabaseAvailable){ updateSyncStatus('离线模式：云端不可用','#999'); return; }
-  if(!cloudSyncUserId){ updateSyncStatus('请先登录后再刷新云端资讯','#d97706'); return; }
-  updateSyncStatus('正在拉取云端资讯…','#2563eb');
+  updateSyncStatus('正在拉取云端公开目录…','#2563eb');
   await loadCloudCollection();
   renderInfo();
   const n=db.infos.filter(x=>x.origin==='collected').length;
@@ -2241,6 +2249,9 @@ async function initAuth(){
       updateAuthStatus(null);
       updateSyncStatus('仅本地保存','#999');
 
+      // 未登录也拉取公开采集目录（院校 / 资讯 / 通知 / 专业目录），不触碰个人工作台
+      await loadCloudCollection();
+      renderAll();
       return;
     }
 
@@ -2620,11 +2631,12 @@ const pageNames={
 };
 
 // 从专业目录 / 信息搜集跳转到院校库：优先按专业代码精确匹配；无代码记录时回退名称近似检索并标注待核验
-let schoolCodeFilter='', schoolCodeExact=false;
+let schoolCodeFilter='', schoolCodeExact=false, jumpFromMajor=false;
 function gotoSchoolsByKeyword(kw, code){
   const box=document.getElementById('schoolSearch');
   if(box) box.value=String(kw||'').trim();
   schoolCodeFilter=String(code||'').trim();
+  jumpFromMajor=true;
   go('schools');
 }
 
@@ -4674,13 +4686,14 @@ function toggleSchoolFavOnly(){
 }
 
 // 筛选条件变化时重置到第一页；翻页 / 每页条数切换不重置
-function schoolFilterChanged(){ schoolPage=1; renderSchools(); }
+function schoolFilterChanged(){ jumpFromMajor=false; schoolPage=1; renderSchools(); }
 function resetSchoolFilters(){
-  ['schoolSearch','schoolFilter','schoolTierFilter','schoolPlanFilter','schoolMajorFilter','schoolResearchFilter','schoolExamFilter'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
+  ['schoolSearch','schoolFilter','schoolTierFilter','schoolPlanFilter','schoolMajorFilter','schoolResearchFilter','schoolExamFilter','schoolCohortFilter'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
   const sort=document.getElementById('schoolSort'); if(sort) sort.value='default';
   schoolFavOnly=false;
   const fav=document.getElementById('schoolFavOnly'); if(fav) fav.textContent='只看收藏';
   schoolCodeFilter='';
+  jumpFromMajor=false;
   schoolPage=1;
   renderSchools();
 }
@@ -4973,6 +4986,7 @@ function renderSchools(){
   const mf=document.getElementById('schoolMajorFilter')?.value||'';
   const rf=document.getElementById('schoolResearchFilter')?.value||'';
   const ef=document.getElementById('schoolExamFilter')?.value||'';
+  const cfCohort=document.getElementById('schoolCohortFilter')?.value||'';
 
   const regionSet=[...new Set(db.schools.map(x=>(x.region||'').trim()).filter(Boolean))];
   const regions=regionSet.sort((a,b)=>{
@@ -4987,8 +5001,11 @@ function renderSchools(){
 
   sel.value=regions.includes(old)?old:'';
 
-  // 专业方向下拉：从专业名称聚合
-  const majors=[...new Set(db.schools.map(x=>(x.major||'').trim()).filter(Boolean))];
+  // 专业方向下拉：聚合院校表专业字段与云端结构化目录（三表）专业名称，去重
+  const majors=[...new Set([
+    ...db.schools.map(x=>(x.major||'').trim()).filter(Boolean),
+    ...(db.majors||[]).map(m=>(m.name||'').trim()).filter(Boolean)
+  ])];
   const msel=document.getElementById('schoolMajorFilter');
   const oldM=msel?msel.value:'';
   if(msel){
@@ -5022,27 +5039,41 @@ function renderSchools(){
     const ms=(db.majors||[]).filter(m=>m.schoolId===sid);
     return ms.map(m=>(m.name+' '+m.code+' '+m.degree+' '+m.dataYear)).join(' ');
   };
+  // 院校届别：优先取云端结构化目录（三表）专业的届别，无结构化目录时回退院校表 dataYear
+  const schoolCohortOf=x=>{
+    const ms=(db.majors||[]).filter(m=>m.schoolId===x.id);
+    if(ms.length){
+      const c=ms.map(cohortOf).find(v=>v!=='pending');
+      return c||cohortOf(ms[0]);
+    }
+    return cohortOf(x);
+  };
   const matches=x=>{
     const hay=((x.name||'')+' '+(x.region||'')+' '+(x.college||'')+' '+(x.code||'')+' '+(x.degree||'')+' '+(x.major||'')+' '+(x.research||'')+' '+(x.examSubjects||'')+' '+(x.dataYear||'')+' '+(x.note||'')+' '+majorTextOf(x.id)).toLowerCase();
     return hay.includes(q)&&
       (!f||(x.region||'').trim()===f)&&
       (!tf||tierOf(x)===tf)&&
       (!pf||x.tier===pf)&&
-      (!mf||(x.major||'').trim()===mf)&&
+      (!mf||(x.major||'').trim()===mf||majorTextOf(x.id).toLowerCase().includes(mf.toLowerCase()))&&
       (!rf||(x.research||'').trim()===rf)&&
       (!ef||(x.examSubjects||'').trim()===ef)&&
+      (!cfCohort||schoolCohortOf(x)===cfCohort)&&
       (!schoolFavOnly||x.favorite);
   };
 
   const baseManual=db.schools.filter(x=>x.origin!=='collected'&&matches(x));
   const baseCollected=db.schools.filter(x=>x.origin==='collected'&&isRelevantSchool(x.name)&&matches(x));
-  // 专业代码精确匹配：仅当存在带 majorCode 且代码一致的记录时按代码过滤；否则回退名称近似检索并标注待核验
-  const codeMatched=schoolCodeFilter
-    ? [...baseManual,...baseCollected].filter(x=>(x.majorCode||'')===schoolCodeFilter)
-    : [...baseManual,...baseCollected];
+  // 专业代码精确匹配：以云端结构化目录（三表 majors.code）反查开设院校，兼容旧 majorCode 字段。
+  // 注意：专业代码（如 085403）≠ 院校代码（x.code，5 位），二者口径不同，不可互比。
+  const majorCodeSchoolIds=new Set((db.majors||[]).filter(m=>(m.code||'')===schoolCodeFilter).map(m=>m.schoolId));
+  const codeMatch=x=>{
+    if((x.majorCode||'')===schoolCodeFilter) return true;
+    return majorCodeSchoolIds.has(x.id);
+  };
+  const codeMatched=schoolCodeFilter?[...baseManual,...baseCollected].filter(codeMatch):[...baseManual,...baseCollected];
   const useCode=!!schoolCodeFilter && codeMatched.length>0;
-  const manual=useCode?baseManual.filter(x=>(x.majorCode||'')===schoolCodeFilter):baseManual;
-  const collected=useCode?baseCollected.filter(x=>(x.majorCode||'')===schoolCodeFilter):baseCollected;
+  const manual=useCode?baseManual.filter(codeMatch):baseManual;
+  const collected=useCode?baseCollected.filter(codeMatch):baseCollected;
   const all=[...manual,...collected];
   const sortVal=document.getElementById('schoolSort')?.value||'default';
   const sortCmp={
@@ -5096,10 +5127,18 @@ function renderSchools(){
 
   let html='';
   if(schoolFilteredTotal===0){
-    const hasFilter=q||f||tf||pf||mf||rf||ef||schoolFavOnly;
-    html=hasFilter
-      ? '<div class="empty">当前地区 / 专业 / 层次 / 搜索条件下暂无匹配院校。可更换条件或清空搜索词。</div>'
-      : '<div class="empty">还没有添加院校信息。请以学校官方招生目录为准。</div>';
+    const hasFilter=q||f||tf||pf||mf||rf||ef||cfCohort||schoolFavOnly||schoolCodeFilter;
+    if(jumpFromMajor){
+      html=`<div class="empty">
+        <p>专业「<b>${esc(q||schoolCodeFilter)}</b>」暂未检索到已核验的开设院校。</p>
+        <p>院校—专业关联以官方硕士招生目录为准；当前 2028 级目录尚未公布，往届 / 待核验条目也未覆盖该专业，因此暂无可展示院校，并非点击失效。</p>
+        <p>可到 <a href="https://yz.chsi.com.cn/" target="_blank" rel="noopener">研招网 ↗</a> 硕士专业目录检索核验；官方目录公布后将自动并入本列表。</p>
+      </div>`;
+    }else{
+      html=hasFilter
+        ? '<div class="empty">当前地区 / 专业 / 层次 / 搜索条件下暂无匹配院校。可更换条件或清空搜索词。</div>'
+        : '<div class="empty">还没有添加院校信息。请以学校官方招生目录为准。</div>';
+    }
   }else{
     if(pManual.length){
       html+=`<div class="group-title">我的录入（${manual.length}）</div>`+list(pManual);
@@ -5200,11 +5239,14 @@ function openSchoolDetail(id){
     fld('信息年份',x.dataYear||'','待核验')
   );
 
-  // C 专业信息
+  // C 专业信息：专业代码 / 名称优先取云端结构化目录（三表）汇总，空则回退院校表字段
+  const myMajors=(db.majors||[]).filter(m=>m.schoolId===x.id);
+  const majorCodes=[...new Set(myMajors.map(m=>m.code).filter(Boolean))].join(' / ');
+  const majorNames=[...new Set(myMajors.map(m=>m.name).filter(Boolean))].join(' / ');
   const secMajor=sec('专业信息',
-    fld('专业代码',x.majorCode,'待核验')+
+    fld('专业代码',majorCodes||x.majorCode,'待核验')+
     fld('院校代码',x.code,'待核验')+
-    fld('专业名称',x.major,'待核验')+
+    fld('专业名称',majorNames||x.major,'待核验')+
     fld('研究方向',x.research,'待核验')+
     fld('学制',x.degree,'官方暂未公布')+
     fld('专业课科目',x.examSubjects,'官方暂未公布')
@@ -5667,7 +5709,7 @@ function normalizeSchoolEntry(raw){
     major:raw.major||'',
     research:raw.research||'',
     quota:raw.quota||'',
-    scoreLine:raw.scoreLine||'',
+    scoreLine:raw.scoreLine||raw.score_line||'',
     segments:Array.isArray(raw.segments)?raw.segments:[],
     examSubjects:raw.examSubjects||raw.exam_subjects||'',
     dataYear:raw.dataYear||raw.data_year||'',
