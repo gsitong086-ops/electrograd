@@ -334,7 +334,18 @@
       "degree": "专硕",
       "data_year": "2027",
       "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-002.html",
-      "note": "专业学位 接收推免生10人左右 | 初试科目：①101思想政治理论 ②204英语（二） ③396经济类综合能力 ④434国际商务专业基础；①101思想政治理论 ②204英语（二） ③303数学（三） ④802微观与宏观经济学 | 复试科目：面试"
+      "note": "专业学位 接收推免生10人左右 | 初试科目：①101思想政治理论 ②204英语（二） ③396经济类综合能力 ④434国际商务专业基础 | 复试科目：面试"
+    },
+    {
+      "id": "maj_49b5bbaf5",
+      "school_id": "725dd6bf2",
+      "college_id": "clg_7a46ecc92",
+      "code": "0259S1",
+      "name": "低空经济",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-002.html",
+      "note": "专业学位 接收推免生4人左右 | 初试科目：①101思想政治理论 ②204英语（二） ③303数学（三） ④802微观与宏观经济学 | 复试科目：面试"
     },
     {
       "id": "maj_04b58d995",
@@ -499,7 +510,29 @@
       "degree": "学硕",
       "data_year": "2027",
       "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-004.html",
-      "note": "接收推免生7人左右 | 初试科目：①101思想政治理论 ②201英语（一）或202俄语或203日语 ③311教育学专业基础；①112思想政治理论（援藏计划） ②230英语（援藏计划） ③311教育学专业基础；①101思想政治理论 ②201英语（一） ③311教育学专业基础 | 复试科目：综合面试；外语听说面试"
+      "note": "接收推免生7人左右 | 初试科目：①101思想政治理论 ②201英语（一）或202俄语或203日语 ③311教育学专业基础 | 复试科目：综合面试；外语听说面试"
+    },
+    {
+      "id": "maj_2e4539435",
+      "school_id": "725dd6bf2",
+      "college_id": "clg_7a46eccb2",
+      "code": "0401Z1",
+      "name": "教师教育",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-004.html",
+      "note": "接收推免生13人左右 | 初试科目：①101思想政治理论 ②201英语（一）或202俄语或203日语 ③311教育学专业基础；①112思想政治理论（援藏计划） ②230英语（援藏计划） ③311教育学专业基础 | 复试科目：综合面试；外语听说面试"
+    },
+    {
+      "id": "maj_7632784d5",
+      "school_id": "725dd6bf2",
+      "college_id": "clg_7a46eccb2",
+      "code": "0401Z2",
+      "name": "互联网教育",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-004.html",
+      "note": "接收推免生6人左右 | 初试科目：①101思想政治理论 ②201英语（一） ③311教育学专业基础 | 复试科目：综合面试；外语听说面试"
     },
     {
       "id": "maj_59e9fb985",
@@ -818,7 +851,18 @@
       "degree": "专硕",
       "data_year": "2027",
       "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-006.html",
-      "note": "不接收推荐免试 专业学位 | 初试科目：①199管理类综合能力 ②204英语（二）；①101思想政治理论 ②204英语（二） ③705公共管理学科基础 ④806公共管理研究方法 | 复试科目：综合能力面试"
+      "note": "不接收推荐免试 专业学位 | 初试科目：①199管理类综合能力 ②204英语（二） | 复试科目：综合能力面试"
+    },
+    {
+      "id": "maj_51cbf5755",
+      "school_id": "725dd6bf2",
+      "college_id": "clg_7a46eccd2",
+      "code": "1259S1",
+      "name": "公共政策",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-006.html",
+      "note": "专业学位 接收推免生4人左右 | 初试科目：①101思想政治理论 ②204英语（二） ③705公共管理学科基础 ④806公共管理研究方法 | 复试科目：综合能力面试"
     },
     {
       "id": "maj_7acb5afd5",
@@ -972,7 +1016,51 @@
       "degree": "学硕",
       "data_year": "2027",
       "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-010.html",
-      "note": "接收推免生5人左右 | 初试科目：①101思想政治理论 ②201英语（一）或202俄语或203日语 ③708中国语言文学综合 ④808中国语言文学基础；①101思想政治理论 ②202俄语或203日语或204英语（二） ③708中国语言文学综合 ④808中国语言文学基础 | 复试科目：围绕“外国文学（含比较文学）”复试，书目不限；围绕&quot;人类学“、“民间文学”和“民俗学”复试，书目不限；围绕&quot;人类学“、“民间文学”、“民俗学”和“非物质文化遗产研究”复试，书目不限；围绕“儿童文学 ”复试，书目不限；围绕“语文教育基本理论与实践问题”复试，书目不限。；围绕“中国当代文学和文学创作理论与实践”复试，书目不限"
+      "note": "接收推免生5人左右 | 初试科目：①101思想政治理论 ②201英语（一）或202俄语或203日语 ③708中国语言文学综合 ④808中国语言文学基础 | 复试科目：围绕“外国文学（含比较文学）”复试，书目不限"
+    },
+    {
+      "id": "maj_5c7934545",
+      "school_id": "725dd6bf2",
+      "college_id": "clg_7a46ece82",
+      "code": "0501Z1",
+      "name": "中国民间文学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-010.html",
+      "note": "接收推免生8人左右 | 初试科目：①101思想政治理论 ②201英语（一）或202俄语或203日语 ③708中国语言文学综合 ④808中国语言文学基础 | 复试科目：围绕&quot;人类学“、“民间文学”和“民俗学”复试，书目不限；围绕&quot;人类学“、“民间文学”、“民俗学”和“非物质文化遗产研究”复试，书目不限"
+    },
+    {
+      "id": "maj_334a66b35",
+      "school_id": "725dd6bf2",
+      "college_id": "clg_7a46ece82",
+      "code": "0501Z2",
+      "name": "儿童文学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-010.html",
+      "note": "接收推免生3人左右 | 初试科目：①101思想政治理论 ②201英语（一）或202俄语或203日语 ③708中国语言文学综合 ④808中国语言文学基础 | 复试科目：围绕“儿童文学 ”复试，书目不限"
+    },
+    {
+      "id": "maj_5379b8515",
+      "school_id": "725dd6bf2",
+      "college_id": "clg_7a46ece82",
+      "code": "0501Z3",
+      "name": "语文教育",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-010.html",
+      "note": "接收推免生4人左右 | 初试科目：①101思想政治理论 ②201英语（一）或202俄语或203日语 ③708中国语言文学综合 ④808中国语言文学基础 | 复试科目：围绕“语文教育基本理论与实践问题”复试，书目不限。"
+    },
+    {
+      "id": "maj_6ca5b4c75",
+      "school_id": "725dd6bf2",
+      "college_id": "clg_7a46ece82",
+      "code": "0554S1",
+      "name": "中文创意写作",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-010.html",
+      "note": "专业学位 接收推免生4人左右 | 初试科目：①101思想政治理论 ②202俄语或203日语或204英语（二） ③708中国语言文学综合 ④808中国语言文学基础 | 复试科目：围绕“中国当代文学和文学创作理论与实践”复试，书目不限"
     },
     {
       "id": "maj_4951d52c5",
@@ -1346,7 +1434,18 @@
       "degree": "学硕",
       "data_year": "2027",
       "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-035.html",
-      "note": "接收推免生7人左右 | 初试科目：①101思想政治理论 ②201英语（一） ③312心理学专业基础；①101思想政治理论 ②204英语（二） ③311教育学专业基础 | 复试科目：心理学专业综合笔试；心理学专业综合面试；教育学专业综合笔试；教育学专业综合面试"
+      "note": "接收推免生7人左右 | 初试科目：①101思想政治理论 ②201英语（一） ③312心理学专业基础 | 复试科目：心理学专业综合笔试；心理学专业综合面试"
+    },
+    {
+      "id": "maj_0ba850105",
+      "school_id": "725dd6bf2",
+      "college_id": "clg_7a46ed2f2",
+      "code": "0455S1",
+      "name": "教育测量与评价",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-035.html",
+      "note": "专业学位 接收推免生3人左右 | 初试科目：①101思想政治理论 ②204英语（二） ③311教育学专业基础 | 复试科目：教育学专业综合笔试；教育学专业综合面试"
     },
     {
       "id": "maj_5900bb505",
@@ -1479,6 +1578,50 @@
       "data_year": "2027",
       "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-039.html",
       "note": "接收推免生11人左右 | 初试科目：①101思想政治理论 ②201英语（一） ③303数学（三） ④830地理学基础 | 复试科目：面试（专业知识、外语听说能力）"
+    },
+    {
+      "id": "maj_136a91945",
+      "school_id": "725dd6bf2",
+      "college_id": "clg_7a46ed332",
+      "code": "0705Z1",
+      "name": "自然资源",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-039.html",
+      "note": "接收推免生18人左右 | 初试科目：①101思想政治理论 ②201英语（一） ③303数学（三） ④830地理学基础 | 复试科目：面试（专业知识、外语听说能力）"
+    },
+    {
+      "id": "maj_5aae31175",
+      "school_id": "725dd6bf2",
+      "college_id": "clg_7a46ed332",
+      "code": "0705Z2",
+      "name": "全球环境变化",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-039.html",
+      "note": "接收推免生14人左右 | 初试科目：①101思想政治理论 ②201英语（一） ③303数学（三） ④830地理学基础 | 复试科目：面试（专业知识、外语听说能力）"
+    },
+    {
+      "id": "maj_77c904495",
+      "school_id": "725dd6bf2",
+      "college_id": "clg_7a46ed332",
+      "code": "0705Z3",
+      "name": "自然灾害学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-039.html",
+      "note": "接收推免生5人左右 | 初试科目：①101思想政治理论 ②201英语（一） ③303数学（三） ④830地理学基础 | 复试科目：面试（专业知识、外语听说能力）"
+    },
+    {
+      "id": "maj_6050e8c25",
+      "school_id": "725dd6bf2",
+      "college_id": "clg_7a46ed332",
+      "code": "0705Z4",
+      "name": "地理教育学",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-039.html",
+      "note": "接收推免生4人左右 | 初试科目：①101思想政治理论 ②201英语（一） ③303数学（三） ④830地理学基础 | 复试科目：面试（专业知识、外语听说能力）"
     },
     {
       "id": "maj_6937abef5",
@@ -2031,6 +2174,17 @@
       "note": "接收推免生9人左右 | 初试科目：①101思想政治理论 ②201英语（一） ③715量子力学 ④813普物综合（力热电光） | 复试科目：面试"
     },
     {
+      "id": "maj_5f58eba55",
+      "school_id": "725dd6bf2",
+      "college_id": "clg_7a46ed6c2",
+      "code": "0702Z1",
+      "name": "物理教育",
+      "degree": "学硕",
+      "data_year": "2027",
+      "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-050.html",
+      "note": "接收推免生2人左右 | 初试科目：①101思想政治理论 ②201英语（一） ③715量子力学 ④813普物综合（力热电光） | 复试科目：面试"
+    },
+    {
       "id": "maj_35b92c835",
       "school_id": "725dd6bf2",
       "college_id": "clg_7a46ed6c2",
@@ -2084,6 +2238,17 @@
       "data_year": "2027",
       "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-051.html",
       "note": "接收推免生32人左右 | 初试科目：①101思想政治理论 ②201英语（一） ③302数学（二） ④818环境科学与工程原理 | 复试科目：综合面试"
+    },
+    {
+      "id": "maj_374531375",
+      "school_id": "725dd6bf2",
+      "college_id": "clg_7a46ed6e2",
+      "code": "1258S1",
+      "name": "全球发展与治理",
+      "degree": "专硕",
+      "data_year": "2027",
+      "source_site": "https://yz.bnu.edu.cn/content/zyml/2027/ssxx_yxsm-052.html",
+      "note": "专业学位 接收推免生4人左右 | 初试科目：①101思想政治理论 ②201英语（一） ③705公共管理学科基础 ④806公共管理研究方法 | 复试科目：专业笔试；综合面试"
     }
   ],
   "directions": [
@@ -2242,15 +2407,8 @@
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_0e4841764",
-      "major_id": "maj_7bb1ac875",
-      "name": "59S1低空经济",
-      "data_year": "2027",
-      "note": "学习方式："
-    },
-    {
-      "id": "dir_712f52484",
-      "major_id": "maj_7bb1ac875",
+      "id": "dir_101574584",
+      "major_id": "maj_49b5bbaf5",
       "name": "不设方向",
       "data_year": "2027",
       "note": "学习方式：全日制"
@@ -2585,50 +2743,36 @@
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_1c07873f4",
-      "major_id": "maj_3fdaef675",
-      "name": "01Z1教师教育",
-      "data_year": "2027",
-      "note": "学习方式："
-    },
-    {
-      "id": "dir_0487c74c4",
-      "major_id": "maj_3fdaef675",
+      "id": "dir_06178cc94",
+      "major_id": "maj_2e4539435",
       "name": "教师教育改革与发展",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_706b46d54",
-      "major_id": "maj_3fdaef675",
+      "id": "dir_76ef21f24",
+      "major_id": "maj_2e4539435",
       "name": "援藏计划",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_2dd884a94",
-      "major_id": "maj_3fdaef675",
-      "name": "01Z2互联网教育",
-      "data_year": "2027",
-      "note": "学习方式："
-    },
-    {
-      "id": "dir_308ff0724",
-      "major_id": "maj_3fdaef675",
+      "id": "dir_0f7ba5f54",
+      "major_id": "maj_7632784d5",
       "name": "互联网教育基本理论",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_3a984d4d4",
-      "major_id": "maj_3fdaef675",
+      "id": "dir_2ec4d9104",
+      "major_id": "maj_7632784d5",
       "name": "互联网教育的方法与技术",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_66a6fc004",
-      "major_id": "maj_3fdaef675",
+      "id": "dir_5ad387c34",
+      "major_id": "maj_7632784d5",
       "name": "互联网教育的政策与管理",
       "data_year": "2027",
       "note": "学习方式：全日制"
@@ -3096,15 +3240,8 @@
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_5cddbbf64",
-      "major_id": "maj_6a6a26fa5",
-      "name": "59S1公共政策",
-      "data_year": "2027",
-      "note": "学习方式："
-    },
-    {
-      "id": "dir_547870864",
-      "major_id": "maj_6a6a26fa5",
+      "id": "dir_1f67db3b4",
+      "major_id": "maj_51cbf5755",
       "name": "不设方向",
       "data_year": "2027",
       "note": "学习方式：全日制"
@@ -3425,64 +3562,36 @@
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_7ccfc0384",
-      "major_id": "maj_576e65815",
-      "name": "01Z1中国民间文学",
-      "data_year": "2027",
-      "note": "学习方式："
-    },
-    {
-      "id": "dir_777172c84",
-      "major_id": "maj_576e65815",
+      "id": "dir_2474fa254",
+      "major_id": "maj_5c7934545",
       "name": "中国民间文学",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_7b9bf3de4",
-      "major_id": "maj_576e65815",
+      "id": "dir_77f91a1b4",
+      "major_id": "maj_5c7934545",
       "name": "非物质文化遗产",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_2c6a93774",
-      "major_id": "maj_576e65815",
-      "name": "01Z2儿童文学",
-      "data_year": "2027",
-      "note": "学习方式："
-    },
-    {
-      "id": "dir_77231ee74",
-      "major_id": "maj_576e65815",
+      "id": "dir_6a8274084",
+      "major_id": "maj_334a66b35",
       "name": "儿童文学研究",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_09d5a0f54",
-      "major_id": "maj_576e65815",
-      "name": "01Z3语文教育",
-      "data_year": "2027",
-      "note": "学习方式："
-    },
-    {
-      "id": "dir_63dc63434",
-      "major_id": "maj_576e65815",
+      "id": "dir_66bc13804",
+      "major_id": "maj_5379b8515",
       "name": "语文教育",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_49932c8b4",
-      "major_id": "maj_576e65815",
-      "name": "54S1中文创意写作",
-      "data_year": "2027",
-      "note": "学习方式："
-    },
-    {
-      "id": "dir_0a19967a4",
-      "major_id": "maj_576e65815",
+      "id": "dir_67c3f75e4",
+      "major_id": "maj_6ca5b4c75",
       "name": "中文创意写作",
       "data_year": "2027",
       "note": "学习方式：全日制"
@@ -4335,22 +4444,15 @@
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_622163624",
-      "major_id": "maj_53d78ad05",
-      "name": "55S1教育测量与评价",
-      "data_year": "2027",
-      "note": "学习方式："
-    },
-    {
-      "id": "dir_3bf6c1cd4",
-      "major_id": "maj_53d78ad05",
+      "id": "dir_1d1594ae4",
+      "major_id": "maj_0ba850105",
       "name": "教育智能评价与教育治理",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_6fd0bbfb4",
-      "major_id": "maj_53d78ad05",
+      "id": "dir_3a473a1c4",
+      "major_id": "maj_0ba850105",
       "name": "教育测量与人工智能",
       "data_year": "2027",
       "note": "学习方式：全日制"
@@ -4699,113 +4801,85 @@
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_7c6264234",
-      "major_id": "maj_6b6bd6705",
-      "name": "05Z1自然资源",
-      "data_year": "2027",
-      "note": "学习方式："
-    },
-    {
-      "id": "dir_33f5c3fd4",
-      "major_id": "maj_6b6bd6705",
+      "id": "dir_303e17be4",
+      "major_id": "maj_136a91945",
       "name": "资源生态与自然资源保护",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_1931e1c14",
-      "major_id": "maj_6b6bd6705",
+      "id": "dir_2df576e24",
+      "major_id": "maj_136a91945",
       "name": "中药资源",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_29e8038e4",
-      "major_id": "maj_6b6bd6705",
+      "id": "dir_1a30da8f4",
+      "major_id": "maj_136a91945",
       "name": "土地资源与区域发展",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_541cb08a4",
-      "major_id": "maj_6b6bd6705",
+      "id": "dir_4465878b4",
+      "major_id": "maj_136a91945",
       "name": "水土资源与生态恢复",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_495496c64",
-      "major_id": "maj_6b6bd6705",
-      "name": "05Z2全球环境变化",
-      "data_year": "2027",
-      "note": "学习方式："
-    },
-    {
-      "id": "dir_2b9e09234",
-      "major_id": "maj_6b6bd6705",
+      "id": "dir_5e95e19a4",
+      "major_id": "maj_5aae31175",
       "name": "人类活动与全球变化相互影响机制",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_20089caa4",
-      "major_id": "maj_6b6bd6705",
+      "id": "dir_5a6fbb814",
+      "major_id": "maj_5aae31175",
       "name": "全球气候变化",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_08e5b9b54",
-      "major_id": "maj_6b6bd6705",
+      "id": "dir_61bad30c4",
+      "major_id": "maj_5aae31175",
       "name": "全球环境变化定量遥感",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_45d347ca4",
-      "major_id": "maj_6b6bd6705",
+      "id": "dir_786d75c14",
+      "major_id": "maj_5aae31175",
       "name": "气候变化与地球系统模拟",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_019760384",
-      "major_id": "maj_6b6bd6705",
-      "name": "05Z3自然灾害学",
-      "data_year": "2027",
-      "note": "学习方式："
-    },
-    {
-      "id": "dir_1b23c3084",
-      "major_id": "maj_6b6bd6705",
+      "id": "dir_46fce2124",
+      "major_id": "maj_77c904495",
       "name": "自然灾害",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_43c3c83b4",
-      "major_id": "maj_6b6bd6705",
+      "id": "dir_6f9ce7454",
+      "major_id": "maj_77c904495",
       "name": "风险管理",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_487ff4914",
-      "major_id": "maj_6b6bd6705",
-      "name": "05Z4地理教育学",
-      "data_year": "2027",
-      "note": "学习方式："
-    },
-    {
-      "id": "dir_603c36d14",
-      "major_id": "maj_6b6bd6705",
+      "id": "dir_623af95d4",
+      "major_id": "maj_6050e8c25",
       "name": "地理课程与教材研究",
       "data_year": "2027",
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_7c8077c24",
-      "major_id": "maj_6b6bd6705",
+      "id": "dir_51d0ccce4",
+      "major_id": "maj_6050e8c25",
       "name": "地理智能教育",
       "data_year": "2027",
       "note": "学习方式：全日制"
@@ -5483,15 +5557,8 @@
       "note": "学习方式：全日制"
     },
     {
-      "id": "dir_1e8156bb4",
-      "major_id": "maj_5b196ac65",
-      "name": "02Z1物理教育",
-      "data_year": "2027",
-      "note": "学习方式："
-    },
-    {
-      "id": "dir_0fe60ffa4",
-      "major_id": "maj_5b196ac65",
+      "id": "dir_4cbb4dce4",
+      "major_id": "maj_5f58eba55",
       "name": "不设方向",
       "data_year": "2027",
       "note": "学习方式：全日制"
@@ -5535,6 +5602,13 @@
       "id": "dir_25a7904a4",
       "major_id": "maj_4f77c5a15",
       "name": "不设方向（珠海）",
+      "data_year": "2027",
+      "note": "学习方式：全日制"
+    },
+    {
+      "id": "dir_4a6a162a4",
+      "major_id": "maj_374531375",
+      "name": "不设方向",
       "data_year": "2027",
       "note": "学习方式：全日制"
     }

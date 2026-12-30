@@ -21,17 +21,19 @@ for(const c of collegeLinks){
   const trs=[...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map(m=>({cls:(m[0].match(/class="([^"]*)"/)||[])[1]||'',cells:[...m[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(x=>clean(x[1]))}));
   const college={name:c.label.replace(/^\d{3}/,''), code:c.label.slice(0,3), majors:[], source:base+c.href};
   let curMajor=null; let lastExam='', lastRetest='';
+  const majorRe=/^(\d{6}|\d{4}[A-Z0-9]{2})(.+)/;   // 6位专业代码，兼容自设代码（如 0259S1）
+  const dirRe=/^(\d{2})(.+)/;
   for(const tr of trs){
     const t0=tr.cells[0]||'';
-    const code6=t0.match(/^(\d{6})(.+)/);
-    const dir2=t0.match(/^(\d{2})(.+)/);
+    const code6=t0.match(majorRe);
+    const dir2=t0.match(dirRe);
     if(code6 && /active/.test(tr.cls)){
       const note=tr.cells[5]||'';
       const degree=/专业学位/.test(note)?'专硕':(/学术学位/.test(note)?'学硕':(/[56]/.test(code6[1][2])?'专硕':'学硕'));
       curMajor={code:code6[1],name:code6[2].trim(),degree,note,dirs:[]};
       college.majors.push(curMajor); majorCount++;
       lastExam=''; lastRetest='';
-    }else if(curMajor && dir2){
+    }else if(curMajor && dir2 && !code6){
       const exam=(tr.cells[3]||'').replace(/^同上$/,'')||lastExam;
       const retest=(tr.cells[4]||'').replace(/^同上$/,'')||lastRetest;
       lastExam=tr.cells[3]||lastExam; lastRetest=tr.cells[4]||lastRetest;
