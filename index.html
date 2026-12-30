@@ -5062,7 +5062,9 @@ function renderSchools(){
   };
 
   const baseManual=db.schools.filter(x=>x.origin!=='collected'&&matches(x));
-  const baseCollected=db.schools.filter(x=>x.origin==='collected'&&isRelevantSchool(x.name)&&matches(x));
+  // 云端采集院校为权威入库结果，前端不再按校名关键词剔除（专业方向尚未确定，不限定为电子类）；
+  // 专业相关性以结构化目录（三表）为准，空则标待核验。
+  const baseCollected=db.schools.filter(x=>x.origin==='collected'&&matches(x));
   // 专业代码精确匹配：以云端结构化目录（三表 majors.code）反查开设院校，兼容旧 majorCode 字段。
   // 注意：专业代码（如 085403）≠ 院校代码（x.code，5 位），二者口径不同，不可互比。
   const majorCodeSchoolIds=new Set((db.majors||[]).filter(m=>(m.code||'')===schoolCodeFilter).map(m=>m.schoolId));
