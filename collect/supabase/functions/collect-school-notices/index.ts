@@ -25,13 +25,16 @@
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ElectroGrad/0.1';
 const SLEEP_MS = 300;
 // 单源取数：数据库侧 pg_net 通道与 Deno 直连分别设超时，避免目标站挂起拖住整批
-const RPC_TIMEOUT_MS = 10000;
-const FETCH_TIMEOUT_MS = 6000;
-// 单源最大尝试次数（首轮 + 重试）；超出即判该源失败，隔离到错误记录，不拖累其余来源
-const MAX_ATTEMPTS = 2;
+// round8：RPC 10s→6s、直连 6s→4s，缩短慢源单源占用，给更多来源留出预算
+const RPC_TIMEOUT_MS = 6000;
+const FETCH_TIMEOUT_MS = 4000;
+// 单源最大尝试次数：首轮 RPC 失败后回退直连一次即止，不再二次退避重试；
+// 超出即判该源失败，隔离到错误记录，不拖累其余来源
+const MAX_ATTEMPTS = 1;
 // 批次整体墙钟预算（毫秒）：超限后剩余来源标记为“预算内未处理”，主动收尾并写终态，
 // 避免长任务被运行时硬终止而导致 finishRun 不执行、批次记录缺失。
-const BUDGET_MS = 110000;
+// round8：110s→150s，配合更短单源超时，让更多来源在预算内进入处理（不改 Cron 调度频率）。
+const BUDGET_MS = 150000;
 
 const SUPA_URL = (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/$/, '');
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -485,7 +488,13 @@ Deno.serve(async (req: Request) => {
             seenUrl.add(it.url);
             added++;
           } catch (e) {
-            errors.push(`${src.label}: ${e instanceof Error ? e.message : String(e)}`);
+            const em = e instanceof Error ? e.message : String(e);
+            // 409 / 23505 重复 url：已被先前来源或并发写入，视为已存在，隔离为重复而非失败，不计入错误
+            if (/409|23505|重复键|duplicate key/i.test(em)) {
+              seenUrl.add(it.url);
+              continue;
+            }
+            errors.push(`${src.label}: ${em}`);
           }
         }
 
