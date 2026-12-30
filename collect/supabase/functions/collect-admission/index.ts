@@ -101,6 +101,30 @@ async function restInsert(table: string, row: Record<string, unknown>): Promise<
   if (!r.ok) throw new Error(`${table} INSERT ${r.status}: ${await r.text()}`);
 }
 
+// 批次 running 行：开始即落库并回读 run_id，供结束 / 异常时 PATCH 同一行终态。
+// 与 collect-school-notices 口径一致：即使后续被运行时终止，库内也能看到未完成批次，而非记录缺失。
+async function restInsertRun(row: Record<string, unknown>): Promise<string> {
+  const r = await fetch(`${SUPA_URL}/rest/v1/collection_runs`, {
+    method: 'POST',
+    headers: restHeaders({ Prefer: 'return=representation' }),
+    body: JSON.stringify(row),
+  });
+  if (!r.ok) throw new Error(`collection_runs INSERT ${r.status}: ${await r.text()}`);
+  const body = await r.json();
+  const rec = Array.isArray(body) ? body[0] : body;
+  return String(rec?.run_id ?? '');
+}
+
+// 按 run_id PATCH 批次终态（collection_runs 主键为 run_id，非 id）。
+async function restPatchRun(runId: string, patch: Record<string, unknown>): Promise<void> {
+  const r = await fetch(`${SUPA_URL}/rest/v1/collection_runs?run_id=eq.${encodeURIComponent(runId)}`, {
+    method: 'PATCH',
+    headers: restHeaders({ Prefer: 'return=minimal' }),
+    body: JSON.stringify(patch),
+  });
+  if (!r.ok) throw new Error(`collection_runs PATCH ${r.status}: ${await r.text()}`);
+}
+
 function parseDateFromHref(href: string): string {
   const m = href.match(/\/(\d{4})(\d{2})(\d{2})\//);
   if (!m) return '';
@@ -335,24 +359,49 @@ Deno.serve(async (req: Request) => {
   let skipped = 0;
   let schoolCount = 0;
   const errors: string[] = [];
+  let runId = '';
 
+  // 终态 PATCH 回同一批次行；重试 2 次后仍失败则把错误推入 errors 并在响应中暴露，不再静默吞掉。
   const finishRun = async (status: 'running' | 'success' | 'partial' | 'failed', message: string) => {
-    try {
-      await restInsert('collection_runs', {
-        started_at: startedAt,
-        finished_at: new Date().toISOString(),
-        source: SOURCE_SITE,
-        item_count: inserted + updated,
-        status,
-        error: message,
-      });
-    } catch (e) {
-      console.error('批次记录写入失败：', e);
+    if (!runId) return;
+    const patch = {
+      finished_at: new Date().toISOString(),
+      source: SOURCE_SITE,
+      item_count: inserted + updated,
+      status,
+      error: message.slice(0, 2000),
+    };
+    let lastErr: unknown = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        await restPatchRun(runId, patch);
+        return;
+      } catch (e) {
+        lastErr = e;
+        console.error(`批次终态写入失败（第 ${attempt + 1} 次）：`, e);
+        if (attempt === 0) await sleep(200);
+      }
     }
+    errors.push(`批次记录终态写入失败: ${lastErr instanceof Error ? lastErr.message : String(lastErr)}`);
   };
 
   try {
     if (!SUPA_URL || !SERVICE) throw new Error('后端环境变量缺失：SUPABASE_URL / SERVICE_ROLE_KEY');
+
+    // 批次开始先落 running 行并回读 run_id；写入失败直接 500 返回，不留半行也不进入采集。
+    try {
+      runId = await restInsertRun({
+        started_at: startedAt,
+        finished_at: null,
+        source: SOURCE_SITE,
+        item_count: 0,
+        status: 'running',
+        error: '',
+      });
+    } catch (e) {
+      const msg = `批次 running 记录写入失败: ${e instanceof Error ? e.message : String(e)}`;
+      return Response.json({ ok: false, error: msg, errors: [msg] }, { status: 500 });
+    }
 
     // 2) 采集各栏目（错误隔离）
     const collected: InfoRow[] = [];
