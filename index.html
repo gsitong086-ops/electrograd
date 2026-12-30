@@ -1872,7 +1872,7 @@ async function loadCloudCollection(){
   try{
     const {data,error}=await supabaseClient
       .from('admission_infos')
-      .select('id,title,type,publish_date,source,url,status,note,source_site,data_year,fetched_at')
+      .select('id,title,type,publish_date,source,url,status,note,source_site,data_year,school_id,fetched_at')
       .order('publish_date',{ascending:false})
       .limit(500);
 
@@ -1895,6 +1895,7 @@ async function loadCloudCollection(){
         status:c.status||'待核验',
         note:c.note||'',
         source_site:c.source_site||'',
+        schoolId:c.school_id||'',
         origin:'collected',
         favorite:local?local.favorite:false,
         read:local?local.read:false,
@@ -2407,7 +2408,9 @@ function schoolEntryLinks(x){
     {label:'招生学院官网', url:x.collegeUrl||''},
   ];
   // 研招网入口：简章详情、本校专属目录（有 catId 时）、公开目录检索页
-  const chsi=[{label:'招生简章 / 章程', url:x.url||''}];
+  // 旧版 /kyzx/zsjz/ 文章页为往届简章归档，已核实多为 404，不作为 2028 届有效入口，仅作历史参考并显式标注
+  const staleZsjz=x.url && /yz\.chsi\.com\.cn\/kyzx\/zsjz\//.test(x.url);
+  const chsi=[{label:staleZsjz?'历史简章（往届·归档可能已失效）':'招生简章 / 章程', url:x.url||'', stale:staleZsjz}];
   const major=majorEntryOf(x);
   if(major) chsi.push({label:'专业目录（本校）', url:major.url});
   chsi.push({label:'研招网硕士目录检索', url:'https://yz.chsi.com.cn/zsml/'});
@@ -2416,7 +2419,8 @@ function schoolEntryLinks(x){
     const links=arr.filter(e=>safeUrl(e.url));
     const miss=arr.filter(e=>!safeUrl(e.url));
     let h=`<div class="entry-title">${esc(title)}</div><div class="school-links">`;
-    h+=links.map(e=>`<a href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener">${esc(e.label)} ↗</a>`).join('');
+    h+=links.map(e=>`<a href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener" ${e.stale?'style="color:#999"':''}>${esc(e.label)} ↗</a>`).join('');
+    if(links.some(e=>e.stale)) h+='<span class="task-meta">往届简章链接研招网已归档，可能无法打开；2028 届以研究生院官网及研招网硕士目录为准</span>';
     if(miss.length) h+=`<span class="task-meta">${miss.map(e=>esc(e.label)).join(' / ')}：待核验</span>`;
     h+='</div>';
     return h;
@@ -5148,23 +5152,27 @@ function openSchoolDetail(id){
     ${nOld.length?`<div class="group-title" style="font-size:13px">往届参考（${nOld.length}）</div>`:''}${nOld.map(renderNoticeItem).join('')}
   `:'<div class="group-title">校院招生通知</div><div class="empty">官方暂未公布该校院招生通知，发布后自动更新；具体以研究生院 / 招生网官方公示为准。</div>';
 
-  // 相关招生信息（信息搜集库中标题含校名的条目；按标题关键词匹配，不臆造专业—院校映射）
-  const relatedInfos=(db.infos||[]).filter(i=>i.title&&x.name&&String(i.title).includes(x.name))
-    .sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8);
+  // 相关招生信息：优先云端 school_id 精确关联；其余按标题含校名近似匹配（待核验），不臆造专业—院校映射
+  const exactInfos=(db.infos||[]).filter(i=>i.schoolId===x.id);
+  const approxInfos=(db.infos||[]).filter(i=>i.schoolId!==x.id && i.title&&x.name&&String(i.title).includes(x.name));
+  const relatedInfos=[...exactInfos,...approxInfos].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8);
   const relatedInfoBlock=relatedInfos.length?`
-    <div class="group-title">相关招生信息（${relatedInfos.length}）<span class="task-meta">标题近似匹配 · 关联待核验</span></div>
-    <div class="info-box compact" style="margin:6px 0">下列仅按标题含校名近似匹配，尚未建立院校主外键关联，可能存在同名或多校混排；具体归属以研究生院 / 招生网官方公示为准。</div>
-    ${relatedInfos.map(i=>`
+    <div class="group-title">相关招生信息（${relatedInfos.length}）${exactInfos.length?`<span class="task-meta">已关联 ${exactInfos.length} · 标题近似 ${approxInfos.length}</span>`:'<span class="task-meta">标题近似匹配 · 关联待核验</span>'}</div>
+    <div class="info-box compact" style="margin:6px 0">${exactInfos.length?'已关联条目按院校主外键匹配；':'下列仅按标题含校名近似匹配，尚未建立院校主外键关联，'}${approxInfos.length?'可能存在同名或多校混排；具体归属以研究生院 / 招生网官方公示为准。':''}</div>
+    ${relatedInfos.map(i=>{
+      const linked=i.schoolId===x.id;
+      return `
       <div class="list-item">
         <div class="li-main">
           <div class="li-title">
             <button class="school-link" onclick="openInfo('${i.id}')">${esc(i.title)}</button>
             <span class="tag blue">${esc(i.type||'其他')}</span>
-            <span class="tag gray">关联待核验</span>
+            ${linked?'<span class="tag blue">已关联院校</span>':'<span class="tag gray">关联待核验</span>'}
           </div>
-          <div class="li-meta">发布 ${fmtCN(i.date)} · ${esc(statusLabel(i))} · 关联待核验</div>
+          <div class="li-meta">发布 ${fmtCN(i.date)} · ${esc(statusLabel(i))} · ${linked?'已按院校关联':'标题近似 · 关联待核验'}</div>
         </div>
-      </div>`).join('')}
+      </div>`;
+    }).join('')}
   `:'';
 
   // 学院—专业—方向：云端结构化目录尚未回填，预留空态，不填猜测值
@@ -5561,6 +5569,7 @@ function normalizeInfoEntry(raw){
     note:raw.note||'',
     source_site:raw.source_site||'',
     dataYear:raw.dataYear||raw.data_year||'',
+    schoolId:raw.schoolId||raw.school_id||'',
     favorite:!!raw.favorite,
     read:!!raw.read,
     updatedAt:raw.updatedAt||'',
