@@ -48,6 +48,18 @@ function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+// Body 读取单独包超时：AbortController 中断连接后，部分运行态下 r.text()/r.json() 的流读取仍可能挂住，
+// 用 Promise.race 兜底，避免正文读取卡住拖住整个批次导致永久 running。
+async function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`${label} 读取超时 ${ms}ms`)), ms);
+    p.then(
+      (v) => { clearTimeout(timer); resolve(v); },
+      (e) => { clearTimeout(timer); reject(e); }
+    );
+  });
+}
+
 // 区分超时中断 / 网络连接失败 / 其他错误，便于在来源记录里定位是链路超时还是 TLS/DNS/被拒
 function classifyFetchErr(e: unknown, channel: string): string {
   const name = e instanceof Error ? e.name : '';
@@ -88,7 +100,7 @@ async function restGet(table: string, select: string, filter = ''): Promise<Reco
   const qs = `select=${encodeURIComponent(select)}` + (filter ? `&${filter}` : '');
   const r = await restFetch(`${SUPA_URL}/rest/v1/${table}?${qs}`, { headers: restHeaders() });
   if (!r.ok) throw new Error(`${table} GET ${r.status}: ${await r.text()}`);
-  return await r.json();
+  return await withTimeout(r.json(), REST_TIMEOUT_MS, `${table} 读取`);
 }
 
 async function restUpsert(table: string, row: Record<string, unknown>, onConflict: string): Promise<void> {
@@ -324,7 +336,7 @@ async function rpcFetch(u: string): Promise<{ status: number; content: string; e
     body: JSON.stringify({ p_url: u, p_timeout: RPC_TIMEOUT_MS }),
   });
   if (!r.ok) return { status: r.status, content: '', error: `RPC HTTP ${r.status}` };
-  const j = await r.json();
+  const j = await withTimeout(r.json(), REST_TIMEOUT_MS, 'RPC 响应读取');
   return {
     status: Number(j?.status_code ?? 0),
     content: String(j?.content ?? ''),
@@ -349,7 +361,7 @@ async function getHtml(u: string): Promise<string> {
     try {
       const r = await fetch(u, { headers: { 'User-Agent': UA }, signal: ctrl.signal });
       clearTimeout(timer);
-      if (r.ok) return await r.text();
+      if (r.ok) return await withTimeout(r.text(), FETCH_TIMEOUT_MS, '页面正文读取');
       lastErr = new Error(`直连 HTTP ${r.status}`);
     } catch (e) {
       lastErr = new Error(classifyFetchErr(e, '直连'));

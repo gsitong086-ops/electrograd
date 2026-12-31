@@ -663,6 +663,10 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
     </div>
     <div class="news-source-status" id="newsSourceStatus"></div>
     <div class="news-filters" id="newsFilters"></div>
+    <div class="news-toolbar" style="margin-top:2px">
+      <button class="btn gray small" id="newsPendingBtn" onclick="togglePendingNews()">查看待审核热点</button>
+      <span class="task-meta" id="newsPendingCount"></span>
+    </div>
     <div class="news-list" id="newsList"></div>
     <button class="btn light small" id="newsMoreBtn" style="display:none;margin-top:8px" onclick="toggleNewsMore()">查看更多</button>
     <div class="task-meta" style="margin-top:6px">知识点关联为辅助整理，仅供复习参考，不代表官方考纲或必然考查；新闻事实以官方原文为准。</div>
@@ -2738,6 +2742,7 @@ let newsLastFetched='';
 let newsLastRefresh='';
 let newsFilter='全部';
 let newsExpanded=false;
+let showPendingNews=false;
 let newsSyncState='';
 let newsTimer=null;
 let newsRealtimeChannel=null;
@@ -2848,11 +2853,15 @@ async function loadNewsRunStats(){
 
 function filteredNews(){
   const q=(document.getElementById('newsSearch')?.value||'').toLowerCase().trim();
-  let arr=cloudNews;
+  let arr=cloudNews.filter(n=>showPendingNews || String(n.status||'')!=='待审核');
   if(newsFilter!=='全部') arr=arr.filter(n=>n.category===newsFilter);
   if(q) arr=arr.filter(n=>((n.title||'')+' '+(n.source||'')+' '+(n.summary||'')+' '+(n.keywords||[]).join(' ')).toLowerCase().includes(q));
   return arr;
 }
+
+// 待审核热点：默认隐藏；开关打开后可查看人工待核对条目，不删除原始记录
+function pendingNews(){ return cloudNews.filter(n=>String(n.status||'')==='待审核'); }
+function togglePendingNews(){ showPendingNews=!showPendingNews; renderNewsPanel(); }
 
 function renderNewsPanel(){
   const panel=document.getElementById('newsPanel');
@@ -2872,14 +2881,19 @@ function renderNewsPanel(){
     timeEl.textContent=parts.join(' · ');
   }
 
+  const visible=cloudNews.filter(n=>showPendingNews || String(n.status||'')!=='待审核');
   const cats=['全部',...NEWS_CATEGORIES];
   renderNewsSourceStatus();
   if(filters){
     filters.innerHTML=cats.map(c=>{
-      const cnt=c==='全部'?cloudNews.length:cloudNews.filter(n=>n.category===c).length;
+      const cnt=c==='全部'?visible.length:visible.filter(n=>n.category===c).length;
       return `<button class="${newsFilter===c?'active':''}" onclick="setNewsFilter('${c}')">${c} ${cnt}</button>`;
     }).join('');
   }
+  const pendBtn=document.getElementById('newsPendingBtn');
+  if(pendBtn){ pendBtn.textContent=showPendingNews?'隐藏待审核热点':'查看待审核热点'; pendBtn.className='btn gray small'+(showPendingNews?' active':''); }
+  const pendEl=document.getElementById('newsPendingCount');
+  if(pendEl){ const pend=pendingNews().length; pendEl.textContent=pend?`待审核 ${pend} 条（默认隐藏）`:''; }
 
   const items=filteredNews();
   const shown=newsExpanded?items:items.slice(0,5);

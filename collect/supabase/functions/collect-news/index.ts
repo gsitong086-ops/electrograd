@@ -150,6 +150,19 @@ function contentHash(...parts: string[]): string {
 
 const BAD_TITLE = /^(中心简介|网站宣传|广告|登录|注册|帮助中心|首页|Français|English|中文版)$/;
 
+// 热点相关性判定：考研政治 / 国家政策 / 时政 / 教育科技政策为 keep；文体娱乐营销 drop；语义词不足 review（待审核）。
+// drop 不入库；review 入库但 status=待审核，前端默认隐藏待人工核对。
+const DROP_NEWS_RE = /(晚会|音乐会|合唱团|交响乐|演唱会|综艺|电影|电视剧|影视|明星|粉丝|首映|颁奖典礼|颁奖礼|球赛|体育比赛|篮球赛|足球赛|嘉年华|文艺汇演|艺术展演|文艺演出|歌友会|粉丝节|商业演出|选秀|歌舞|影讯|影展|签售|代言|促销|打折|广告推广|展销会)/;
+const KEEP_NEWS_RE = /(会议|讲话|指示|政策|意见|通知|办法|规定|规划|纲要|战略|决定|方案|改革|部署|召开|印发|全会|人大|政协|党中央|国务院|教育部|发改委|科技|科学|科研|研究|研发|研制|发现|揭示|解析|团队|技术|标准|成果|平台|上线|攻关|自主|原创|机制|论文|专利|应用|转化|教育|学生|学校|课堂|高校|大学|中小学|人才|毕业生|就业|招生|考试|考研|研究生|法治|立法|法律|条例|草案|审议|外交|关系|访问|代表团|国际|合作|成就|进展|经济|产业|发展|建设|推进|落实|体系|民生|答记者问|负责人|新闻发布|公告|高质量发展|新质生产力|科技创新|对外开放|国际标准|实验室|工程|项目)/;
+
+function classifyNewsRelevance(title: string): 'drop' | 'review' | 'keep' {
+  const t = String(title || '').trim();
+  if (!t) return 'drop';
+  if (DROP_NEWS_RE.test(t)) return 'drop';
+  if (KEEP_NEWS_RE.test(t)) return 'keep';
+  return 'review';
+}
+
 function cleanCell(s: string): string {
   return s
     .replace(/<[^>]+>/g, '')
@@ -222,6 +235,8 @@ function parseAnchorItems(body: string, src: NewsSource): NewsRow[] {
     if (!title || title.length < 6 || BAD_TITLE.test(title)) continue;
     if (/<a\s|\/a>/.test(title)) continue;
     if (!acceptLink(src.parser, href)) continue;
+    const rel = classifyNewsRelevance(title);
+    if (rel === 'drop') continue;
     const url = normUrl(src.base, src.path, href);
     const sid = sourceIdOf(href, url);
     items.push({
@@ -235,7 +250,7 @@ function parseAnchorItems(body: string, src: NewsSource): NewsRow[] {
       url,
       source_id: sid,
       content_hash: contentHash(title, url, src.category),
-      status: '待核验',
+      status: rel === 'review' ? '待审核' : '待核验',
     });
   }
   return items;
@@ -252,6 +267,8 @@ function parseGovItems(body: string, src: NewsSource): NewsRow[] {
     const date = m[3];
     if (!title || title.length < 6 || BAD_TITLE.test(title)) continue;
     if (!acceptLink('gov', href)) continue;
+    const rel = classifyNewsRelevance(title);
+    if (rel === 'drop') continue;
     const url = normUrl(src.base, src.path, href);
     items.push({
       id: hashId(url, src.category),
@@ -264,7 +281,7 @@ function parseGovItems(body: string, src: NewsSource): NewsRow[] {
       url,
       source_id: sourceIdOf(href, url),
       content_hash: contentHash(title, url, src.category),
-      status: '待核验',
+      status: rel === 'review' ? '待审核' : '待核验',
     });
   }
   return items;
