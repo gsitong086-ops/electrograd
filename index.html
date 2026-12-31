@@ -5875,6 +5875,8 @@ function openSchoolDetail(id){
   const phd=isPhdSchool(x);
   // 字段空值显式标注：招生类缺口标「官方暂未公布」，其余标「待核验」；不填猜测值
   const fld=(label,val,empty='官方暂未公布')=>`<div class="sd-field"><label>${esc(label)}</label><div>${val?esc(val):`<span class="task-meta">${esc(empty)}</span>`}</div></div>`;
+  // 链接类入口：合法 http(s) 才渲染可点击链接；非法协议 / 空值统一标待核验，不猜域名
+  const linkFld=(label,u,empty='待核验')=>{ const href=safeUrl(u); return `<div class="sd-field"><label>${esc(label)}</label><div>${href?`<a href="${href}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`:`<span class="task-meta">${esc(empty)}</span>`}</div></div>`; };
   const sec=(title,inner)=>`<div class="group-title">${esc(title)}</div><div class="sd-grid">${inner}</div>`;
 
   const segRows=(x.segments||[]).map(s=>`<tr><td>${esc(s.range||'')}</td><td>${esc(s.retest??'')}</td><td>${esc(s.admit??'')}</td><td>${esc(s.rate||'')}</td></tr>`).join('');
@@ -5887,9 +5889,11 @@ function openSchoolDetail(id){
     fld('所在地',x.region,'待核验')+
     fld('地区核验',x.regionStatus,'待核验')+
     fld('相关学院',x.college,'待核验')+
-    fld('学校官网',x.website,'待核验')+
-    fld('研究生院 / 招生网',x.gradSite,'待核验')+
-    fld('招生学院官网',x.collegeUrl,'待核验')+
+    linkFld('学校官网',x.website,'待核验')+
+    linkFld('研究生院 / 招生网',x.gradSite,'待核验')+
+    linkFld('招生学院官网',x.collegeUrl,'待核验')+
+    linkFld('研招办 / 通知入口',x.noticeUrl,'待核验')+
+    linkFld('研招办',x.admissionOffice,'待核验')+
     fld('学校层次',schoolTier(x.name).join('/'),'待核验')+
     fld('定位分层(辅助)',x.tier||'未定位','未定位')+
     fld('备注',x.note,'—')
@@ -5902,6 +5906,10 @@ function openSchoolDetail(id){
     fld('招生计划 / 统考名额',x.quota,'官方暂未公布')+
     fld('推免人数','','官方暂未公布')+
     fld('参考书目','','官方暂未公布')+
+    linkFld('招生简章',x.brochureUrl,'官方暂未公布')+
+    linkFld('招生目录',x.catalogUrl,'官方暂未公布')+
+    linkFld('复试通知',x.reexamUrl,'官方暂未公布')+
+    linkFld('复试线 / 院线',x.scorelineUrl,'官方暂未公布')+
     fld('信息年份',x.dataYear||'','待核验')
   );
 

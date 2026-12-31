@@ -67,6 +67,15 @@ collect/
 | admission_exam_subjects | 初试专业课择校记录（原始/标准化校名与专业、专业课名称/代码、组合、门数、层次、source_target_year/official_verified_year/year_status、change_year/change_status、verify_status、suspect_flag、追溯字段；FK `school_id→admission_schools(id) ON DELETE RESTRICT`，school_id 可空） |
 | admission_exam_subject_versions | 择校科目记录版本快照（jsonb，FK `subject_id` cascade） |
 
+### 择校数据导入流程（0025 表）
+
+- 导入执行器：`collect/round11/import_exam_subjects.mjs`（无外部依赖、不直连数据库）。
+- 原始《28 考研·全国电子/通信/集成电路初试专业课汇总》逐条整理成与表列对齐的 `exam_subjects_input.json`（数组）后，运行：
+  `node collect/round11/import_exam_subjects.mjs --input <input.json> --out collect/round11`
+- 执行器做必填校验、按去重唯一键判重（重复标 `dup-suspect` 只留首条）、统计单科/两科/多科与按学校/状态/异常分布，并生成 `exam_subjects_insert.sql`（`ON CONFLICT (id) DO NOTHING` 幂等）与 `exam_subject_versions.sql`（`change_kind='import'` 快照）。
+- SQL 经 Supabase SQL 编辑器 / Management query 执行后，必须回读云端两表计数、按学校与组合分布，与 `summary.json` 核对；未核实字段保留空值与「待核验」标记，不猜代码、不猜域名。
+- 空输入只产出 0 统计与空 SQL，不生成占位样例；导入不清库、不覆盖既有院校/专业/资讯/通知/workspace 数据。
+
 RLS 现状（已审计）：全部 14 张表 `relrowsecurity=true`；采集表 anon+authenticated 仅 SELECT；无 anon 写策略；workspaces 用户只能读写自己的行。
 
 ## 五、部署与更新流程
