@@ -26,7 +26,7 @@ index.html                          # 前端单页（视图、交互、本地/�
 docs/                               # 使用/维护/备份恢复手册
 collect/
   supabase/functions/<slug>/index.ts  # 三枚后端函数
-  migrations/0001..0023*.sql         # 表、索引、RLS、Cron、RPC 迁移
+  migrations/0001..0024*.sql         # 表、索引、RLS、Cron、RPC 迁移
   round9/                             # 各轮验收报告与历史 SQL 快照
   COLLECTION_PLAN.md                  # 采集方案与边界
 ```
@@ -52,7 +52,7 @@ collect/
 
 | 表 | 说明 |
 | --- | --- |
-| admission_schools | 院校主表（名称、地区、层次、website / grad_site / notice_url） |
+| admission_schools | 院校主表（名称、region、city、unit_type〔高校/科研院所〕、website / grad_site / admission_office / brochure_url / catalog_url / reexam_url / scoreline_url / notice_url、code、entry_status；0024 扩充） |
 | admission_infos | 简章/目录/大纲/分数线/复试/调剂/政策资讯 |
 | admission_school_notices | 逐校通知（url 唯一索引 `admission_school_notices_url_uniq`） |
 | admission_colleges | 学院（关联院校） |
@@ -91,7 +91,7 @@ RLS 现状（已审计）：全部 12 张表 `relrowsecurity=true`；采集表 a
 
 ### 5.3 数据库变更
 
-- 新增表 / 索引 / RLS / Cron / RPC 一律写新的迁移 SQL（顺延 `0023_*.sql`），在 Supabase SQL 编辑器或管理查询执行。
+- 新增表 / 索引 / RLS / Cron / RPC 一律写新的迁移 SQL（顺延 `0025_*.sql`），在 Supabase SQL 编辑器或管理查询执行。
 - 线上数据修复前先建备份表（CTAS 快照），删除 / 更新后复核计数与外键完整性。
 
 ## 六、日常排障

@@ -1079,6 +1079,10 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
       <option value="">全部层次</option>
       <option value="985">985</option><option value="211">211</option><option value="普通">普通院校</option>
     </select>
+    <select id="schoolTypeFilter" onchange="schoolFilterChanged()">
+      <option value="">全部单位类型</option>
+      <option value="高校">高校</option><option value="科研院所">科研院所</option>
+    </select>
     <select id="schoolPlanFilter" onchange="schoolFilterChanged()">
       <option value="">全部定位</option>
       <option value="冲刺">冲刺</option><option value="稳妥">稳妥</option><option value="保底">保底</option>
@@ -2117,9 +2121,9 @@ async function loadCloudCollection(){
   try{
     const {data:schools,error:schoolErr}=await supabaseClient
       .from('admission_schools')
-      .select('id,name,region,region_status,college,code,degree,major,research,quota,score_line,exam_subjects,data_year,tier_label,url,note,source_site,website,grad_site,notice_url,fetched_at')
+      .select('id,name,region,region_status,city,college,code,degree,major,research,quota,score_line,exam_subjects,data_year,tier_label,unit_type,url,note,source_site,website,grad_site,notice_url,admission_office,brochure_url,catalog_url,reexam_url,scoreline_url,entry_status,fetched_at')
       .order('name',{ascending:true})
-      .limit(500);
+      .limit(1000);
 
     if(!schoolErr && Array.isArray(schools) && schools.length>0){
       const byName=new Map(db.schools.map(x=>[x.name,x]));
@@ -2150,7 +2154,7 @@ async function loadCloudCollection(){
       .from('admission_school_notices')
       .select('id,school_id,college_id,major_id,title,category,publish_date,url,summary,data_year,source_site,status,fetched_at')
       .order('publish_date',{ascending:false})
-      .limit(500);
+      .limit(1000);
 
     if(!noticeErr && Array.isArray(notices)){
       db.notices=notices.map(n=>({
@@ -2690,7 +2694,12 @@ function schoolEntryLinks(x){
   const school=[
     {label:'学校官网', url:x.website||''},
     {label:'研究生院 / 招生网', url:x.gradSite||''},
+    {label:'研招办 / 招生办', url:x.admissionOffice||''},
     {label:'招生公告栏目', url:x.noticeUrl||''},
+    {label:'招生简章', url:x.brochureUrl||''},
+    {label:'硕士专业目录', url:x.catalogUrl||''},
+    {label:'复试录取办法', url:x.reexamUrl||''},
+    {label:'历年复试分数线', url:x.scorelineUrl||''},
     {label:'招生学院官网', url:x.collegeUrl||''},
   ];
   // 研招网入口：简章详情、本校专属目录（有 catId 时）、公开目录检索页
@@ -4950,7 +4959,7 @@ function toggleSchoolFavOnly(){
 // 筛选条件变化时重置到第一页；翻页 / 每页条数切换不重置
 function schoolFilterChanged(){ jumpFromMajor=false; schoolPage=1; renderSchools(); }
 function resetSchoolFilters(){
-  ['schoolSearch','schoolFilter','schoolTierFilter','schoolPlanFilter','schoolMajorFilter','schoolResearchFilter','schoolExamFilter','schoolCohortFilter'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
+  ['schoolSearch','schoolFilter','schoolTierFilter','schoolTypeFilter','schoolPlanFilter','schoolMajorFilter','schoolResearchFilter','schoolExamFilter','schoolCohortFilter'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
   const sort=document.getElementById('schoolSort'); if(sort) sort.value='default';
   schoolFavOnly=false;
   const fav=document.getElementById('schoolFavOnly'); if(fav) fav.textContent='只看收藏';
@@ -5244,6 +5253,7 @@ function renderSchools(){
   const q=(document.getElementById('schoolSearch')?.value||'').toLowerCase();
   const f=document.getElementById('schoolFilter')?.value||'';
   const tf=document.getElementById('schoolTierFilter')?.value||'';
+  const typeF=document.getElementById('schoolTypeFilter')?.value||'';
   const pf=document.getElementById('schoolPlanFilter')?.value||'';
   const mf=document.getElementById('schoolMajorFilter')?.value||'';
   const rf=document.getElementById('schoolResearchFilter')?.value||'';
@@ -5315,6 +5325,7 @@ function renderSchools(){
     return hay.includes(q)&&
       (!f||(x.region||'').trim()===f)&&
       (!tf||tierOf(x)===tf)&&
+      (!typeF||x.unitType===typeF)&&
       (!pf||x.tier===pf)&&
       (!mf||(x.major||'').trim()===mf||majorTextOf(x.id).toLowerCase().includes(mf.toLowerCase()))&&
       (!rf||(x.research||'').trim()===rf)&&
@@ -5373,7 +5384,7 @@ function renderSchools(){
       <div class="sc-head">
         <button class="star ${x.favorite?'on':''}" onclick="toggleSchoolFav('${x.id}')">${x.favorite?'★':'☆'}</button>
         <button class="sc-name" onclick="openSchoolDetail('${x.id}')"><b>${esc(x.name)}</b></button>
-        <span class="sc-tags">${isPhdSchool(x)?'<span class="tag orange">博士简章</span>':''}${planTag(x)}${tierTags(x)}${elecTag(x.name)}${x.origin==='collected'?'<span class="tag gray">采集</span>':''}</span>
+        <span class="sc-tags">${isPhdSchool(x)?'<span class="tag orange">博士简章</span>':''}${planTag(x)}${tierTags(x)}${elecTag(x.name)}${x.unitType?`<span class="tag blue">${esc(x.unitType)}</span>`:''}${x.origin==='collected'?'<span class="tag gray">采集</span>':''}</span>
         <span class="sc-ops">
           <label class="sc-compare"><input type="checkbox" ${x.compare?'checked':''} onchange="toggleSchoolCompare('${x.id}')">对比</label>
           <button class="btn gray icon" title="编辑" onclick="openSchool('${x.id}')">✎</button>
@@ -5571,7 +5582,7 @@ function openSchoolDetail(id){
   modal('院校详情',`
     <div class="sd-head">
       <div class="sd-title"><b>${esc(x.name)}</b>${phd?'<span class="tag orange">博士简章</span>':''}${planTag(x)}${tierTags(x)}${elecTag(x.name)}</div>
-      <div class="sd-sub">${x.college?esc(x.college)+' · ':''}${x.code?esc(x.code)+' / ':''}${esc(x.major||'专业方向待核验')}${x.degree?' · '+esc(x.degree):''}</div>
+      <div class="sd-sub">${x.unitType?esc(x.unitType)+' · ':''}${x.college?esc(x.college)+' · ':''}${x.code?esc(x.code)+' / ':''}${esc(x.major||'专业方向待核验')}${x.degree?' · '+esc(x.degree):''}</div>
       ${phd?'<div class="task-meta" style="margin-top:4px">该条目为博士招生简章，硕士报考口径以院校研究生院官网为准。</div>':''}
       ${is28?'':'<div class="task-meta" style="margin-top:4px">当前为历史 / 往届数据；2028 届简章、目录、科目、计划等官方暂未公布，发布后自动更新。</div>'}
     </div>
@@ -5990,6 +6001,14 @@ function normalizeSchoolEntry(raw){
     gradSite:raw.grad_site||raw.gradSite||'',
     noticeUrl:raw.notice_url||raw.noticeUrl||'',
     collegeUrl:raw.college_url||raw.collegeUrl||'',
+    city:raw.city||'',
+    unitType:raw.unit_type||raw.unitType||'',
+    admissionOffice:raw.admission_office||raw.admissionOffice||'',
+    brochureUrl:raw.brochure_url||raw.brochureUrl||'',
+    catalogUrl:raw.catalog_url||raw.catalogUrl||'',
+    reexamUrl:raw.reexam_url||raw.reexamUrl||'',
+    scorelineUrl:raw.scoreline_url||raw.scorelineUrl||'',
+    entryStatus:raw.entry_status||raw.entryStatus||'',
     note:raw.note||'',
     source_site:raw.source_site||'',
     favorite:!!raw.favorite,
