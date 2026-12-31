@@ -23,7 +23,7 @@
 | 线上地址 | https://gsitong086-ops.github.io/electrograd/ （站点在子路径 `/electrograd/`） |
 | 本轮基线 HEAD | `84e1c4d62b55f919d1480785dc54b1e11e0af551`（round14 报告提交，本地 = 远端 main） |
 | 本轮代码提交 | `5a216d13cc160fec59201a4ebff7efb2df8e78bd`（28 届院校空态等待官方发布文案，最小改动） |
-| 本轮报告提交 | 见本节末尾"最终 HEAD"（报告提交后回读填入） |
+| 本轮报告提交 | `8f295dc4bb54f252c9a1ec8ccef2b119cf5ed4fc`（最终验收报告；末尾回填提交见第七节） |
 | 平台 / 计算 | Supabase，West EU（Ireland），Nano；project ref `lwnbkndxgduitkxnscqx` |
 
 ### 数据库状态（本轮实时回读，不以旧快照为准）
@@ -133,7 +133,8 @@
 
 ### 最终 HEAD / 线上核验（提交推送后回读填入）
 
-- 本轮报告提交 SHA：__________
-- 推送后 `git rev-parse HEAD`：__________
-- 线上 `index.html` SHA256（推送后）：__________
-- 线上请求失败项 / 控制台报错：__________
+- 代码提交 SHA：`5a216d13cc160fec59201a4ebff7efb2df8e78bd`
+- 报告基线提交 SHA：`8f295dc4bb54f252c9a1ec8ccef2b119cf5ed4fc`
+- 回填提交后 `git rev-parse HEAD`：__________（回填推送后回读）
+- 线上 `index.html` SHA256（与本地 `Get-FileHash` 一致）：`45607B8F727A59B8589CB123023AB7DDC215F06E698F4096AAC441C038014DF0`（536124 字节，新版 28 届空态提示已上线）
+- 线上请求：161 个，0 失败；控制台无 error / warn（本轮仅一处文案改动，未改逻辑）。
