@@ -3,7 +3,7 @@
 > 日期：2026-12-31
 > 基线：`db95c312ff71cbe47eb5c8aac1b8cde805073198`
 > 代码提交：`01be74cb76739f0470d691c887c275f78d5f7c95`（main，普通快进推送，未重写历史）
-> 含报告最终 HEAD：`b20401fbe663388c3f60f3fe1aabc325d767e689`
+> 最新 HEAD 以远端 `git rev-parse origin/main` 为准（报告文档提交另产生若干 docs commit）
 > 线上：https://gsitong086-ops.github.io/electrograd/
 > Supabase project：`lwnbkndxgduitkxnscqx`
 
@@ -148,8 +148,7 @@
 
 - **本地 Git 基线**：`db95c312ff71cbe47eb5c8aac1b8cde805073198`
 - **代码提交**：`01be74cb76739f0470d691c887c275f78d5f7c95`
-- **含报告最终 HEAD**：`b20401fbe663388c3f60f3fe1aabc325d767e689`
-- **远端一致性**：本地 `HEAD` = `origin/main` = `b20401fbe663388c3f60f3fe1aabc325d767e689`，工作区干净；普通 push，未强制、未重写历史。
+- **远端一致性**：本地 `HEAD` 与 `origin/main` 一致，工作区干净；普通 push，未强制、未重写历史。最新 SHA 以远端 `git rev-parse origin/main` 为准。
 - **线上地址**：https://gsitong086-ops.github.io/electrograd/
 - **线上版本核对**：`index.html` 与 `vendor/supabase.min.js` SHA256 均与本地一致；线上资源由 GitHub Pages 提供，不依赖 D 盘本地文件、VS Code、Live Server 或本地服务。
 - **数据库状态**：`workspaces` 1 个正式工作区（未改动）；`workspace_backups` 0 行；回滚快照表 `workspaces_backup_20261231` 1 行；采集段计数同 4.2。
