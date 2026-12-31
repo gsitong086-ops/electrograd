@@ -135,6 +135,6 @@
 
 - 代码提交 SHA：`5a216d13cc160fec59201a4ebff7efb2df8e78bd`
 - 报告基线提交 SHA：`8f295dc4bb54f252c9a1ec8ccef2b119cf5ed4fc`
-- 回填提交后 `git rev-parse HEAD`：__________（回填推送后回读）
+- 回填提交后 `git rev-parse HEAD`：`0accd457d4ecf7517aae69db104cd9e030f9bff2`（本地与 origin/main 一致，ahead=0）
 - 线上 `index.html` SHA256（与本地 `Get-FileHash` 一致）：`45607B8F727A59B8589CB123023AB7DDC215F06E698F4096AAC441C038014DF0`（536124 字节，新版 28 届空态提示已上线）
 - 线上请求：161 个，0 失败；控制台无 error / warn（本轮仅一处文案改动，未改逻辑）。
