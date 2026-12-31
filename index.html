@@ -5217,7 +5217,9 @@ function renderSchools(){
       </div>`;
     }else{
       html=hasFilter
-        ? '<div class="empty">当前地区 / 专业 / 层次 / 搜索条件下暂无匹配院校。可更换条件或清空搜索词。</div>'
+        ? (cfCohort==='28'
+          ? '<div class="empty">28 届（2028 级）官方招生目录尚未公布，暂无已核验院校；当前列表中的均为历史 / 往届数据，官方目录发布后将自动并入。可更换届别或筛选条件查看。</div>'
+          : '<div class="empty">当前地区 / 专业 / 层次 / 搜索条件下暂无匹配院校。可更换条件或清空搜索词。</div>')
         : '<div class="empty">还没有添加院校信息。请以学校官方招生目录为准。</div>';
     }
   }else{
