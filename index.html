@@ -2606,7 +2606,7 @@ function renderMajorTree(schoolId){
   const uncolHtml=uncollected.length?`<details class="cat-detail" open><summary><span class="cat-name">其他院系</span></summary><div class="cat-fields">${uncollected.map(renderMajor).join('')}</div></details>`:'';
   const hasData=colleges.length||majors.length;
   if(!hasData){
-    return `<div class="group-title">招生学院 / 专业 / 研究方向</div><div class="empty">招生学院、专业与研究方向以官方硕士专业目录为准；目录核验完成后在此按「学院 → 专业 → 方向」展开。当前不替你限定报考专业。</div>`;
+    return `<div class="group-title">招生学院 / 专业 / 研究方向</div><div class="empty">该校对应年份的官方招生专业目录暂未收录，等待官方资料更新。未收录不等于该校不招生；目录以研究生院 / 招生网当年官方硕士专业目录为准，当前不替你编造专业、研究方向或考试科目。</div>`;
   }
   const has28=majors.some(m=>cohortOf(m)==='28');
   const pending28=has28?'':'<div class="empty">2028 级官方硕士专业目录尚未公布；下方为往届 / 待核验条目，不冒充 2028 届目录。</div>';
@@ -5966,7 +5966,9 @@ function applyLocalSeed(){
   if(!seed) return;
   if(!Array.isArray(seed.infos)&&!Array.isArray(seed.schools)) return;
   const before=db.infos.length+db.schools.length;
-  mergeCollected(seed.infos||[], seed.schools||[]);
+  // 院校库以云端正式院校表 admission_schools 为主数据源：种子内的全量研招网院校清单（未经官方招生目录核实）
+  // 不再并入正式院校库，避免与云端已收录院校混淆；种子仅作为离线资讯兜底并入资讯模块。
+  mergeCollected(seed.infos||[], []);
   if(db.infos.length+db.schools.length>before){
     // 启动期直接持久化，不走 save()：不置云端待同步标记、不触发重渲染
     try{ localStorage.setItem(KEY,JSON.stringify(db)); }catch(_){}
