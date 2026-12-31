@@ -26,7 +26,7 @@ index.html                          # 前端单页（视图、交互、本地/�
 docs/                               # 使用/维护/备份恢复手册
 collect/
   supabase/functions/<slug>/index.ts  # 三枚后端函数
-  migrations/0001..0025*.sql         # 表、索引、RLS、Cron、RPC 迁移
+  migrations/0001..0026*.sql         # 表、索引、RLS、Cron、RPC 迁移
   round9/                             # 各轮验收报告与历史 SQL 快照
   COLLECTION_PLAN.md                  # 采集方案与边界
 ```
