@@ -18,6 +18,9 @@
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ElectroGrad/0.1';
 const SLEEP_MS = 300;
 const FETCH_TIMEOUT_MS = 8000; // 单页抓取超时，避免某个源挂起拖垮整轮采集
+// 内部 REST 调用统一超时兜底：PostgREST 连接挂起时 AbortController 到点中断，避免裸 fetch 无限等待。
+const REST_TIMEOUT_MS = 10000;
+const REST_MAX_RETRIES = 1;
 
 const SUPA_URL = (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/$/, '');
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -58,8 +61,26 @@ function restHeaders(extra: Record<string, string> = {}): Record<string, string>
   };
 }
 
+async function restFetch(url: string, opts: Record<string, unknown>): Promise<Response> {
+  let lastErr: unknown = null;
+  for (let attempt = 0; attempt <= REST_MAX_RETRIES; attempt++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), REST_TIMEOUT_MS);
+    try {
+      const r = await fetch(url, { ...opts, signal: ctrl.signal });
+      clearTimeout(timer);
+      return r;
+    } catch (e) {
+      clearTimeout(timer);
+      lastErr = e;
+      if (attempt < REST_MAX_RETRIES) await sleep(300 * (attempt + 1));
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
+}
+
 async function restGet(table: string, select: string): Promise<Record<string, unknown>[]> {
-  const r = await fetch(`${SUPA_URL}/rest/v1/${table}?select=${encodeURIComponent(select)}`, {
+  const r = await restFetch(`${SUPA_URL}/rest/v1/${table}?select=${encodeURIComponent(select)}`, {
     headers: restHeaders(),
   });
   if (!r.ok) throw new Error(`${table} GET ${r.status}: ${await r.text()}`);
@@ -67,7 +88,7 @@ async function restGet(table: string, select: string): Promise<Record<string, un
 }
 
 async function restUpsert(table: string, row: Record<string, unknown>, onConflict: string): Promise<void> {
-  const r = await fetch(`${SUPA_URL}/rest/v1/${table}?on_conflict=${encodeURIComponent(onConflict)}`, {
+  const r = await restFetch(`${SUPA_URL}/rest/v1/${table}?on_conflict=${encodeURIComponent(onConflict)}`, {
     method: 'POST',
     headers: restHeaders({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
     body: JSON.stringify(row),
@@ -76,7 +97,7 @@ async function restUpsert(table: string, row: Record<string, unknown>, onConflic
 }
 
 async function restInsert(table: string, row: Record<string, unknown>): Promise<void> {
-  const r = await fetch(`${SUPA_URL}/rest/v1/${table}`, {
+  const r = await restFetch(`${SUPA_URL}/rest/v1/${table}`, {
     method: 'POST',
     headers: restHeaders({ Prefer: 'return=minimal' }),
     body: JSON.stringify(row),

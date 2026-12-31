@@ -1008,7 +1008,7 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
       <option value="asc">最早优先</option>
     </select>
     <button class="btn gray small" id="infoFavOnly" onclick="toggleInfoFavOnly()">只看收藏</button>
-    <button class="btn gray small" onclick="refreshCloudCollection()">⟳ 刷新云端资讯</button>
+    <button class="btn gray small" id="infoRefreshBtn" onclick="refreshCloudCollection('info')">⟳ 刷新云端资讯</button>
   </div>
   <div class="card info-list compact-list" id="infoList"></div>
 </section>
@@ -1028,7 +1028,9 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
 
 <!-- 专业目录（学科专业代码） -->
 <section class="page" id="page-catalog">
-  <div class="section-head"><h3>专业目录 · 学科专业代码</h3></div>
+  <div class="section-head"><h3>专业目录 · 学科专业代码</h3>
+    <button class="btn gray small" id="catalogRefreshBtn" onclick="refreshCloudCollection('catalog')">⟳ 刷新云端目录</button>
+  </div>
   <div class="info-box compact">
     依据教育部《研究生教育学科专业目录（2022 年）》整理。代码前两位为学科门类，中间两位为一级学科 / 专业学位类别；代码第三位从「5」起为专业学位（专硕）。学硕常见四位学科代码后加 00（如 081000）表示按一级学科招生。
   </div>
@@ -1058,7 +1060,10 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
 <section class="page" id="page-schools">
   <div class="section-head">
     <h3>院校数据库</h3>
-    <button class="btn" onclick="openSchool()">＋ 添加院校</button>
+    <span style="margin-left:auto;display:flex;gap:8px;align-items:center">
+      <button class="btn gray small" id="schoolRefreshBtn" onclick="refreshCloudCollection('schools')">⟳ 刷新云端院校</button>
+      <button class="btn" onclick="openSchool()">＋ 添加院校</button>
+    </span>
   </div>
   <div class="info-box compact">
     记录院校、专业方向、研究方向、招生人数、分数线与官方招生链接；未核实字段留空标「待核验」，以学校官方招生目录为准。
@@ -2021,13 +2026,64 @@ async function loadCloudCollection(){
   cloudLocalDirty=true;
 }
 
-async function refreshCloudCollection(){
+// 公开采集目录（资讯 / 院校 / 校院通知 / 结构化专业目录）统一手动刷新。
+// module：info=资讯与通知、schools=院校库、catalog=专业目录。
+// 刷新前后按数据 ID 快照比对新增条目；加载期间禁用按钮防重复点击；失败保留现有数据不清空。
+let collectionRefreshing=false;
+let collectionLastRefresh='';
+let collectionLastStats=null;
+
+async function refreshCloudCollection(module='info'){
+  if(collectionRefreshing) return;
   if(!supabaseAvailable){ updateSyncStatus('离线模式：云端不可用','#999'); return; }
-  updateSyncStatus('正在拉取云端公开目录…','#2563eb');
-  await loadCloudCollection();
-  renderInfo();
-  const n=db.infos.filter(x=>x.origin==='collected').length;
-  updateSyncStatus(n>0?`已刷新云端资讯（${n} 条采集条目）`:'云端暂无采集条目，当前为本地数据', n>0?'#16a34a':'#999');
+  const btnId=module==='schools'?'schoolRefreshBtn':module==='catalog'?'catalogRefreshBtn':'infoRefreshBtn';
+  const btn=document.getElementById(btnId);
+  const btnText=btn?btn.textContent:'';
+  collectionRefreshing=true;
+  if(btn){ btn.disabled=true; btn.textContent='⟳ 刷新中…'; }
+  updateSyncStatus('正在拉取云端最新公开数据…','#2563eb');
+
+  const snap={
+    infos:new Set(db.infos.map(x=>x.id)),
+    schools:new Set(db.schools.map(x=>x.id)),
+    notices:new Set((db.notices||[]).map(x=>x.id)),
+    colleges:new Set((db.colleges||[]).map(x=>x.id)),
+    majors:new Set((db.majors||[]).map(x=>x.id)),
+    dirs:new Set((db.directions||[]).map(x=>x.id)),
+  };
+  const hadKnown=snap.infos.size+snap.schools.size>0;
+  let failed=false;
+  try{
+    await loadCloudCollection();
+  }catch(e){
+    failed=true;
+    console.warn('云端采集目录刷新失败，保留现有数据',e);
+  }
+  collectionLastRefresh=new Date().toISOString();
+
+  const diff={
+    infos:db.infos.filter(x=>!snap.infos.has(x.id)).length,
+    schools:db.schools.filter(x=>!snap.schools.has(x.id)).length,
+    notices:(db.notices||[]).filter(x=>!snap.notices.has(x.id)).length,
+    majors:(db.majors||[]).filter(x=>!snap.majors.has(x.id)).length,
+    dirs:(db.directions||[]).filter(x=>!snap.dirs.has(x.id)).length,
+  };
+  const totalNew=diff.infos+diff.schools+diff.notices+diff.majors+diff.dirs;
+
+  if(module==='schools'){ renderSchools(); }
+  else if(module==='catalog'){ renderCatalog(); renderMajorsRef(); }
+  else{ renderInfo(); }
+
+  if(failed){
+    updateSyncStatus('云端读取失败，已保留现有数据，可重试','#dc2626');
+  }else{
+    const t=collectionLastRefresh.slice(11,16);
+    const head=hadKnown&&totalNew>0?`本次新增 ${totalNew} 条`:'已是最新数据';
+    updateSyncStatus(`${head} · 刷新于 ${t}`, '#16a34a');
+  }
+  collectionLastStats={diff, at:collectionLastRefresh, failed};
+  if(btn){ btn.disabled=false; btn.textContent=btnText; }
+  collectionRefreshing=false;
 }
 
 async function loadCloudData(user, options={}){

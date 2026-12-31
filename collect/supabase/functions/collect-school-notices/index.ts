@@ -28,6 +28,11 @@ const SLEEP_MS = 300;
 // round8：RPC 10s→6s、直连 6s→4s，缩短慢源单源占用，给更多来源留出预算
 const RPC_TIMEOUT_MS = 6000;
 const FETCH_TIMEOUT_MS = 4000;
+// 内部 REST / RPC 调用统一超时兜底：PostgREST 连接若挂起（TCP 半开、慢响应），
+// AbortController 到点中断，避免裸 fetch 无限等待导致批次永久 running。
+// 有限重试 1 次后隔离到错误记录，不再二次退避堆积占用批次预算。
+const REST_TIMEOUT_MS = 10000;
+const REST_MAX_RETRIES = 1;
 // 单源最大尝试次数：首轮 RPC 失败后回退直连一次即止，不再二次退避重试；
 // 超出即判该源失败，隔离到错误记录，不拖累其余来源
 const MAX_ATTEMPTS = 1;
@@ -61,15 +66,33 @@ function restHeaders(extra: Record<string, string> = {}): Record<string, string>
   };
 }
 
+async function restFetch(url: string, opts: Record<string, unknown>): Promise<Response> {
+  let lastErr: unknown = null;
+  for (let attempt = 0; attempt <= REST_MAX_RETRIES; attempt++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), REST_TIMEOUT_MS);
+    try {
+      const r = await fetch(url, { ...opts, signal: ctrl.signal });
+      clearTimeout(timer);
+      return r;
+    } catch (e) {
+      clearTimeout(timer);
+      lastErr = e;
+      if (attempt < REST_MAX_RETRIES) await sleep(300 * (attempt + 1));
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
+}
+
 async function restGet(table: string, select: string, filter = ''): Promise<Record<string, unknown>[]> {
   const qs = `select=${encodeURIComponent(select)}` + (filter ? `&${filter}` : '');
-  const r = await fetch(`${SUPA_URL}/rest/v1/${table}?${qs}`, { headers: restHeaders() });
+  const r = await restFetch(`${SUPA_URL}/rest/v1/${table}?${qs}`, { headers: restHeaders() });
   if (!r.ok) throw new Error(`${table} GET ${r.status}: ${await r.text()}`);
   return await r.json();
 }
 
 async function restUpsert(table: string, row: Record<string, unknown>, onConflict: string): Promise<void> {
-  const r = await fetch(`${SUPA_URL}/rest/v1/${table}?on_conflict=${encodeURIComponent(onConflict)}`, {
+  const r = await restFetch(`${SUPA_URL}/rest/v1/${table}?on_conflict=${encodeURIComponent(onConflict)}`, {
     method: 'POST',
     headers: restHeaders({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
     body: JSON.stringify(row),
@@ -78,7 +101,7 @@ async function restUpsert(table: string, row: Record<string, unknown>, onConflic
 }
 
 async function restPatch(table: string, id: string, patch: Record<string, unknown>): Promise<void> {
-  const r = await fetch(`${SUPA_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
+  const r = await restFetch(`${SUPA_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
     method: 'PATCH',
     headers: restHeaders({ Prefer: 'return=minimal' }),
     body: JSON.stringify(patch),
@@ -87,7 +110,7 @@ async function restPatch(table: string, id: string, patch: Record<string, unknow
 }
 
 async function restInsert(table: string, row: Record<string, unknown>): Promise<void> {
-  const r = await fetch(`${SUPA_URL}/rest/v1/${table}`, {
+  const r = await restFetch(`${SUPA_URL}/rest/v1/${table}`, {
     method: 'POST',
     headers: restHeaders({ Prefer: 'return=minimal' }),
     body: JSON.stringify(row),
@@ -97,7 +120,7 @@ async function restInsert(table: string, row: Record<string, unknown>): Promise<
 
 // 插入批次 running 记录并回读 run_id，供结束/异常时 PATCH 同一行终态
 async function restInsertRun(row: Record<string, unknown>): Promise<string> {
-  const r = await fetch(`${SUPA_URL}/rest/v1/collection_runs`, {
+  const r = await restFetch(`${SUPA_URL}/rest/v1/collection_runs`, {
     method: 'POST',
     headers: restHeaders({ Prefer: 'return=representation' }),
     body: JSON.stringify(row),
@@ -110,7 +133,7 @@ async function restInsertRun(row: Record<string, unknown>): Promise<string> {
 
 // 按 run_id PATCH 批次终态（collection_runs 主键为 run_id，非 id）
 async function restPatchRun(runId: string, patch: Record<string, unknown>): Promise<void> {
-  const r = await fetch(`${SUPA_URL}/rest/v1/collection_runs?run_id=eq.${encodeURIComponent(runId)}`, {
+  const r = await restFetch(`${SUPA_URL}/rest/v1/collection_runs?run_id=eq.${encodeURIComponent(runId)}`, {
     method: 'PATCH',
     headers: restHeaders({ Prefer: 'return=minimal' }),
     body: JSON.stringify(patch),
@@ -268,7 +291,7 @@ function parseRss(html: string, base: string): NoticeItem[] {
 // 数据库侧出网 RPC（0020 迁移）：经 pg_net 取页面，绕开 Deno 运行时到部分国内站点的受限链路。
 // 数据库服务器与目标站 DNS/TLS 正常，仅响应偏慢，故 p_timeout 给到 15s。
 async function rpcFetch(u: string): Promise<{ status: number; content: string; error: string }> {
-  const r = await fetch(`${SUPA_URL}/rest/v1/rpc/eg_fetch_html`, {
+  const r = await restFetch(`${SUPA_URL}/rest/v1/rpc/eg_fetch_html`, {
     method: 'POST',
     headers: restHeaders(),
     body: JSON.stringify({ p_url: u, p_timeout: RPC_TIMEOUT_MS }),
@@ -337,10 +360,13 @@ Deno.serve(async (req: Request) => {
   let collected = 0, inserted = 0, skipped = 0, sourcesOk = 0, sourcesFailed = 0, sourcesSkipped = 0;
   const errors: string[] = [];
   let runId = '';
+  let runFinished = false;
 
   // 终态落库：开始先建 running 行，结束/异常 PATCH 同一行；写入失败重试一次并把错误带回返回，不再静默吞掉。
+  // runFinished 保证正常 / 异常 / 超时路径只 PATCH 一次终态，不重复写库。
   const finishRun = async (status: 'running' | 'success' | 'partial' | 'failed', message: string, count: number) => {
-    if (!runId) return;
+    if (!runId || runFinished) return;
+    runFinished = true;
     const patch = {
       finished_at: new Date().toISOString(),
       status,

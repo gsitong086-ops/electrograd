@@ -54,6 +54,10 @@ const SLEEP_MS = 300;
 // 单源取数超时（毫秒），与 collect-news / collect-school-notices 对齐；避免目标站点挂起导致函数被平台中断
 const FETCH_TIMEOUT_MS = 8000;
 const MAX_RETRIES = 2;
+// 内部 REST / RPC 调用统一超时兜底：PostgREST 连接挂起时 AbortController 到点中断，
+// 避免裸 fetch 无限等待导致批次永久 running；有限重试 1 次后隔离到错误记录。
+const REST_TIMEOUT_MS = 10000;
+const REST_MAX_RETRIES = 1;
 
 const SUPA_URL = (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/$/, '');
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -71,8 +75,26 @@ function restHeaders(extra: Record<string, string> = {}): Record<string, string>
   };
 }
 
+async function restFetch(url: string, opts: Record<string, unknown>): Promise<Response> {
+  let lastErr: unknown = null;
+  for (let attempt = 0; attempt <= REST_MAX_RETRIES; attempt++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), REST_TIMEOUT_MS);
+    try {
+      const r = await fetch(url, { ...opts, signal: ctrl.signal });
+      clearTimeout(timer);
+      return r;
+    } catch (e) {
+      clearTimeout(timer);
+      lastErr = e;
+      if (attempt < REST_MAX_RETRIES) await sleep(300 * (attempt + 1));
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
+}
+
 async function restGet(table: string, select: string): Promise<Record<string, unknown>[]> {
-  const r = await fetch(`${SUPA_URL}/rest/v1/${table}?select=${encodeURIComponent(select)}`, {
+  const r = await restFetch(`${SUPA_URL}/rest/v1/${table}?select=${encodeURIComponent(select)}`, {
     headers: restHeaders(),
   });
   if (!r.ok) throw new Error(`${table} GET ${r.status}: ${await r.text()}`);
@@ -84,7 +106,7 @@ async function restUpsert(
   row: Record<string, unknown>,
   onConflict: string
 ): Promise<void> {
-  const r = await fetch(`${SUPA_URL}/rest/v1/${table}?on_conflict=${encodeURIComponent(onConflict)}`, {
+  const r = await restFetch(`${SUPA_URL}/rest/v1/${table}?on_conflict=${encodeURIComponent(onConflict)}`, {
     method: 'POST',
     headers: restHeaders({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
     body: JSON.stringify(row),
@@ -93,7 +115,7 @@ async function restUpsert(
 }
 
 async function restInsert(table: string, row: Record<string, unknown>): Promise<void> {
-  const r = await fetch(`${SUPA_URL}/rest/v1/${table}`, {
+  const r = await restFetch(`${SUPA_URL}/rest/v1/${table}`, {
     method: 'POST',
     headers: restHeaders({ Prefer: 'return=minimal' }),
     body: JSON.stringify(row),
@@ -104,7 +126,7 @@ async function restInsert(table: string, row: Record<string, unknown>): Promise<
 // 批次 running 行：开始即落库并回读 run_id，供结束 / 异常时 PATCH 同一行终态。
 // 与 collect-school-notices 口径一致：即使后续被运行时终止，库内也能看到未完成批次，而非记录缺失。
 async function restInsertRun(row: Record<string, unknown>): Promise<string> {
-  const r = await fetch(`${SUPA_URL}/rest/v1/collection_runs`, {
+  const r = await restFetch(`${SUPA_URL}/rest/v1/collection_runs`, {
     method: 'POST',
     headers: restHeaders({ Prefer: 'return=representation' }),
     body: JSON.stringify(row),
@@ -117,7 +139,7 @@ async function restInsertRun(row: Record<string, unknown>): Promise<string> {
 
 // 按 run_id PATCH 批次终态（collection_runs 主键为 run_id，非 id）。
 async function restPatchRun(runId: string, patch: Record<string, unknown>): Promise<void> {
-  const r = await fetch(`${SUPA_URL}/rest/v1/collection_runs?run_id=eq.${encodeURIComponent(runId)}`, {
+  const r = await restFetch(`${SUPA_URL}/rest/v1/collection_runs?run_id=eq.${encodeURIComponent(runId)}`, {
     method: 'PATCH',
     headers: restHeaders({ Prefer: 'return=minimal' }),
     body: JSON.stringify(patch),
@@ -188,7 +210,7 @@ function cleanCell(s: string): string {
 // 数据库侧出网 RPC（0020 迁移）：经 pg_net 取页面，绕开 Deno 运行时到部分国内站点的受限链路。
 // 数据库服务器与目标站 DNS/TLS 正常，仅响应偏慢，故 p_timeout 给到 15s。
 async function rpcFetch(u: string): Promise<{ status: number; content: string; error: string }> {
-  const r = await fetch(`${SUPA_URL}/rest/v1/rpc/eg_fetch_html`, {
+  const r = await restFetch(`${SUPA_URL}/rest/v1/rpc/eg_fetch_html`, {
     method: 'POST',
     headers: restHeaders(),
     body: JSON.stringify({ p_url: u, p_timeout: 15000 }),
@@ -360,10 +382,13 @@ Deno.serve(async (req: Request) => {
   let schoolCount = 0;
   const errors: string[] = [];
   let runId = '';
+  let runFinished = false;
 
   // 终态 PATCH 回同一批次行；重试 2 次后仍失败则把错误推入 errors 并在响应中暴露，不再静默吞掉。
+  // runFinished 保证正常 / 异常路径只 PATCH 一次终态。
   const finishRun = async (status: 'running' | 'success' | 'partial' | 'failed', message: string) => {
-    if (!runId) return;
+    if (!runId || runFinished) return;
+    runFinished = true;
     const patch = {
       finished_at: new Date().toISOString(),
       source: SOURCE_SITE,
