@@ -1624,13 +1624,6 @@
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_maj_66631198_1",
-      "major_id": "maj_66631198",
-      "name": "不区分研究方向",
-      "data_year": "2027",
-      "note": "学习方式：全日制 | 学制：3"
-    },
-    {
       "id": "dir_maj_7e2d1b6b_0",
       "major_id": "maj_7e2d1b6b",
       "name": "影视文学创作",
@@ -1876,13 +1869,6 @@
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_maj_797e580c_1",
-      "major_id": "maj_797e580c",
-      "name": "不区分研究方向",
-      "data_year": "2027",
-      "note": "学习方式：全日制 | 学制：3"
-    },
-    {
       "id": "dir_maj_7048b116_0",
       "major_id": "maj_7048b116",
       "name": "博物馆藏品",
@@ -2045,13 +2031,6 @@
     },
     {
       "id": "dir_maj_1da09ab4_0",
-      "major_id": "maj_1da09ab4",
-      "name": "不区分研究方向",
-      "data_year": "2027",
-      "note": "学习方式：全日制 | 学制：3"
-    },
-    {
-      "id": "dir_maj_1da09ab4_1",
       "major_id": "maj_1da09ab4",
       "name": "不区分研究方向",
       "data_year": "2027",
@@ -2282,13 +2261,6 @@
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_maj_636d486c_1",
-      "major_id": "maj_636d486c",
-      "name": "不区分研究方向",
-      "data_year": "2027",
-      "note": "学习方式：全日制 | 学制：3"
-    },
-    {
       "id": "dir_maj_5e2dfe96_0",
       "major_id": "maj_5e2dfe96",
       "name": "不区分研究方向",
@@ -2297,13 +2269,6 @@
     },
     {
       "id": "dir_maj_24590106_0",
-      "major_id": "maj_24590106",
-      "name": "不区分研究方向",
-      "data_year": "2027",
-      "note": "学习方式：全日制 | 学制：3"
-    },
-    {
-      "id": "dir_maj_24590106_1",
       "major_id": "maj_24590106",
       "name": "不区分研究方向",
       "data_year": "2027",
@@ -2667,13 +2632,6 @@
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_maj_4ba8c22a_1",
-      "major_id": "maj_4ba8c22a",
-      "name": "不区分研究方向",
-      "data_year": "2027",
-      "note": "学习方式：全日制 | 学制：3"
-    },
-    {
       "id": "dir_maj_1177429e_0",
       "major_id": "maj_1177429e",
       "name": "地表过程与全球变化",
@@ -2773,13 +2731,6 @@
     },
     {
       "id": "dir_maj_1fb1d034_0",
-      "major_id": "maj_1fb1d034",
-      "name": "不区分研究方向",
-      "data_year": "2027",
-      "note": "学习方式：全日制 | 学制：3"
-    },
-    {
-      "id": "dir_maj_1fb1d034_1",
       "major_id": "maj_1fb1d034",
       "name": "不区分研究方向",
       "data_year": "2027",
@@ -2982,34 +2933,6 @@
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_maj_51f04ed7_4",
-      "major_id": "maj_51f04ed7",
-      "name": "中国画",
-      "data_year": "2027",
-      "note": "学习方式：全日制 | 学制：3"
-    },
-    {
-      "id": "dir_maj_51f04ed7_5",
-      "major_id": "maj_51f04ed7",
-      "name": "绘画（油画、水彩·粉画、版画）",
-      "data_year": "2027",
-      "note": "学习方式：全日制 | 学制：3"
-    },
-    {
-      "id": "dir_maj_51f04ed7_6",
-      "major_id": "maj_51f04ed7",
-      "name": "美术教育",
-      "data_year": "2027",
-      "note": "学习方式：全日制 | 学制：3"
-    },
-    {
-      "id": "dir_maj_51f04ed7_7",
-      "major_id": "maj_51f04ed7",
-      "name": "书法",
-      "data_year": "2027",
-      "note": "学习方式：全日制 | 学制：3"
-    },
-    {
       "id": "dir_maj_3d5acec4_0",
       "major_id": "maj_3d5acec4",
       "name": "视觉传达设计与品牌传播",
@@ -3122,13 +3045,6 @@
       "note": "学习方式：全日制 | 学制：3"
     },
     {
-      "id": "dir_maj_1ddd32cb_1",
-      "major_id": "maj_1ddd32cb",
-      "name": "不区分研究方向",
-      "data_year": "2027",
-      "note": "学习方式：全日制 | 学制：3"
-    },
-    {
       "id": "dir_maj_70560d66_0",
       "major_id": "maj_70560d66",
       "name": "旅游规划与目的地管理",
@@ -3137,20 +3053,6 @@
     },
     {
       "id": "dir_maj_70560d66_1",
-      "major_id": "maj_70560d66",
-      "name": "旅游文化创意与旅游企业发展",
-      "data_year": "2027",
-      "note": "学习方式：全日制 | 学制：3"
-    },
-    {
-      "id": "dir_maj_70560d66_2",
-      "major_id": "maj_70560d66",
-      "name": "旅游规划与目的地管理",
-      "data_year": "2027",
-      "note": "学习方式：全日制 | 学制：3"
-    },
-    {
-      "id": "dir_maj_70560d66_3",
       "major_id": "maj_70560d66",
       "name": "旅游文化创意与旅游企业发展",
       "data_year": "2027",

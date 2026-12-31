@@ -16,6 +16,6 @@ on conflict (id) do update set college_id=excluded.college_id,code=excluded.code
 const dv = p.directions.map(d => `('${e(d.id)}','${e(d.major_id)}','${e(d.name)}','${e(d.data_year)}','已核验',now())`).join(',');
 fs.writeFileSync(out + 'directions.sql',
   `insert into public.admission_directions (id,major_id,name,data_year,status,fetched_at) values ${dv}
-on conflict (id) do update set name=excluded.name,data_year=excluded.data_year;`, 'utf8');
+on conflict (major_id,name,data_year) do nothing;`, 'utf8');
 
 console.error('colleges', p.colleges.length, 'majors', p.majors.length, 'directions', p.directions.length);

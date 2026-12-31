@@ -16,6 +16,7 @@ const colleges = [];
 const majors = [];
 const directions = [];
 const colByKey = new Map();
+const dirSeen = new Set();
 
 for (const m of parsed.majors) {
   const colCode = (m.college.match(/^\d{3}/) || [''])[0];
@@ -40,12 +41,16 @@ for (const m of parsed.majors) {
     code: m.code, name: m.name, degree: m.degree, data_year: year,
     source_site: sourceSite, note: noteParts.join(' | '),
   });
-  for (let di = 0; di < m.directions.length; di++) {
-    const d = m.directions[di];
-    // 方向 id 用 major_id + 序号，避免 8 位哈希碰撞导致同一 major 下 id 重复
+  let di = 0;
+  for (const d of m.directions) {
+    // 同一专业下同名方向去重，匹配唯一索引 (major_id,name,data_year)
+    const dkey = majId + '|' + d + '|' + year;
+    if (dirSeen.has(dkey)) continue;
+    dirSeen.add(dkey);
     const dirId = 'dir_' + majId + '_' + di;
     const dnote = [m.study && '学习方式：' + m.study, m.years && '学制：' + m.years].filter(Boolean).join(' | ');
     directions.push({ id: dirId, major_id: majId, name: d, data_year: year, note: dnote });
+    di++;
   }
 }
 
