@@ -342,12 +342,16 @@ Deno.serve(async (req: Request) => {
     // 2) 读取现有指纹（按 id 比对）；历史条目保留不删
     let existing: Record<string, unknown>[] = [];
     try {
-      existing = await restGet('hot_news', 'id,content_hash,source_id');
+      existing = await restGet('hot_news', 'id,content_hash,source_id,url');
     } catch (e) {
       errors.push(`读取现有记录: ${e instanceof Error ? e.message : String(e)}`);
     }
     const existingHash = new Map<string, string>();
-    for (const row of existing) existingHash.set(String(row.id), String(row.content_hash ?? ''));
+    const existingByUrl = new Map<string, Record<string, unknown>>();
+    for (const row of existing) {
+      existingHash.set(String(row.id), String(row.content_hash ?? ''));
+      if (String(row.url ?? '')) existingByUrl.set(String(row.url), row);
+    }
 
     let totalCollected = 0;
     let totalInserted = 0;
@@ -366,20 +370,22 @@ Deno.serve(async (req: Request) => {
         collected = items.length;
         totalCollected += collected;
 
-        // 跨来源按 URL 去重
-        const seenUrl = new Set<string>();
+        // 跨来源、跨批次按 URL 去重：同一链接收敛到同一行，避免跨类别/跨源重复入库
+        const seenUrl = new Set<string>(existing.map((r) => String(r.url ?? '')));
         for (const item of items) {
-          if (seenUrl.has(item.url)) continue;
+          if (!item.url || seenUrl.has(item.url)) continue;
           seenUrl.add(item.url);
 
-          const prev = existingHash.get(item.id);
-          if (prev !== undefined && prev === item.content_hash) {
+          const prevRow = existingByUrl.get(item.url);
+          const prevId = prevRow ? String(prevRow.id) : item.id;
+          const prevHash = prevRow ? String(prevRow.content_hash ?? '') : existingHash.get(item.id);
+          if (prevHash !== undefined && prevHash === item.content_hash) {
             skipped++;
             continue;
           }
           try {
-            await restUpsert('hot_news', { ...item, fetched_at: new Date().toISOString() }, 'id');
-            if (prev === undefined) inserted++;
+            await restUpsert('hot_news', { ...item, id: prevId, fetched_at: new Date().toISOString() }, 'id');
+            if (prevRow === undefined) inserted++;
             else updated++;
           } catch (e) {
             sourceErr = e instanceof Error ? e.message : String(e);
