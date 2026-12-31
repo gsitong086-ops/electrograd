@@ -26,7 +26,7 @@ index.html                          # 前端单页（视图、交互、本地/�
 docs/                               # 使用/维护/备份恢复手册
 collect/
   supabase/functions/<slug>/index.ts  # 三枚后端函数
-  migrations/0001..0022*.sql         # 表、索引、RLS、Cron、RPC 迁移
+  migrations/0001..0023*.sql         # 表、索引、RLS、Cron、RPC 迁移
   round9/                             # 各轮验收报告与历史 SQL 快照
   COLLECTION_PLAN.md                  # 采集方案与边界
 ```
@@ -35,6 +35,8 @@ collect/
 - 主数据 `electrograd_workspace_2027_v2`（数据 version 4）
 - 救援备份 `electrograd_rescue_v1`（含 `_<tag>` 分标签）
 - 专注会话 `electrograd_focus_session_v1`
+
+云端个人数据：`workspaces`（当前工作区，RLS `auth.uid()=user_id`）；`workspace_backups`（应用级云端历史备份，每账号保留最近 10 份，RLS 同口径，authenticated 仅 select/insert/delete）。
 
 ## 三、后端函数与调度
 

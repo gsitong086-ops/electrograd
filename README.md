@@ -2,7 +2,7 @@
 
 线上地址：https://gsitong086-ops.github.io/electrograd/
 
-个人考研信息与备考工作台：本地优先保存，可选用账号云端同步；政策、简章、目录、分数线、院校通知与时政热点由 Supabase 定时函数采集入库，前端只读展示。
+个人考研信息与备考工作台：登录后以 Supabase 云端为准自动同步，LocalStorage 仅作缓存与离线辅助；政策、简章、目录、分数线、院校通知与时政热点由 Supabase 定时函数采集入库，前端只读展示。
 
 ## 一、本地启动
 
@@ -25,7 +25,7 @@ deploy/
     │   ├── collect-admission/          # 研招网栏目/国家线采集（v8）
     │   ├── collect-news/              # 政策/院校/行业热点采集（v7）
     │   └── collect-school-notices/    # 院校通知采集（v12）
-    ├── migrations/                    # 数据库表、索引、RLS、Cron 迁移 SQL（0001–0022）
+    ├── migrations/                    # 数据库表、索引、RLS、Cron 迁移 SQL（0001–0023）
     ├── round9/                        # 各轮验收报告与历史 SQL 快照
     └── COLLECTION_PLAN.md             # 采集方案与边界说明
 ```
@@ -58,10 +58,11 @@ deploy/
 | hot_news | 时政热点/政策资讯 |
 | hot_news_runs | 热点采集批次 |
 | workspaces | 登录用户云端个人数据（RLS 按 `user_id` 隔离） |
+| workspace_backups | 应用级云端历史备份（每账号保留最近 10 份，RLS 同口径隔离） |
 
 ## 五、备份与恢复
 
-见 [`docs/BACKUP_RECOVERY.md`](docs/BACKUP_RECOVERY.md)。前端备份面板支持导出 JSON、导入恢复、救援备份与回收站；采集数据的库内备份与回滚方式见该手册。
+见 [`docs/BACKUP_RECOVERY.md`](docs/BACKUP_RECOVERY.md)。登录后自动在云端留存历史备份（可查看/恢复）；前端面板另支持本地 JSON 导出、导入恢复、救援备份与回收站；采集数据的库内备份与回滚方式见该手册。
 
 ## 六、手册
 

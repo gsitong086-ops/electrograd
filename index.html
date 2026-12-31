@@ -1131,7 +1131,7 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
 <section class="page" id="page-backup">
   <div class="section-head"><h3>数据备份与恢复</h3></div>
   <div class="info-box">
-    网站会自动将数据保存在当前浏览器中。为了防止浏览器数据清理、电脑更换等情况造成数据丢失，建议定期导出 JSON 备份。
+    未登录时数据保存在当前浏览器；登录后以云端为准自动同步，并在云端留存历史备份，清缓存、换浏览器或换设备后重新登录即可恢复。下方 JSON 导出作为额外留底手段。
   </div>
 
   <div class="backup-panel" style="margin-top:18px">
@@ -1166,7 +1166,7 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
   <div class="backup-panel" style="margin-top:15px">
     <div class="backup-card">
       <h4>云端工作区</h4>
-      <p id="cloudStatusText">未登录时仅保存到当前浏览器。登录后自动与当前账号的云端工作区同步。</p>
+      <p id="cloudStatusText">未登录时仅保存到当前浏览器。登录后以云端工作区为准自动同步，并自动留存云端历史备份；历史备份见下方「云端历史备份」卡片。</p>
       <button class="btn light" id="migrateBtn" onclick="migrateLocalDataToCloud()">首次上传本地数据到云端</button>
     </div>
     <div class="backup-card" id="cloudConflictBox" style="display:none">
@@ -1176,6 +1176,18 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
         <button class="btn gray small" onclick="resolveCloudConflict('cloud')">以云端为准</button>
         <button class="btn small" onclick="resolveCloudConflict('local')">保留本地并上传</button>
       </div>
+    </div>
+  </div>
+
+  <div class="backup-panel" style="margin-top:15px">
+    <div class="backup-card">
+      <h4>云端历史备份</h4>
+      <p>登录后自动在云端留存当前工作区快照（任务、课程、资料、日程、信息、院校、专注记录、画像），按账号隔离；每账号保留最近 10 份，可从历史备份恢复。</p>
+      <div class="row">
+        <button class="btn" id="cloudBackupBtn" onclick="createCloudBackup('manual')">立即创建云端备份</button>
+        <button class="btn gray small" onclick="loadCloudBackups(true)">刷新</button>
+      </div>
+      <div id="cloudBackupList" style="margin-top:10px"></div>
     </div>
   </div>
 
@@ -1721,6 +1733,176 @@ async function migrateLocalDataToCloud(){
   }
 }
 
+// ==================== 云端历史备份（应用级，按账号隔离） ====================
+const BACKUP_KEEP = 10;
+let lastAutoBackupAt = 0;
+let onLoginBackupDone = false;
+let cloudBackups = [];
+
+// 构建工作区快照：剔除只读采集段（通知/学院/专业/方向），只保留个人数据
+function backupSnapshot(){
+  const snap=JSON.parse(JSON.stringify(db));
+  delete snap.notices; delete snap.colleges; delete snap.majors; delete snap.directions;
+  const summary={
+    tasks:(snap.tasks||[]).length,
+    courses:(snap.courses||[]).length,
+    resources:(snap.resources||[]).length,
+    events:(snap.events||[]).length,
+    infos:(snap.infos||[]).length,
+    schools:(snap.schools||[]).length,
+    focusSessions:(snap.focusSessions||[]).length,
+    trashed:(snap.trashed||[]).length
+  };
+  return {snap,summary};
+}
+
+// 完整性校验：必备业务数组必须存在且为数组，避免空/残缺数据进入备份或覆盖当前数据
+function backupDataUsable(data){
+  if(!data||typeof data!=='object') return false;
+  return ['tasks','courses','resources','events','infos','schools','focusSessions']
+    .every(k=>Array.isArray(data[k]));
+}
+
+const BACKUP_SUMMARY_LABELS={tasks:'任务',courses:'课程',resources:'资料',events:'日程',infos:'信息',schools:'院校',focusSessions:'专注'};
+function backupSummaryText(summary){
+  if(!summary) return '';
+  return Object.keys(BACKUP_SUMMARY_LABELS)
+    .map(k=>`${BACKUP_SUMMARY_LABELS[k]} ${summary[k]||0}`).join(' · ');
+}
+
+async function currentCloudUserId(){
+  if(!supabaseAvailable||!supabaseClient) return null;
+  const {data:ud}=await supabaseClient.auth.getUser();
+  return ud?.user?.id||null;
+}
+
+function backupTypeLabel(t){
+  return {auto:'自动',manual:'手动','on-login':'登录时','restore-point':'恢复前快照'}[t]||t||'备份';
+}
+
+// 登录/云端数据加载完成后留存一份快照（每次会话仅一次）
+function scheduleOnLoginBackup(){
+  if(onLoginBackupDone) return;
+  onLoginBackupDone=true;
+  setTimeout(()=>{ createCloudBackup('on-login'); },1500);
+}
+
+// 页面打开期间的定时自动备份：已登录、有未同步修改、距上次自动备份超 30 分钟才执行
+function schedulePeriodicBackup(){
+  setInterval(()=>{
+    if(!cloudSyncUserId || cloudSyncPaused || !cloudLocalDirty) return;
+    if(Date.now()-lastAutoBackupAt < 30*60*1000) return;
+    createCloudBackup('auto');
+  },5*60*1000);
+}
+
+// 创建云端备份。type: auto / manual / on-login / restore-point
+async function createCloudBackup(type='manual'){
+  if(!supabaseAvailable||!supabaseClient){ updateSyncStatus('离线模式：云端不可用','#999'); return {ok:false,reason:'offline'}; }
+  const uid2=await currentCloudUserId();
+  if(!uid2){ updateSyncStatus('仅本地保存，未登录','#999'); return {ok:false,reason:'anon'}; }
+
+  const {snap,summary}=backupSnapshot();
+  if(!backupDataUsable(snap)){ console.warn('备份内容不完整，未写入云端'); return {ok:false,reason:'invalid'}; }
+  const total=Object.values(summary).reduce((n,x)=>n+(Number(x)||0),0);
+  if(total===0 && type!=='restore-point'){ return {ok:false,reason:'empty'}; }
+
+  try{
+    const {data,error}=await supabaseClient.from('workspace_backups')
+      .insert({user_id:uid2, data:snap, version:VERSION, backup_type:type, summary, status:'ok'})
+      .select('id').maybeSingle();
+    if(error) throw error;
+    if(type==='auto') lastAutoBackupAt=Date.now();
+    await pruneOldBackups(uid2);
+    await loadCloudBackups();
+    updateSyncStatus('云端备份已保存','#16a34a');
+    return {ok:true,id:data?.id};
+  }catch(e){
+    console.error('云端备份失败：',e);
+    updateSyncStatus('云端备份失败，已保留本地数据','#dc2626');
+    return {ok:false,reason:String(e?.message||e)};
+  }
+}
+
+// 每账号仅保留最近 BACKUP_KEEP 份，超出删除最旧（含 restore-point，统一配额）
+async function pruneOldBackups(uid2){
+  const {data:all}=await supabaseClient.from('workspace_backups')
+    .select('id,created_at').eq('user_id',uid2).order('created_at',{ascending:false});
+  if(!Array.isArray(all)||all.length<=BACKUP_KEEP) return;
+  const stale=all.slice(BACKUP_KEEP).map(x=>x.id);
+  await supabaseClient.from('workspace_backups').delete().in('id',stale);
+}
+
+async function loadCloudBackups(){
+  const list=document.getElementById('cloudBackupList');
+  if(!list) return;
+  if(!supabaseAvailable||!supabaseClient){ list.innerHTML='<div class="task-meta">未登录或云端不可用，仅本地保存。</div>'; return; }
+  const uid2=await currentCloudUserId();
+  if(!uid2){ list.innerHTML='<div class="task-meta">登录后可查看云端历史备份。</div>'; return; }
+  try{
+    const {data,error}=await supabaseClient.from('workspace_backups')
+      .select('id,backup_type,summary,status,error,version,created_at')
+      .eq('user_id',uid2).order('created_at',{ascending:false}).limit(50);
+    if(error) throw error;
+    cloudBackups=Array.isArray(data)?data:[];
+    renderCloudBackups();
+  }catch(e){
+    console.warn('云端备份列表读取失败',e);
+    list.innerHTML='<div class="task-meta">备份列表读取失败，可重试。</div>';
+  }
+}
+
+function renderCloudBackups(){
+  const list=document.getElementById('cloudBackupList');
+  if(!list) return;
+  if(!cloudBackups.length){ list.innerHTML='<div class="task-meta">暂无云端历史备份。</div>'; return; }
+  list.innerHTML=cloudBackups.map(b=>{
+    const t=new Date(b.created_at).toLocaleString('zh-CN');
+    const err=b.status==='failed'?` · <span style="color:#dc2626">${esc(b.error||'失败')}</span>`:'';
+    return `<div class="backup-card" style="margin:6px 0">
+      <div class="row" style="justify-content:space-between">
+        <div><strong>${esc(backupTypeLabel(b.backup_type))}</strong> <span class="task-meta">${esc(t)}</span>${err}</div>
+        <button class="btn gray small" onclick="restoreCloudBackup('${b.id}')">恢复</button>
+      </div>
+      <div class="task-meta">${esc(backupSummaryText(b.summary))}</div>
+    </div>`;
+  }).join('');
+}
+
+async function restoreCloudBackup(id){
+  const b=cloudBackups.find(x=>x.id===id);
+  if(!b) return;
+  if(b.status!=='ok'){ alert('该备份标记为失败，不可恢复。'); return; }
+  const ok=confirm(`将从「${backupTypeLabel(b.backup_type)}」备份（${new Date(b.created_at).toLocaleString('zh-CN')}）恢复当前账号数据。\n恢复前会自动留存一份当前云端快照，确认继续？`);
+  if(!ok) return;
+  const uid2=await currentCloudUserId();
+  if(!uid2) return;
+  try{
+    const {data:full,error:fe}=await supabaseClient.from('workspace_backups')
+      .select('data,summary').eq('id',id).eq('user_id',uid2).maybeSingle();
+    if(fe||!full) throw fe||new Error('备份记录不存在');
+    if(!backupDataUsable(full.data)){ alert('备份内容不完整，已中止恢复，未覆盖当前数据。'); return; }
+
+    // 恢复前先把当前云端工作区存为 restore-point，便于回退
+    const {snap:cur}=backupSnapshot();
+    await supabaseClient.from('workspace_backups')
+      .insert({user_id:uid2,data:cur,version:VERSION,backup_type:'restore-point',summary:b.summary||{},status:'ok'});
+
+    const writeTime=new Date().toISOString();
+    const {error:upd}=await supabaseClient.from('workspaces')
+      .update({data:full.data,updated_at:writeTime}).eq('user_id',uid2);
+    if(upd) throw upd;
+
+    cloudLastWriteMs=new Date(writeTime).getTime();
+    await loadCloudData({id:uid2},{force:true});
+    await loadCloudBackups();
+    alert('已从云端备份恢复。');
+  }catch(e){
+    console.error('备份恢复失败：',e);
+    alert('恢复失败：'+(e?.message||e));
+  }
+}
+
 function uid(){
   return Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 }
@@ -2171,6 +2353,8 @@ async function loadCloudData(user, options={}){
 
     updateSyncStatus('已同步','#16a34a');
 
+    scheduleOnLoginBackup();
+
     return true;
 
   }catch(e){
@@ -2319,6 +2503,8 @@ async function initAuth(){
 
     currentUserId=user.id;
     cloudSyncUserId=user.id;
+    onLoginBackupDone=false;
+    lastAutoBackupAt=0;
 
     updateAuthStatus(user);
 
@@ -2725,7 +2911,7 @@ function go(name){
   if(name==='calendar')renderCalendar();
   if(name==='focus')renderFocusStats();
   if(name==='stats')renderStats();
-  if(name==='backup')renderBackupStats();
+  if(name==='backup'){ renderBackupStats(); loadCloudBackups(); }
 }
 
 document.querySelectorAll('.nav button').forEach(b=>{
@@ -6219,7 +6405,7 @@ renderCalendar();
 restoreFocus();
 updateTimerDisplay();
 // SDK 就绪后：先恢复登录会话与云端工作区（已登录则自动加载，未登录保持本地），再拉取公开时政热点
-ensureSupabase().then(()=>{ initAuth(); loadCloudNews(); subscribeCloudNewsRealtime(); startNewsPolling(); });
+ensureSupabase().then(()=>{ initAuth(); loadCloudNews(); subscribeCloudNewsRealtime(); startNewsPolling(); schedulePeriodicBackup(); });
 
 // 按 URL hash 恢复上次所在页面（外链跳转返回 / 页面重载后不再落回总览）
 (function restoreHash(){
@@ -6227,6 +6413,10 @@ ensureSupabase().then(()=>{ initAuth(); loadCloudNews(); subscribeCloudNewsRealt
   if(h && document.getElementById('page-'+h)) go(h);
 })();
 // 云端 SDK 与登录态恢复延迟到用户打开登录面板 / 备份页时按需加载，保证首屏本地模式快速打开
+
+window.addEventListener('offline',()=>{
+  updateSyncStatus('离线模式：网络断开，修改先保存在本机','#dc2626');
+});
 
 window.addEventListener('online',()=>{
   if(cloudSyncUserId && !cloudSyncPaused && cloudLocalDirty){
