@@ -1,0 +1,10 @@
+# round12 中间产物（可由 parse_input.mjs + import_exam_subjects.mjs 重建），不入仓
+*.sql
+*.json
+batches/
+
+# 一次性探测 / 写库 / 对账工具脚本（引用本地临时令牌文件路径，不入库）
+# 仅保留可复现数据解析器与导入执行器
+*.mjs
+!parse_input.mjs
+!import_exam_subjects.mjs

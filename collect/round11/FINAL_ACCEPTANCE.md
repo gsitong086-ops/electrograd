@@ -30,8 +30,8 @@
 | hot_news | 514 | 7 站点来源（研招网/政府网/人民网×3/教育部/中科院） |
 | workspaces | 1 | 个人工作区（仅 profile + examDate，个人业务数组为空） |
 | workspace_backups | 0 | 受控写入/回读/清理已实测（见 A）；真实登录态自动备份待用户态验证（见 B） |
-| admission_exam_subjects | 0 | 0025 新建，待明细导入 |
-| admission_exam_subject_versions | 0 | 版本快照表，待留痕 |
+| admission_exam_subjects | 373 | 0025 建表；round12 已完成 373 条择校明细入库对账（详见 `collect/round12/FINAL_ACCEPTANCE.md`） |
+| admission_exam_subject_versions | 373 | round12 每条主表 1 条 import 初始快照 |
 
 批次回读（2027-01-01）：school-notices partial 5 / failed 3；yz.chsi.com.cn success 5 / partial 4；hot_news_runs success 12902 / failed 50（50 条 failed 均为早期链路超时历史批次，最近一轮 8 源全部 success）。
 Edge Function 线上状态：collect-school-notices v12 ACTIVE、collect-news v7 ACTIVE、collect-admission v8 ACTIVE（GET `/functions` 回读版本与状态）。
@@ -62,7 +62,7 @@ Edge Function 线上状态：collect-school-notices v12 ACTIVE、collect-news v7
 
 ## 四、B. 已部署或代码就位，未做真实用户态 / 真实数据验证
 
-1. **择校模块交互的真实数据复核**：筛选、反向找学校、对比、收藏、分页在空表下仅验证空态与控件可用；待 373 条明细入库后，需用真实记录复核命中、对比、收藏持久化与分页。
+1. **择校模块交互的真实数据复核**：已在 round12 用 373 条真实记录完成复核——筛选命中、对比表、收藏持久化、分页、详情跳转、刷新留存、桌面与窄屏视口均实测通过，详见 `collect/round12/FINAL_ACCEPTANCE.md`。
 2. **云端备份真实登录态创建 / 回读 / 恢复**：DB 层受控写入已实测（见 A10）；前端代码链路完备——定时调度（5 分钟轮询、30 分钟间隔、脏数据才备）、快照可用性校验、空内容跳过、按账号配额裁剪、回读列表、恢复前留 restore-point 快照、失败保留本地。但当前无登录态 / 受控测试账号，未实测真实账号下的自动备份、恢复覆盖、跨浏览器/跨设备恢复；`workspace_backups` 仍为 0。现有工作区个人业务数据为空，空快照被设计为跳过占位，故未产生登录基线备份。
 3. **清缓存 / 重新登录 / 跨浏览器 / 跨设备恢复**：代码具备 rescue 多标签备份（导入前 / 云端覆盖前 / 切号前 / 冲突保留前 / 恢复前）、冲突处理 `enterCloudConflict`、账号切换前留存；未在第二浏览器 / 第二设备与真实账号下验证隔离与恢复。
 4. **后端加固后的健康批次**：collect-news 最近一轮 8 源全部 success（本轮回读实证）；notices v12 的 body 读取超时兜底与终态幂等已部署，其加固后的完整健康批次需等待下一次调度跑完回读终态。
@@ -83,13 +83,7 @@ Edge Function 线上状态：collect-school-notices v12 ACTIVE、collect-news v7
 
 ## 六、D. 唯一仍需用户提供
 
-**373 条初试专业课择校明细的逐条可读正文**。
-
-- 当前会话历史、工程目录、各轮备份 / 缓存、下载 / 桌面 / 文档目录均未检索到原始 docx / xlsx 逐条正文；三份任务附件只含任务口径、统计线索与异常规则，不含逐条学校 / 专业 / 代码 / 组合。
-- 取得方式（二选一即可）：
-  1. 在本会话直接粘贴逐条正文（校名 / 层次 / 专业 / 科目组合 / 代码 / 备注等列）；
-  2. 指明本机可读取的文件绝对路径（可读的 docx / xlsx / 纯文本 / JSON）。
-- 明细到达前：`admission_exam_subjects` 与版本表保持 0 行；**不模拟、不猜测、不用搜索结果或总数线索冒充原表**。明细到达后走 `import_exam_subjects.mjs` 生成幂等 SQL，执行并回读核对解析总数、成功 / 失败 / 重复、按学校与组合分布、版本记录数。
+**已由 round12 完成**：373 条初试专业课择校明细已在会话内提供并全部入库、云端回读对账通过，详见 `collect/round12/FINAL_ACCEPTANCE.md`。本节保留为历史分级记录；入库口径：不模拟、不猜测、不用搜索结果冒充原表；未核验条目标「待官方目录核验」。
 
 ## 七、回滚点与未做事项
 
