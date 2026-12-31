@@ -26,7 +26,7 @@ index.html                          # 前端单页（视图、交互、本地/�
 docs/                               # 使用/维护/备份恢复手册
 collect/
   supabase/functions/<slug>/index.ts  # 三枚后端函数
-  migrations/0001..0024*.sql         # 表、索引、RLS、Cron、RPC 迁移
+  migrations/0001..0025*.sql         # 表、索引、RLS、Cron、RPC 迁移
   round9/                             # 各轮验收报告与历史 SQL 快照
   COLLECTION_PLAN.md                  # 采集方案与边界
 ```
@@ -64,8 +64,10 @@ collect/
 | hot_news | 时政热点/政策资讯 |
 | hot_news_runs | 热点批次 |
 | workspaces | 登录用户云端个人数据，RLS 四策略均 `auth.uid()=user_id` |
+| admission_exam_subjects | 初试专业课择校记录（原始/标准化校名与专业、专业课名称/代码、组合、门数、层次、source_target_year/official_verified_year/year_status、change_year/change_status、verify_status、suspect_flag、追溯字段；FK `school_id→admission_schools(id) ON DELETE RESTRICT`，school_id 可空） |
+| admission_exam_subject_versions | 择校科目记录版本快照（jsonb，FK `subject_id` cascade） |
 
-RLS 现状（已审计）：全部 12 张表 `relrowsecurity=true`；采集表 anon+authenticated 仅 SELECT；无 anon 写策略；workspaces 用户只能读写自己的行。
+RLS 现状（已审计）：全部 14 张表 `relrowsecurity=true`；采集表 anon+authenticated 仅 SELECT；无 anon 写策略；workspaces 用户只能读写自己的行。
 
 ## 五、部署与更新流程
 
@@ -91,7 +93,7 @@ RLS 现状（已审计）：全部 12 张表 `relrowsecurity=true`；采集表 a
 
 ### 5.3 数据库变更
 
-- 新增表 / 索引 / RLS / Cron / RPC 一律写新的迁移 SQL（顺延 `0025_*.sql`），在 Supabase SQL 编辑器或管理查询执行。
+- 新增表 / 索引 / RLS / Cron / RPC 一律写新的迁移 SQL（顺延 `0026_*.sql`），在 Supabase SQL 编辑器或管理查询执行。
 - 线上数据修复前先建备份表（CTAS 快照），删除 / 更新后复核计数与外键完整性。
 
 ## 六、日常排障
