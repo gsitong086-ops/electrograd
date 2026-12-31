@@ -1056,7 +1056,7 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
 
   <div class="section-head" style="margin-top:18px"><h3>相关专业方向参考 · 可交叉比较（不替你定方向）</h3></div>
   <div class="info-box compact">
-    下列为与电子、信息、硬件、通信、测控、计算机等领域存在合理关联的方向通识参考，仅用于横向了解与比较；<b>不代表报考建议，也不替你选定专业或院校</b>。各方向具体招生院校、研究方向、初试科目、名额、分数线以目标院校当年硕士招生目录与官方公示为准；2028 届尚未公布的信息见院校库「官方暂未公布」。
+    下列为与电子、信息、硬件、通信、测控、计算机等领域存在合理关联的方向通识参考，仅用于横向了解与比较；<b>不代表报考建议，也不替你选定专业或院校</b>。各方向具体招生院校、研究方向、初试科目、名额、分数线以目标院校当年硕士招生目录与官方公示为准；2028 届尚未收录的信息在院校库标注为「当前数据库尚未收录」。
   </div>
   <div class="card" id="majorsRefList"></div>
 </section>
@@ -1107,6 +1107,7 @@ window.__EG_SEED__ = {"version":2,"infos":[{"id":"1cee0a9c033086d1","title":"202
     <button class="btn gray small" id="schoolFavOnly" onclick="toggleSchoolFavOnly()">只看收藏</button>
     <button class="btn gray small" onclick="resetSchoolFilters()">重置条件</button>
   </div>
+  <div class="info-box compact" id="schoolUnmatchedNote" style="display:none"></div>
   <div class="info-box compact" id="schoolCodeNote" style="display:none"></div>
   <div class="card table-wrap" id="schoolList"></div>
   <div class="pager" id="schoolPager"></div>
@@ -5076,6 +5077,12 @@ function toggleSchoolFavOnly(){
 
 // 筛选条件变化时重置到第一页；翻页 / 每页条数切换不重置
 function schoolFilterChanged(){ jumpFromMajor=false; schoolPage=1; renderSchools(); }
+function goSchoolsByKeyword(kw,code){
+  jumpFromMajor=false;
+  const inp=document.getElementById('schoolSearch'); if(inp) inp.value=kw||'';
+  if(code) schoolCodeFilter=code;
+  schoolPage=1; go('schools'); renderSchools();
+}
 function resetSchoolFilters(){
   ['schoolSearch','schoolFilter','schoolTierFilter','schoolTypeFilter','schoolPlanFilter','schoolMajorFilter','schoolResearchFilter','schoolExamFilter','schoolCohortFilter'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
   const sort=document.getElementById('schoolSort'); if(sort) sort.value='default';
@@ -5414,7 +5421,10 @@ function renderSchools(){
     el.value=values.includes(oldV)?oldV:'';
   };
   const researches=[...new Set(db.schools.map(x=>(x.research||'').trim()).filter(Boolean))];
-  const exams=[...new Set(db.schools.map(x=>(x.examSubjects||'').trim()).filter(Boolean))];
+  const exams=[...new Set([
+    ...db.schools.map(x=>(x.examSubjects||'').trim()).filter(Boolean),
+    ...(db.examSubjects||[]).map(x=>(x.subjectCombo||x.stdSubjectName||'').trim()).filter(Boolean)
+  ])];
   fillSelect('schoolResearchFilter','全部研究方向',researches);
   fillSelect('schoolExamFilter','全部考试科目',exams);
 
@@ -5438,8 +5448,17 @@ function renderSchools(){
     }
     return cohortOf(x);
   };
+  // 373 汇总记录的原始校名 / 简称与专业名并入检索文本，支持简称、别名搜索（标准化名仅作辅助，不重复建院校）
+  const examAliasBySchool={};
+  const examSubjBySchool={};
+  (db.examSubjects||[]).forEach(a=>{
+    if(!a.schoolId) return;
+    examAliasBySchool[a.schoolId]=(examAliasBySchool[a.schoolId]||'')+' '+(a.rawSchoolName||'')+' '+(a.stdSchoolName||'')+' '+(a.rawMajorName||'')+' '+(a.stdMajorName||'');
+    const subj=(a.subjectCombo||a.stdSubjectName||'').trim();
+    if(subj) examSubjBySchool[a.schoolId]=(examSubjBySchool[a.schoolId]||'')+' '+subj;
+  });
   const matches=x=>{
-    const hay=((x.name||'')+' '+(x.region||'')+' '+(x.college||'')+' '+(x.code||'')+' '+(x.degree||'')+' '+(x.major||'')+' '+(x.research||'')+' '+(x.examSubjects||'')+' '+(x.dataYear||'')+' '+(x.note||'')+' '+majorTextOf(x.id)).toLowerCase();
+    const hay=((x.name||'')+' '+(x.region||'')+' '+(x.college||'')+' '+(x.code||'')+' '+(x.degree||'')+' '+(x.major||'')+' '+(x.research||'')+' '+(x.examSubjects||'')+' '+(x.dataYear||'')+' '+(x.note||'')+' '+majorTextOf(x.id)+' '+(examAliasBySchool[x.id]||'')).toLowerCase();
     return hay.includes(q)&&
       (!f||(x.region||'').trim()===f)&&
       (!tf||tierOf(x)===tf)&&
@@ -5447,7 +5466,7 @@ function renderSchools(){
       (!pf||x.tier===pf)&&
       (!mf||(x.major||'').trim()===mf||majorTextOf(x.id).toLowerCase().includes(mf.toLowerCase()))&&
       (!rf||(x.research||'').trim()===rf)&&
-      (!ef||(x.examSubjects||'').trim()===ef)&&
+      (!ef||(x.examSubjects||'').trim()===ef||(examSubjBySchool[x.id]||'').toLowerCase().includes(ef.toLowerCase()))&&
       (!cfCohort||schoolCohortOf(x)===cfCohort)&&
       (!schoolFavOnly||x.favorite);
   };
@@ -5544,6 +5563,16 @@ function renderSchools(){
     if(pCollected.length){
       html+=`<div class="group-title">采集候选（${collected.length}）</div>`+list(pCollected);
     }
+  }
+
+  const unmatchedEx=(db.examSubjects||[]).filter(a=>!a.schoolId);
+  const un=document.getElementById('schoolUnmatchedNote');
+  if(un){
+    if(unmatchedEx.length){
+      un.style.display='';
+      const names=unmatchedEx.map(a=>a.rawSchoolName||a.stdSchoolName).filter(Boolean).join('、');
+      un.innerHTML=`有 ${unmatchedEx.length} 条汇总参考资料尚未关联到院校（${esc(names)}）。<a href="javascript:void(0)" onclick="go('exam-subjects')">前往择校资料查看并人工关联 ↗</a>`;
+    }else{ un.style.display='none'; }
   }
 
   const codeNote=document.getElementById('schoolCodeNote');
@@ -5743,8 +5772,72 @@ function examCard(x){
         <span><b>核验状态</b> <span class="tag gray">${esc(statusLabel)}</span></span>
       </div>
       ${noteLine}${sourceLine}
+      ${x.changeYear?examChangeNoteHtml(x):''}
       <div class="school-links">${officialLink}<a href="javascript:void(0)" onclick="openExamSchoolDetail('${x.id}')">院校详情 ↗</a></div>
     </div>`;
+}
+
+// 院校详情：该校在 373 条择校汇总资料中的记录（参考资料，非官方目录）
+function examRecordsOf(schoolId){
+  return (db.examSubjects||[]).filter(a=>a.schoolId===schoolId);
+}
+
+// 改考解释：严格区分「原始汇总标注」与「官方已核验」；缺新旧科目时一律留空待核验，不猜测
+function examChangeNoteHtml(x){
+  if(!x.changeYear) return '';
+  const verified=!!x.verifyUrl;
+  const src=[x.sourceDoc,x.sourceLoc].filter(Boolean).join(' · ');
+  const verifyRow=(label,val)=>`<div class="cat-field-row"><span class="cat-code">${esc(label)}</span><span class="cat-name">${val?esc(val):'<span class="task-meta">待官方公告核验</span>'}</span></div>`;
+  const intro=verified
+    ? '已依据学校官方公告核验本次改考，具体科目以公告为准。'
+    : `原始汇总资料标注该校 ${x.changeYear} 年起初试专业课科目调整；新旧科目、调整内容尚未从学校官方公告核验，下表科目为汇总参考口径，不代表官方最终目录。`;
+  return `
+  <details class="cat-detail" open>
+    <summary><span class="cat-name">改考说明（${esc(String(x.changeYear))} 年）</span>${verified?'<span class="tag blue">官方已核验</span>':'<span class="tag orange">原始资料标注·官方待核验</span>'}</summary>
+    <div class="cat-fields">
+      <div class="info-box compact" style="margin:6px 0">${intro}</div>
+      ${verifyRow('改考前科目','')}
+      ${verifyRow('改考后科目','')}
+      ${verifyRow('原专业课代码','')}
+      ${verifyRow('新专业课代码','')}
+      ${verifyRow('对应学院','')}
+      ${verifyRow('对应专业',x.stdMajorName||x.rawMajorName||'')}
+      ${verifyRow('官方公告标题','')}
+      ${verifyRow('官方公告链接',x.verifyUrl||'')}
+      ${verifyRow('公告发布时间','')}
+      <div class="cat-field-row"><span class="cat-code">信息来源</span><span class="cat-name">${src?esc(src):'<span class="task-meta">未登记</span>'}${x.rawRowNo?' · 编号 '+esc(x.rawRowNo):''}</span></div>
+    </div>
+  </details>`;
+}
+
+// 详情页 373 参考资料区块：与官方招生信息明确分区
+function renderSchoolExamBlock(x){
+  const recs=examRecordsOf(x.id);
+  if(!recs.length){
+    return `<div class="group-title">原始择校参考资料（373 条汇总）</div>
+      <div class="empty">该院校在 373 条汇总参考资料中暂无记录；此处为「数据库尚未收录」，不等同于学校官方未公布招生信息。</div>`;
+  }
+  const items=recs.map((r,i)=>{
+    const codeHtml=r.subjectCode?esc(r.subjectCode):'<span class="task-meta">代码待核验</span>';
+    const change=r.changeYear?`<span class="tag orange">${esc(r.changeStatus||r.changeYear+'改考')}</span>`:'';
+    const tier=r.rawTier?`<span class="tag blue">${esc(r.rawTier)}</span>`:'';
+    const major=(r.stdMajorName||r.rawMajorName)?`<div class="sc-sub">专业：${esc(r.stdMajorName||r.rawMajorName)}</div>`:'';
+    const src=[r.sourceDoc,r.sourceLoc].filter(Boolean).join(' · ');
+    return `<div class="school-card">
+      <div class="sc-head"><b>${i+1}. ${esc(r.subjectCombo||r.stdSubjectName||r.rawSubjectName||'—')}</b><span class="sc-tags">${change}${tier}</span></div>
+      ${major}
+      <div class="sc-meta">
+        <span><b>专业课代码</b> ${codeHtml}</span>
+        <span><b>门数</b> ${r.comboCount} 门</span>
+        <span><b>届别口径</b> ${esc(r.yearStatus||'待官方目录核验')}</span>
+      </div>
+      <div class="sc-sub" style="color:#888">来源：${src?esc(src):'<span class="task-meta">未登记</span>'}${r.rawRowNo?' · 编号 '+esc(r.rawRowNo):''}</div>
+      ${examChangeNoteHtml(r)}
+    </div>`;
+  }).join('');
+  return `<div class="group-title">原始择校参考资料（373 条汇总 · ${recs.length} 条）</div>
+    <div class="info-box compact" style="margin:6px 0">以下为用户提供的初试专业课汇总参考资料，<b>非学校官方招生目录</b>；科目、代码、学制、计划等以研究生院官方公示为准。改考细节未经官方公告核验的，已在改考说明中标注。</div>
+    ${items}`;
 }
 
 function renderExamSubjects(){
@@ -5873,8 +5966,8 @@ function openSchoolDetail(id){
 
   const is28=String(x.dataYear||'').slice(0,4)==='2028';
   const phd=isPhdSchool(x);
-  // 字段空值显式标注：招生类缺口标「官方暂未公布」，其余标「待核验」；不填猜测值
-  const fld=(label,val,empty='官方暂未公布')=>`<div class="sd-field"><label>${esc(label)}</label><div>${val?esc(val):`<span class="task-meta">${esc(empty)}</span>`}</div></div>`;
+  // 字段空值显式标注：未采集到的标「当前数据库尚未收录」；只有已核对官方发布情况后才用「官方暂未公布」，二者不混
+  const fld=(label,val,empty='当前数据库尚未收录')=>`<div class="sd-field"><label>${esc(label)}</label><div>${val?esc(val):`<span class="task-meta">${esc(empty)}</span>`}</div></div>`;
   // 链接类入口：合法 http(s) 才渲染可点击链接；非法协议 / 空值统一标待核验，不猜域名
   const linkFld=(label,u,empty='待核验')=>{ const href=safeUrl(u); return `<div class="sd-field"><label>${esc(label)}</label><div>${href?`<a href="${href}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`:`<span class="task-meta">${esc(empty)}</span>`}</div></div>`; };
   const sec=(title,inner)=>`<div class="group-title">${esc(title)}</div><div class="sd-grid">${inner}</div>`;
@@ -5896,20 +5989,21 @@ function openSchoolDetail(id){
     linkFld('研招办',x.admissionOffice,'待核验')+
     fld('学校层次',schoolTier(x.name).join('/'),'待核验')+
     fld('定位分层(辅助)',x.tier||'未定位','未定位')+
+    fld('最近采集',(x.fetchedAt||'').slice(0,10),'—')+
     fld('备注',x.note,'—')
   );
 
   // B 招生信息：标题按该校届别口径区分，避免往届数据被当作 2028 届
   const admitTitle=cohortOf(x)==='28'?'招生信息（2028 届）':'招生信息（往届参考 · 非 28 届口径）';
   const secAdmit=sec(admitTitle,
-    fld('初试科目',x.examSubjects,'官方暂未公布')+
-    fld('招生计划 / 统考名额',x.quota,'官方暂未公布')+
-    fld('推免人数','','官方暂未公布')+
-    fld('参考书目','','官方暂未公布')+
-    linkFld('招生简章',x.brochureUrl,'官方暂未公布')+
-    linkFld('招生目录',x.catalogUrl,'官方暂未公布')+
-    linkFld('复试通知',x.reexamUrl,'官方暂未公布')+
-    linkFld('复试线 / 院线',x.scorelineUrl,'官方暂未公布')+
+    fld('初试科目',x.examSubjects)+
+    fld('招生计划 / 统考名额',x.quota)+
+    fld('推免人数','')+
+    fld('参考书目','')+
+    linkFld('招生简章',x.brochureUrl)+
+    linkFld('招生目录',x.catalogUrl)+
+    linkFld('复试通知',x.reexamUrl)+
+    linkFld('复试线 / 院线',x.scorelineUrl)+
     fld('信息年份',x.dataYear||'','待核验')
   );
 
@@ -5922,16 +6016,16 @@ function openSchoolDetail(id){
     fld('院校代码',x.code,'待核验')+
     fld('专业名称',majorNames||x.major,'待核验')+
     fld('研究方向',x.research,'待核验')+
-    fld('学制',x.degree,'官方暂未公布')+
-    fld('专业课科目',x.examSubjects,'官方暂未公布')
+    fld('学制',x.degree)+
+    fld('专业课科目',x.examSubjects)
   );
 
   // D 历史考研数据
   const secHist=sec('历史考研数据（往届参考，非 28 届口径）',
-    fld('历年复试线',x.scoreLine,'官方暂未公布')+
-    fld('拟录取名单','','官方暂未公布')+
-    fld('调剂信息','','官方暂未公布')+
-    fld('报录比','','官方暂未公布')
+    fld('历年复试线',x.scoreLine)+
+    fld('拟录取名单','')+
+    fld('调剂信息','')+
+    fld('报录比','')
   );
 
   // 校院招生通知（云端只读采集，按届别隔离；无数据显示空态，不编造）
@@ -5944,7 +6038,7 @@ function openSchoolDetail(id){
     ${n28.length?`<div class="group-title" style="font-size:13px">28届当前通知（${n28.length}）</div>`:''}${n28.map(renderNoticeItem).join('')}
     ${nPending.length?`<div class="group-title" style="font-size:13px">届别待核验（${nPending.length}）</div>`:''}${nPending.map(renderNoticeItem).join('')}
     ${nOld.length?`<div class="group-title" style="font-size:13px">往届参考（${nOld.length}）</div>`:''}${nOld.map(renderNoticeItem).join('')}
-  `:'<div class="group-title">校院招生通知</div><div class="empty">官方暂未公布该校院招生通知，发布后自动更新；具体以研究生院 / 招生网官方公示为准。</div>';
+  `:'<div class="group-title">校院招生通知</div><div class="empty">当前数据库尚未收录该校院招生通知；此为未收录，不等同于官方未公布。具体以研究生院 / 招生网官方公示为准，采集到后自动更新。</div>';
 
   // 相关招生信息：优先云端 school_id 精确关联；其余按标题含校名近似匹配（待核验），不臆造专业—院校映射
   const exactInfos=(db.infos||[]).filter(i=>i.schoolId===x.id);
@@ -5971,19 +6065,22 @@ function openSchoolDetail(id){
 
   // 学院—专业—方向：云端结构化目录（colleges/majors/directions）层级渲染；空表时显示待公布口径
   const majorTreeBlock=renderMajorTree(x.id);
+  // 373 条择校汇总参考资料（与官方招生信息分区展示）
+  const examBlock=renderSchoolExamBlock(x);
 
   modal('院校详情',`
     <div class="sd-head">
       <div class="sd-title"><b>${esc(x.name)}</b>${phd?'<span class="tag orange">博士简章</span>':''}${planTag(x)}${tierTags(x)}${elecTag(x.name)}</div>
       <div class="sd-sub">${x.unitType?esc(x.unitType)+' · ':''}${x.college?esc(x.college)+' · ':''}${x.code?esc(x.code)+' / ':''}${esc(x.major||'专业方向待核验')}${x.degree?' · '+esc(x.degree):''}</div>
       ${phd?'<div class="task-meta" style="margin-top:4px">该条目为博士招生简章，硕士报考口径以院校研究生院官网为准。</div>':''}
-      ${is28?'':'<div class="task-meta" style="margin-top:4px">当前为历史 / 往届数据；2028 届简章、目录、科目、计划等官方暂未公布，发布后自动更新。</div>'}
+      ${is28?'':'<div class="task-meta" style="margin-top:4px">当前为历史 / 往届数据；2028 届简章、目录、科目、计划等以学校官方当年发布为准，当前数据库尚未收录，发布后自动更新。</div>'}
     </div>
     ${secBasic}
     ${secAdmit}
     ${secMajor}
     ${secHist}
     ${majorTreeBlock}
+    ${examBlock}
     ${relatedInfoBlock}
     ${noticeBlock}
     ${x.tier?`<div class="task-meta" style="margin-top:6px">「${esc(x.tier)}」为本人结合自身水平填写的辅助定位，仅作参考；判断依据见备注 / 分段录取数据，数据年份见「信息年份」。分数、名额等以官方公示为准，本工具不自动确定目标院校。</div>`:''}
@@ -6402,6 +6499,7 @@ function normalizeSchoolEntry(raw){
     reexamUrl:raw.reexam_url||raw.reexamUrl||'',
     scorelineUrl:raw.scoreline_url||raw.scorelineUrl||'',
     entryStatus:raw.entry_status||raw.entryStatus||'',
+    fetchedAt:raw.fetchedAt||raw.fetched_at||'',
     note:raw.note||'',
     source_site:raw.source_site||'',
     favorite:!!raw.favorite,
@@ -6817,8 +6915,8 @@ renderAll();
 renderCalendar();
 restoreFocus();
 updateTimerDisplay();
-// SDK 就绪后：先恢复登录会话与云端工作区（已登录则自动加载，未登录保持本地），再拉取公开时政热点
-ensureSupabase().then(()=>{ initAuth(); loadCloudNews(); subscribeCloudNewsRealtime(); startNewsPolling(); schedulePeriodicBackup(); });
+// SDK 就绪后：先恢复登录会话与云端工作区（已登录则自动加载，未登录保持本地），再静默拉取公开目录（院校 / 择校记录 / 通知）与时政热点
+ensureSupabase().then(()=>{ initAuth(); loadCloudCollection(); loadCloudNews(); subscribeCloudNewsRealtime(); startNewsPolling(); schedulePeriodicBackup(); });
 
 // 按 URL hash 恢复上次所在页面（外链跳转返回 / 页面重载后不再落回总览）
 (function restoreHash(){

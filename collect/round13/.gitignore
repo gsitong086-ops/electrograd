@@ -1,0 +1,6 @@
+# round13 中间产物不入仓（改造前快照可由 git 基线重建）
+*.baseline
+*.sql
+*.json
+
+# 校验脚本保留：check_syntax.cjs 为纯静态语法检查，不引用令牌或本地凭证
