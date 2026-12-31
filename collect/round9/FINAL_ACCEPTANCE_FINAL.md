@@ -131,8 +131,8 @@
 
 ## 九、最终快照（提交推送后回读填入）
 
-- 最终代码提交 SHA：`__PUSHED_HEAD__`
-- 报告/文档提交 SHA：`__REPORT_HEAD__`
+- 最终代码提交 SHA：`1576f98a63c7ca565d537daaf975ac1e4e6867bc`（含 README、手册与本报告；其后仅本快照回填提交，无功能改动）
+- 报告/文档提交 SHA：`1576f98a63c7ca565d537daaf975ac1e4e6867bc`
 - 线上 `index.html` SHA256：`45607B8F727A59B8589CB123023AB7DDC215F06E698F4096AAC441C038014DF0`（本地一致）
 - 函数版本：collect-school-notices v12 / collect-news v7 / collect-admission v8，均 ACTIVE
 - 数据库：70 / 224 / 572 / 513（热点 509 待核验 + 4 待审核）/ 76 / 400 / 930；2028 majors=0；workspaces=1
