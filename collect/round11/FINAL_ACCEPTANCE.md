@@ -2,7 +2,7 @@
 
 > 日期：2026-12-31
 > 基线 HEAD（开始前，与 origin/main 一致）：`4c3983f49171a8d79e7c1c66da3b071fb5cf7054`
-> 本轮提交：`<待推送后回填>`（main，普通快进推送，未重写历史、未强制推送）
+> 本轮提交：`eb6e51cea6ae621cf9ed4f6ea29ef8778ec3fa6f`（main，普通快进推送，未重写历史、未强制推送）
 > 线上：https://gsitong086-ops.github.io/electrograd/
 > Supabase project：`lwnbkndxgduitkxnscqx`
 > 本轮改动：`index.html` +11/-3；新增 `collect/round11/import_exam_subjects.mjs`（幂等导入执行器）；`docs/MAINTENANCE.md`、`docs/USER_GUIDE.md` 同步。
