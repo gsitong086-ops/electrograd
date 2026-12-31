@@ -205,6 +205,24 @@ function classify(title: string): string {
   return '其他';
 }
 
+// 硕士招生相关性判定：
+//   drop  —— 明确与硕士报考无关（本科招生、保送、校园活动、纯导航），不入库；
+//   review —— 语义词不足、归属存疑，入库但 status=待审核，前端默认隐藏待人工核对；
+//   keep  —— 硕士研究生招生 / 复试 / 调剂 / 推免 / 目录 / 大纲等正式招生条目。
+// 注意：推免公告标题常含「应届本科毕业生」，但属硕士招生，不能按「本科」字样误删。
+const DROP_NOTICE_RE = /(本科招生|本科一批|本科二批|本科录取|本科招生章程|本科招生专业|本科招生宣讲|本科线下|保送生|专升本|第二学士学位|本科生外语类保送|招生咨询活动|学术讲座|专题讲座|学术报告|报告会|运动会|文化节|文艺汇演|文艺演出|社团|学生会|青年志愿者|三下乡|社会实践活动|文艺活动)/;
+// 纯导航 / 切换菜单残留标题（非具体通知条目）
+const NAV_NOTICE_RE = /^\s*\+?\s*更多|^\s*本科生\s+硕士研究生|中国（境内）|中国（港澳台）|^\s*更多\s*留学生/;
+const KEEP_MASTER_RE = /(硕士|研究生|推免|免试攻读|保研|简章|招生章程|招生办法|专业目录|招生目录|考试大纲|参考书目|复试|调剂|拟录取|录取名单|公示名单|初试|统考|报考|成绩名单)/;
+
+function classifyNoticeRelevance(title: string): 'drop' | 'review' | 'keep' {
+  const t = String(title || '').trim();
+  if (!t) return 'drop';
+  if (DROP_NOTICE_RE.test(t) || NAV_NOTICE_RE.test(t)) return 'drop';
+  if (KEEP_MASTER_RE.test(t)) return 'keep';
+  return 'review';
+}
+
 // 届别（入学年份 YYYY）推断：标题在招生语境出现显式年份才取；否则空串，归待核验
 function inferYear(title: string): string {
   const t = String(title || '');
@@ -226,6 +244,7 @@ interface NoticeItem {
   category: string;
   publish_date: string | null;
   data_year: string;
+  review: boolean;
 }
 
 // 通用 HTML 栏目解析：抽取正文链接及其附近日期文本
@@ -255,6 +274,8 @@ function parseHtml(base: string, html: string, selector: string): NoticeItem[] {
     if (EXTERNAL_HOST_RE.test(urlHost)) continue;
     if (!sameSiteHost(urlHost, baseHost)) continue;
     const date = parseDate(html.slice(Math.max(0, m.index), m.index + 300));
+    const relevance = classifyNoticeRelevance(title);
+    if (relevance === 'drop') continue;
     out.push({
       title,
       url,
@@ -262,6 +283,7 @@ function parseHtml(base: string, html: string, selector: string): NoticeItem[] {
       category: classify(title),
       publish_date: date,
       data_year: inferYear(title),
+      review: relevance === 'review',
     });
   }
   // selector 预留：后续可按站点特定选择器做精细解析；当前通用解析不依赖它。
@@ -283,7 +305,9 @@ function parseRss(html: string, base: string): NoticeItem[] {
     if (!title || !linkRaw) continue;
     let url = linkRaw;
     try { url = new URL(linkRaw, base).href; } catch { continue; }
-    out.push({ title, url, summary: desc.slice(0, 200), category: classify(title), publish_date: date, data_year: inferYear(title) });
+    const relevance = classifyNoticeRelevance(title);
+    if (relevance === 'drop') continue;
+    out.push({ title, url, summary: desc.slice(0, 200), category: classify(title), publish_date: date, data_year: inferYear(title), review: relevance === 'review' });
   }
   return out;
 }
@@ -490,6 +514,7 @@ Deno.serve(async (req: Request) => {
                 publish_date: it.publish_date,
                 data_year: it.data_year,
                 source_site: new URL(src.url).hostname,
+                status: it.review ? '待审核' : '待核验',
                 content_hash: hash,
                 fetched_at: new Date().toISOString(),
               });
@@ -506,7 +531,7 @@ Deno.serve(async (req: Request) => {
                 summary: it.summary,
                 data_year: it.data_year,
                 source_site: new URL(src.url).hostname,
-                status: '待核验',
+                status: it.review ? '待审核' : '待核验',
                 content_hash: hash,
                 fetched_at: new Date().toISOString(),
               });
